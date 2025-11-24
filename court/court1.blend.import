@@ -1,0 +1,95 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://d0pev7c2tn33h"
+path="res://.godot/imported/court1.blend-0aa359626dcc840cb43d47a03b905f3f.scn"
+
+[deps]
+
+source_file="res://assets/models/court/court1.blend"
+dest_files=["res://.godot/imported/court1.blend-0aa359626dcc840cb43d47a03b905f3f.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=2
+materials/extract_format=0
+materials/extract_path="res://assets/materials"
+_subresources={
+"materials": {
+"Asphalt New Detailed": null,
+"Material.004": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/Material.004.tres",
+"use_external/path": "uid://crq2ua4yep0ce"
+},
+"Matte Noise": null,
+"line": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/line.tres",
+"use_external/path": "uid://dqoyx7y0t6eyc"
+},
+"mercedes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/mercedes.tres",
+"use_external/path": "uid://cwn0ef1mkhj35"
+},
+"net": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/net.tres",
+"use_external/path": "uid://idkr1ikbtvxg"
+},
+"post": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/post.tres",
+"use_external/path": "uid://crgqg0w2ki2j2"
+},
+"top_net": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/top_net.tres",
+"use_external/path": "uid://b8r2wv4erwfnn"
+}
+}
+}
+blender/nodes/visible=1
+blender/nodes/active_collection_only=false
+blender/nodes/punctual_lights=true
+blender/nodes/cameras=true
+blender/nodes/custom_properties=true
+blender/nodes/modifiers=1
+blender/meshes/colors=false
+blender/meshes/uvs=true
+blender/meshes/normals=true
+blender/meshes/export_geometry_nodes_instances=false
+blender/meshes/gpu_instances=false
+blender/meshes/tangents=true
+blender/meshes/skins=2
+blender/meshes/export_bones_deforming_mesh_only=false
+blender/materials/unpack_enabled=true
+blender/materials/export_materials=1
+blender/animation/limit_playback=true
+blender/animation/always_sample=true
+blender/animation/group_tracks=true
+gltf/naming_version=0
