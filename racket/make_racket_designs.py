@@ -15,6 +15,7 @@ Run:  python make_racket_designs.py [design ...]
 Writes <design>_frame.png and <design>_strings.png into OUT_DIR.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -22,9 +23,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
-GAME = HERE.parents[1] / "pelota"
-REFERENCE_FRAME = GAME / "assets/models/racket/textures/rk_mar_frame.png"
-REFERENCE_STRINGS = GAME / "assets/models/racket/textures/rk_mar_gut.png"
+GAME = Path(os.environ.get("PELOTA_GAME", HERE.parents[1] / "pelota"))
+REFERENCE_FRAME = HERE / "textures/rk_mar_frame.png"
+REFERENCE_STRINGS = HERE / "textures/rk_mar_gut.png"
 FONT = GAME / "assets/fonts/Lato-Black.ttf"
 OUT_DIR = GAME / "assets/models/racket/textures/designs"
 
