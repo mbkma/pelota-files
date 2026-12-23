@@ -1,0 +1,43 @@
+{
+    "name": "djokovic",
+    "phenotype": {
+        "gender": 1.0,
+        "age": 0.608,
+        "muscle": 0.6,
+        "weight": 0.3,
+        "proportions": 0.75,
+        "height": 0.603,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+            "african": 0,
+            "asian": 0,
+            "caucasian": 1
+        }
+    },
+    "rig": "default_no_toes",
+    "eyes": "high-poly/high-poly.mhclo",
+    "eyebrows": "eyebrow009/eyebrow009.mhclo",
+    "eyelashes": "eyelashes01/eyelashes01.mhclo",
+    "teeth": "",
+    "tongue": "",
+    "proxy": "",
+    "hair": "culturalibre_hair_02/culturalibre_hair_02.mhclo",
+    "targets": [
+        {
+            "target": "head-oval",
+            "value": 0.5
+        },
+        {
+            "target": "nose-scale-vert-incr",
+            "value": 0.3
+        }
+    ],
+    "clothes": [],
+    "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat",
+    "skin_material_type": "ENHANCED_SSS",
+    "eyes_material_type": "PROCEDURAL_EYES",
+    "skin_material_settings": {},
+    "eyes_material_settings": {},
+    "expressions": []
+}

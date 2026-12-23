@@ -1,0 +1,43 @@
+{
+    "name": "generic_c",
+    "phenotype": {
+        "gender": 1.0,
+        "age": 0.538,
+        "muscle": 0.75,
+        "weight": 0.4,
+        "proportions": 0.7,
+        "height": 0.58,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+            "african": 0.85,
+            "asian": 0,
+            "caucasian": 0.15
+        }
+    },
+    "rig": "default_no_toes",
+    "eyes": "high-poly/high-poly.mhclo",
+    "eyebrows": "eyebrow003/eyebrow003.mhclo",
+    "eyelashes": "eyelashes01/eyelashes01.mhclo",
+    "teeth": "",
+    "tongue": "",
+    "proxy": "",
+    "hair": "afro01/afro01.mhclo",
+    "targets": [
+        {
+            "target": "head-oval",
+            "value": 0.5
+        },
+        {
+            "target": "nose-scale-horiz-incr",
+            "value": 0.4
+        }
+    ],
+    "clothes": [],
+    "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat",
+    "skin_material_type": "ENHANCED_SSS",
+    "eyes_material_type": "PROCEDURAL_EYES",
+    "skin_material_settings": {},
+    "eyes_material_settings": {},
+    "expressions": []
+}

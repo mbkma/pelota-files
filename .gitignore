@@ -7,3 +7,22 @@
 
 # End of https://www.toptal.com/developers/gitignore/api/blender
 
+
+### Godot ###
+# Import files Godot writes when this folder is opened inside the game's project
+*.import
+
+### Python ###
+.venv/
+__pycache__/
+
+### Large local media (not tracked) ###
+crowd/*.fbx
+crowd/crowd-all.blend
+trailer/raw/
+trailer/out/
+trailer/preview/
+trailer/user/
+trailer/*.out
+pelota-trailer.mp4
+ball-cam.gif

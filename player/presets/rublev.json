@@ -1,0 +1,43 @@
+{
+    "name": "rublev",
+    "phenotype": {
+        "gender": 1.0,
+        "age": 0.523,
+        "muscle": 0.75,
+        "weight": 0.45,
+        "proportions": 0.7,
+        "height": 0.603,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+            "african": 0,
+            "asian": 0,
+            "caucasian": 1
+        }
+    },
+    "rig": "default_no_toes",
+    "eyes": "high-poly/high-poly.mhclo",
+    "eyebrows": "eyebrow011/eyebrow011.mhclo",
+    "eyelashes": "eyelashes01/eyelashes01.mhclo",
+    "teeth": "",
+    "tongue": "",
+    "proxy": "",
+    "hair": "short01/short01.mhclo",
+    "targets": [
+        {
+            "target": "head-round",
+            "value": 0.3
+        },
+        {
+            "target": "nose-scale-horiz-incr",
+            "value": 0.2
+        }
+    ],
+    "clothes": [],
+    "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat",
+    "skin_material_type": "ENHANCED_SSS",
+    "eyes_material_type": "PROCEDURAL_EYES",
+    "skin_material_settings": {},
+    "eyes_material_settings": {},
+    "expressions": []
+}
