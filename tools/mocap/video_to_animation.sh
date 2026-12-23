@@ -3,7 +3,8 @@
 #   1. resamples the video to 30 fps (GVHMR assumes 30 fps); a slow motion video (one whose capture
 #      frame rate, from the Android com.android.capture.fps tag or CAPTURE_FPS, exceeds its playback
 #      frame rate) is turned back into real time when the motion is converted,
-#   2. runs GVHMR (~/opt/GVHMR) to recover the 3D body motion (SMPL-X) in world space,
+#   2. runs GVHMR (~/opt/GVHMR) to recover the 3D body motion (SMPL-X) in world space (on the CPU
+#      if there is no NVIDIA GPU),
 #   3. converts it into a motion .npz (gvhmr_to_npz.py),
 #   4. retargets it onto game-rig in player_djokovic.blend (tools/blender/import_mocap_animation.py).
 #
@@ -29,7 +30,7 @@ START=$3
 END=$4
 shift 4
 GVHMR=${GVHMR:-$HOME/opt/GVHMR}
-BLENDER=${BLENDER:-$HOME/opt/blender-5.2.2-linux-x64/blender}
+BLENDER=${BLENDER:-$HOME/opt/blender-5.3.1-linux-x64/blender}
 GVHMR_ARGS=${GVHMR_ARGS--s}
 FILES=$(realpath "$(dirname "$0")/../..")
 NAME=$(basename "${VIDEO%.*}")
@@ -45,8 +46,11 @@ MOTION_FPS=$(python3 -c "from fractions import Fraction as F; print(float(30 * F
 echo "capture $CAPTURE_FPS fps, playback $PLAYBACK_FPS fps: motion at $MOTION_FPS fps"
 
 cd "$GVHMR"
+# Without an NVIDIA GPU GVHMR runs on the CPU (tools/mocap/gvhmr_cpu.py, slow, no preview videos).
+DEMO=tools/demo/demo.py
+command -v nvidia-smi > /dev/null || DEMO=$FILES/tools/mocap/gvhmr_cpu.py
 # shellcheck disable=SC2086
-.venv/bin/python tools/demo/demo.py --video "$INPUT" $GVHMR_ARGS
+.venv/bin/python "$DEMO" --video "$INPUT" $GVHMR_ARGS
 .venv/bin/python "$FILES/tools/mocap/gvhmr_to_npz.py" "$OUT/hmr4d_results.pt" "$OUT/$NAME.npz" --fps "$MOTION_FPS"
 
 cd "$FILES"

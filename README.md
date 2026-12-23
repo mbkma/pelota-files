@@ -28,3 +28,23 @@ and `sonntag78_*` hair).
 
 `archive/pelota-leftovers/` (not versioned) holds files moved out of the game's `assets/` that the
 game does not load.
+
+## Motion capture from video
+
+The player strokes (`g_*_mocap` in `player/player_djokovic.blend`) are captured from slow motion
+video with [GVHMR](https://github.com/zju3dv/GVHMR) (in `~/opt/GVHMR`, with its checkpoints and the
+SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it runs on the CPU
+(`tools/mocap/gvhmr_cpu.py`, a few minutes per second of video). For a clip:
+
+1. cut the stroke from a static (or slowly panning) camera, from the ready position to the recovery,
+   and run GVHMR on it (`video_to_animation.sh` does all steps; `-s` for a static camera);
+2. convert the result with `tools/mocap/gvhmr_to_npz.py --fps <real frame rate>`. When the slow
+   motion factor is unknown, `tools/mocap/motion_fps.py` estimates it (from airborne phases, or the
+   racket wrist's top speed);
+3. retarget it: `tools/blender/import_mocap_animation.py` with `--stroke serve|forehand|backhand|slice`,
+   the clip's frames (`--start/--end`) and, best taken from the video, the `--swing` (racket farthest
+   back) and `--hit` (ball on the strings) times. `--contact-height` makes the clips of the same stroke
+   for higher and lower balls;
+4. export (`export_player_assets.py`) and set the clip's source and markers in the game's
+   `scenes/player/animations/base_animations_import.tres`.
+
