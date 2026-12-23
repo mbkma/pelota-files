@@ -13,8 +13,9 @@ pelota-files/    this repository
 
 | Source | Generator | Output in the game |
 | --- | --- | --- |
-| `player/presets/*.json` (MPFB humans), `player/kit/` | `blender -b --python tools/blender/generate_players.py [-- name ...]` | `assets/models/players/<name>/<name>.glb` |
+| `player/presets/*.json` (MPFB humans: body and face), `tools/blender/player_looks.py` (hair, brows, beard, headwear), `player/kit/` | `blender -b --python tools/blender/generate_players.py [-- name ...]` | `assets/models/players/<name>/<name>.glb` |
 | kit garments | `blender -b --python tools/blender/make_player_kit.py` | `player/kit/` (here) |
+| - | `blender -b --python tools/blender/make_hair_textures.py` | `assets/textures/players/hair/` (strands and stubble) |
 | MPFB textures | `blender -b --python tools/blender/make_player_textures.py` | `assets/textures/players/` |
 | `player/player_djokovic.blend` (NLA tracks `g_*`) | `blender -b --python tools/blender/export_player_assets.py` | `assets/models/animations/base/base_animations.glb` |
 | a filmed video | `tools/mocap/video_to_animation.sh` (GVHMR) | new action in `player/player_djokovic.blend` |
@@ -24,8 +25,8 @@ pelota-files/    this repository
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
 
 The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html) with the MakeHuman
-system assets and the community asset packs the presets use (e.g. the `culturalibre_*`, `cortu_*`
-and `sonntag78_*` hair).
+system assets. The players' hair, brows, beards, caps and headbands need no assets: they are made by
+`tools/blender/head_sculptor.py` from the tables of `tools/blender/player_looks.py`.
 
 `archive/pelota-leftovers/` (not versioned) holds files moved out of the game's `assets/` that the
 game does not load.

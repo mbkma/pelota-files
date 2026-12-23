@@ -12,7 +12,9 @@
 # hem, ...), all baked into the garment's UV layout. A new pattern is a new entry in PATTERNS.
 #
 # Usage (from anywhere, after make_player_kit.py):
-#   blender -b --python tools/blender/make_player_textures.py
+#   blender -b --python tools/blender/make_player_textures.py [-- --kit]
+#
+#   --kit   only the kit and the detail maps, not the skins and eyes
 
 import heapq
 import os
@@ -26,15 +28,13 @@ sys.path.insert(0, os.path.dirname(__file__))
 import mpfb_setup  # noqa: E402
 
 OUTPUT = os.path.join(mpfb_setup.PROJECT_ROOT, "assets", "textures", "players")
-## Skin tones by name: their MakeHuman skin
+## Skin tones by name: their MakeHuman skin; darker ones are a tint over these (see PlayerAppearance)
 SKINS = {
     "light": "young_caucasian_male",
     "light_2": "young_caucasian_male2",
     "light_mature": "middleage_caucasian_male",
     "olive": "young_asian_male",
     "olive_mature": "middleage_asian_male",
-    "dark": "young_african_male",
-    "dark_mature": "middleage_african_male",
 }
 EYES = ["brown", "brownlight", "blue", "lightblue", "green", "grey", "bluegreen"]
 MASK_SIZE = 1024
@@ -47,7 +47,8 @@ def main():
     mpfb_setup.enable_mpfb()
     for directory in ("skin", "eyes", "kit"):
         os.makedirs(os.path.join(OUTPUT, directory), exist_ok=True)
-    copy_skins_and_eyes()
+    if "--kit" not in sys.argv:
+        copy_skins_and_eyes()
     save_png(os.path.join(OUTPUT, "skin", "pores_normal.png"), normal_from_height(pore_height(512), 2.0))
     save_png(os.path.join(OUTPUT, "kit", "knit_normal.png"), normal_from_height(knit_height(256), 1.2))
     make_kit_masks()
@@ -69,6 +70,20 @@ def copy_skins_and_eyes():
         shutil.copy(os.path.join(directory, texture), os.path.join(OUTPUT, "skin", tone + ".png"))
     for eye in EYES:
         shutil.copy(asset_file("eyes", "materials", eye + "_eye.png"), os.path.join(OUTPUT, "eyes", eye + ".png"))
+    natural_brown(os.path.join(OUTPUT, "eyes", "brown.png"))
+
+
+def natural_brown(path):
+    """Turns the red irises of MakeHuman's brown eyes into brown ones."""
+    image = bpy.data.images.load(path)
+    width, height = image.size
+    pixels = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(height, width, 4)
+    red, green = pixels[:, :, 0], pixels[:, :, 1]
+    share = numpy.clip((red - green * 1.5) / 0.06, 0.0, 1.0)[:, :, None]
+    brown = numpy.dstack((red * 0.95, red * 0.56, red * 0.30))
+    pixels[:, :, :3] = pixels[:, :, :3] * (1.0 - share) + brown * share
+    bpy.data.images.remove(image)
+    save_png(path, pixels)
 
 
 # Tiling detail maps ------------------------------------------------------------------------------
@@ -297,6 +312,49 @@ def torso_sides(s, low, high):
     return smoothed(s.band(angle, low, high) * 1.0, 3)
 
 
+def cells(s, size, seed, stretch=(1.0, 1.0)):
+    """For every texel the number of the randomly placed cell it is in and its distance (m) to the border of
+    the cell, front and back of the garment alike: a base for prints."""
+    rng = numpy.random.default_rng(seed)
+    x, z = numpy.nan_to_num(s.x), numpy.nan_to_num(s.z)
+    flip = numpy.nan_to_num(s.y) > s.joints["l-shoulder"].y
+    u, v = numpy.where(flip, x + 5.0, x) / (size * stretch[0]), z / (size * stretch[1])
+    iu, iv = numpy.floor(u).astype(int), numpy.floor(v).astype(int)
+    jitter = rng.random((64, 64, 2))
+    first, second = numpy.full_like(u, 9.0), numpy.full_like(u, 9.0)
+    owner = numpy.zeros(u.shape, dtype=int)
+    for du in (-1, 0, 1):
+        for dv in (-1, 0, 1):
+            cu, cv = iu + du, iv + dv
+            offset = jitter[cu % 64, cv % 64]
+            distance = numpy.hypot(cu + offset[..., 0] - u, cv + offset[..., 1] - v)
+            closer = distance < first
+            second = numpy.where(closer, first, numpy.minimum(second, distance))
+            owner = numpy.where(closer, (cu % 64) * 64 + cv % 64, owner)
+            first = numpy.where(closer, distance, first)
+    return owner, (second - first) * size / 2.0
+
+
+def shards(s, size, seed, stretch=(1.0, 1.0)):
+    """A print of irregular shapes in the main, the second and the trim color."""
+    owner, border = cells(s, size, seed, stretch)
+    kind = numpy.random.default_rng(seed + 1).random(64 * 64)[owner]
+    inside = soft(border - 0.001)
+    return (kind > 0.45) * (kind < 0.78) * inside, (kind >= 0.78) * inside
+
+
+def lines(value, spacing, width):
+    """Lines of `width` (m) every `spacing` (m) of `value`."""
+    return soft(width / 2.0 - numpy.abs((numpy.nan_to_num(value) + spacing / 2.0) % spacing - spacing / 2.0), 0.0012)
+
+
+def heather(s):
+    """Melange yarn: fine flecks of the second color, denser in clouds."""
+    fine = tiling_noise(MASK_SIZE, 256, 21) * 0.5 + tiling_noise(MASK_SIZE, 128, 22) * 0.5
+    clouds = tiling_noise(MASK_SIZE, 20, 23)
+    return numpy.clip((fine - 0.62 + clouds * 0.25) * 4.0, 0.0, 0.85)
+
+
 PATTERNS = {
     "shirt": {
         "trims": lambda s: (s.zeros(), shirt_trims(s)),
@@ -312,6 +370,14 @@ PATTERNS = {
         ),
         "sash": lambda s: (s.band(s.z + s.x * 0.9, s.joints["pelvis"].z + 0.25, s.joints["pelvis"].z + 0.36), shirt_trims(s)),
         "fade": lambda s: (numpy.nan_to_num(numpy.clip(1.0 - s.edges["hem"] / 0.35, 0.0, 1.0)) ** 1.5, shirt_trims(s)),
+        "shards": lambda s: shards(s, 0.055, 31, (1.0, 0.7)),
+        "camo": lambda s: shards(s, 0.050, 47, (1.9, 0.6)),
+        "grid": lambda s: (numpy.maximum(lines(s.x + 0.006 * numpy.sin(numpy.nan_to_num(s.z) * 60.0), 0.045, 0.005), lines(s.z + 0.006 * numpy.sin(numpy.nan_to_num(s.x) * 60.0), 0.045, 0.005)), s.zeros()),
+        "pinstripes": lambda s: (lines(s.x, 0.022, 0.0016), s.near("collar", 0.008)),
+        "heather": lambda s: (heather(s), shirt_trims(s)),
+        "diagonals": lambda s: (numpy.maximum(lines(s.z + s.x * 1.6, 0.16, 0.004), lines(s.z - s.x * 2.2 + 0.03, 0.21, 0.004)), s.near("collar")),
+        "shoulders": lambda s: (soft(s.normal[:, :, 2] - 0.45, 0.10) * soft(s.z - (s.joints["l-shoulder"].z - 0.10), 0.01), s.near("collar", 0.010)),
+        "collar": lambda s: (s.zeros(), s.near("collar", 0.012)),
     },
     "shorts": {
         "side_stripe": lambda s: (s.zeros(), smoothed(soft(s.normal[:, :, 0] * numpy.sign(numpy.nan_to_num(s.x)) - 0.93, 0.02))),

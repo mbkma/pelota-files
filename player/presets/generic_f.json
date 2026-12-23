@@ -1,35 +1,55 @@
 {
-    "name": "generic_f",
+    "name": "generic_a",
     "phenotype": {
         "gender": 1.0,
-        "age": 0.508,
-        "muscle": 0.65,
+        "age": 0.52,
+        "muscle": 0.75,
         "weight": 0.4,
-        "proportions": 0.75,
-        "height": 0.624,
+        "proportions": 0.65,
+        "height": 0.649,
         "cupsize": 0.5,
         "firmness": 0.5,
         "race": {
-            "african": 0.3,
+            "african": 0.85,
             "asian": 0,
-            "caucasian": 0.7
+            "caucasian": 0.15
         }
     },
     "rig": "default_no_toes",
     "eyes": "high-poly/high-poly.mhclo",
-    "eyebrows": "eyebrow011/eyebrow011.mhclo",
+    "eyebrows": "",
     "eyelashes": "eyelashes01/eyelashes01.mhclo",
     "teeth": "",
     "tongue": "",
     "proxy": "",
-    "hair": "short04/short04.mhclo",
+    "hair": "",
     "targets": [
         {
-            "target": "head-rectangular",
+            "target": "mouth-angles-up",
+            "value": 0.45
+        },
+        {
+            "target": "l-eye-height2-incr",
+            "value": 0.45
+        },
+        {
+            "target": "r-eye-height2-incr",
+            "value": 0.45
+        },
+        {
+            "target": "l-eye-corner2-up",
+            "value": 0.2
+        },
+        {
+            "target": "r-eye-corner2-up",
+            "value": 0.2
+        },
+        {
+            "target": "head-oval",
             "value": 0.4
         },
         {
-            "target": "chin-prominent-incr",
+            "target": "nose-scale-horiz-incr",
             "value": 0.3
         }
     ],

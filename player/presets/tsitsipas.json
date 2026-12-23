@@ -3,8 +3,8 @@
     "phenotype": {
         "gender": 1.0,
         "age": 0.523,
-        "muscle": 0.75,
-        "weight": 0.45,
+        "muscle": 0.8,
+        "weight": 0.42,
         "proportions": 0.75,
         "height": 0.638,
         "cupsize": 0.5,
@@ -17,20 +17,68 @@
     },
     "rig": "default_no_toes",
     "eyes": "high-poly/high-poly.mhclo",
-    "eyebrows": "eyebrow012/eyebrow012.mhclo",
+    "eyebrows": "",
     "eyelashes": "eyelashes01/eyelashes01.mhclo",
     "teeth": "",
     "tongue": "",
     "proxy": "",
-    "hair": "sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
+    "hair": "",
     "targets": [
         {
-            "target": "head-rectangular",
+            "target": "mouth-angles-up",
             "value": 0.3
         },
         {
-            "target": "nose-scale-vert-incr",
+            "target": "l-eye-height2-incr",
+            "value": 0.45
+        },
+        {
+            "target": "r-eye-height2-incr",
+            "value": 0.45
+        },
+        {
+            "target": "l-eye-corner2-up",
             "value": 0.2
+        },
+        {
+            "target": "r-eye-corner2-up",
+            "value": 0.2
+        },
+        {
+            "target": "head-rectangular",
+            "value": 0.4
+        },
+        {
+            "target": "nose-scale-vert-incr",
+            "value": 0.6
+        },
+        {
+            "target": "nose-scale-depth-incr",
+            "value": 0.7
+        },
+        {
+            "target": "nose-greek-incr",
+            "value": 0.8
+        },
+        {
+            "target": "l-cheek-bones-incr",
+            "value": 0.4
+        },
+        {
+            "target": "r-cheek-bones-incr",
+            "value": 0.4
+        },
+        {
+            "target": "l-cheek-volume-decr",
+            "value": 0.3
+        },
+        {
+            "target": "r-cheek-volume-decr",
+            "value": 0.3
+        },
+        {
+            "target": "mouth-lowerlip-volume-incr",
+            "value": 0.4
         }
     ],
     "clothes": [],
