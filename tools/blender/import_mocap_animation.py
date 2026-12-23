@@ -8,14 +8,11 @@
 #
 #   serve.npz            motion file
 #   g_serve_mocap        name of the new action and NLA track (an existing one is replaced)
-#   --stroke             what the clip shows: serve (default), forehand, backhand (two-handed) or
-#                        slice (one-handed backhand)
+#   --stroke             what the clip shows: serve (default), forehand, backhand (two-handed),
+#                        slice (one-handed backhand), forehand_volley or backhand_volley
 #   --start/--end        first/last frame of the clip to use (0-based frames of the motion, default: all)
 #   --reference          hand-made action of the stroke the clip is fitted to (default: the stroke's,
 #                        see STROKES), see below
-#   --contact-height     m to raise (or, negative, lower) the racket hand at contact: makes the
-#                        clips of the same stroke for higher and lower balls (see
-#                        _shift_contact_height)
 #   --swing/--hit        times (s into the clip) of the markers, instead of the detected ones (e.g. when
 #                        a tracking glitch throws the detection off)
 #   --save               saves the .blend; without it the file is left untouched (dry run)
@@ -26,7 +23,7 @@
 # .001 segments, pelvis and shoulder helpers) keep their rest pose relative to their parent. The root
 # motion goes onto DEF-spine, scaled by the hip height ratio between the rig and the filmed subject.
 # The motion plays at its real speed: it is resampled from its capture frame rate (the .npz's fps) to
-# the scene's.
+# BAKE_RATE (the action's keys lie between the scene's frames).
 #
 # The reference stroke fits the clip into the game: the clip starts on the same spot as the reference,
 # facing the same way, and the face and the other hand's fingers keep the reference's first pose.
@@ -42,18 +39,22 @@
 # `hit`, where the racket wrist is lowest relative to its shoulder.
 # A groundstroke's markers: `hit` where the racket wrist moves fastest, `swing` at the start of the
 # forward swing, where the racket wrist is farthest back (against its direction at `hit`) shortly
-# before it. A two-handed backhand's left hand holds the racket above the right throughout: it is put
-# where it is relative to the right hand at the reference's contact (`grip_time`), with that pose's
-# fingers, the arm reaching it by IK.
+# before it. Its racket only follows the forearm here: the swing of the racket itself (lag, drop,
+# contact, finish), the clips for other contact heights, the two-handed grip and the returns are made by
+# build_player_animations.py, which uses capture_poses() of this script.
 # The game markers of the new clip then follow from where its racket actually is (see the animation
 # viewer, scenes/tools/animation_viewer).
 
 import argparse
+import os
 import sys
 
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motion_rig  # noqa: E402
 
 RIG_NAME = "game-rig"
 ROOT_BONE = "DEF-spine"
@@ -99,58 +100,21 @@ SERVE_WRIST_BEND_KEYS = (
     ("hit", 0.0, 0.8),
     ("hit", 0.25, 0.0),
 )
-# Per stroke: the hand-made reference action, the wrist bend keys (see above; groundstrokes keep the
-# idle's grip, the wrist following the forearm), whether the left hand holds the racket too and
-# whether the clip ends where it started (see _return_to_start).
-# The video shows neither the forearm's twist nor the wrist, so around a groundstroke's contact the
-# racket hand turns to the orientation the reference's racket hand has at the reference's hit
-# (`reference_hit`, s; it meets the game's ball squarely): by CONTACT_KEYS, (marker, seconds after it,
-# share of the turn), linear in between and slerped. Bones
-# under FIRST_POSE_ROOTS keep the reference's first pose (the other hand's fingers, the face).
+# Per stroke (volleys start facing the net, like the forehand's reference): the hand-made reference action, the wrist bend keys (see above; groundstrokes keep the
+# idle's grip, the wrist following the forearm) and whether the clip ends where it started (see
+# _return_to_start). Bones under FIRST_POSE_ROOTS keep the reference's first pose (the other hand's
+# fingers, the face).
 STROKES = {
-    "serve": {
-        "reference": "g_serve",
-        "wrist_bend_keys": SERVE_WRIST_BEND_KEYS,
-        "two_handed": False,
-        "return_to_start": False,
-        "reference_hit": None,
-    },
-    "forehand": {
-        "reference": "g_forehand",
-        "wrist_bend_keys": (("start", 0.0, 0.0),),
-        "two_handed": False,
-        "return_to_start": True,
-        "reference_hit": 1.033,
-    },
-    "backhand": {
-        "reference": "g_backhand",
-        "wrist_bend_keys": (("start", 0.0, 0.0),),
-        "two_handed": True,
-        "return_to_start": True,
-        "reference_hit": 1.59,
-        # Seconds into the reference where both hands hold the handle (its hit)
-        "grip_time": 1.59,
-    },
-    "slice": {
-        "reference": "g_backhand_slice",
-        "wrist_bend_keys": (("start", 0.0, 0.0),),
-        "two_handed": False,
-        "return_to_start": True,
-        "reference_hit": 0.233,
-    },
+    "serve": {"reference": "g_serve", "wrist_bend_keys": SERVE_WRIST_BEND_KEYS, "return_to_start": False},
+    "forehand": {"reference": "g_forehand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
+    "backhand": {"reference": "g_backhand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
+    "slice": {"reference": "g_backhand_slice", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
+    "forehand_volley": {"reference": "g_forehand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
+    "backhand_volley": {"reference": "g_forehand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
 }
 FIRST_POSE_ROOTS = ("DEF-hand.L", "DEF-spine.006")
-CONTACT_KEYS = (("swing", -0.1, 0.0), ("hit", -0.05, 1.0), ("hit", 0.08, 1.0), ("hit", 0.4, 0.0))
-# A contact height shift (--contact-height) eases in before the forward swing and out in the follow-
-# through: (marker, seconds after it, share), linear in between and smoothstepped. Of a lowering, the
-# pelvis takes PELVIS_SHARE (at most MAX_PELVIS_DROP m, the knees bending), the racket arm the rest.
-HEIGHT_KEYS = (("swing", -0.4, 0.0), ("swing", 0.0, 1.0), ("hit", 0.05, 1.0), ("hit", 0.45, 0.0))
-PELVIS_SHARE = 0.45
-MAX_PELVIS_DROP = 0.3
-LEGS = (("DEF-shin.L", "DEF-foot.L"), ("DEF-shin.R", "DEF-foot.R"))
-OTHER_HAND = "DEF-hand.L"
-# Passes of the two-handed grip (see _hold_racket_with_other_hand)
-GRIP_PASSES = 3
+# Poses per second a clip is baked at: a forward swing takes 0.12 s, too short for 30
+BAKE_RATE = 60
 SMPL_LEFT_HIP, SMPL_RIGHT_HIP = 1, 2
 SMPL_TOSS_WRIST, SMPL_RACKET_WRIST, SMPL_RACKET_SHOULDER = 20, 21, 17
 # The tossing wrist counts as at its highest within this distance (m) of it.
@@ -165,49 +129,49 @@ SPEED_FRAMES = 1
 
 def main():
     args = _parse_args()
-    motion = np.load(args.motion)
-    scene_fps = bpy.context.scene.render.fps
     rig = bpy.data.objects[RIG_NAME]
+    poses, _ = capture_poses(
+        rig, args.motion, args.stroke, args.start, args.end, args.swing, args.hit, args.reference
+    )
+    motion_rig.Rig(rig).clip_from_poses(poses).store(args.name, BAKE_RATE)
+    print("retargeted %d poses into %s" % (len(poses), args.name))
+    if args.save:
+        bpy.ops.wm.save_mainfile()
+
+
+# Poses ({bone name: matrix_basis}, BAKE_RATE per second) of the rig following the motion file, and the
+# clip's marker times (s): `swing` and `hit` where given, otherwise detected.
+def capture_poses(rig, motion_path, stroke_name, start=0, end=None, swing=None, hit=None, reference_name=None):
+    motion = np.load(motion_path)
     constraints = [c for pb in rig.pose.bones for c in pb.constraints if not c.mute]
     for constraint in constraints:
         constraint.mute = True
 
-    end = args.end or len(motion["pelvis"])
-    clip_rots = motion["global_rots"][args.start : end]
-    clip_pelvis = motion["pelvis"][args.start : end]
+    end = end or len(motion["pelvis"])
+    clip_rots = motion["global_rots"][start:end]
+    clip_pelvis = motion["pelvis"][start:end]
     motion_fps = float(motion["fps"])
-    stroke = STROKES[args.stroke]
-    detect = _detect_serve_markers if args.stroke == "serve" else _detect_groundstroke_markers
-    clip_markers = detect(motion["rest_joints"], motion["parents"], clip_rots, clip_pelvis, motion_fps)
-    for marker in ("swing", "hit"):
-        if getattr(args, marker) is not None:
-            clip_markers[marker] = getattr(args, marker)
-    print("clip markers (s): " + "  ".join("%s %.3f" % item for item in clip_markers.items()))
-    step = motion_fps / scene_fps
-    sample_frames = np.arange(0.0, len(clip_pelvis) - 1 + 1e-6, step)
+    stroke = STROKES[stroke_name]
+    detect = _detect_serve_markers if stroke_name == "serve" else _detect_groundstroke_markers
+    markers = detect(motion["rest_joints"], motion["parents"], clip_rots, clip_pelvis, motion_fps)
+    if swing is not None:
+        markers["swing"] = swing
+    if hit is not None:
+        markers["hit"] = hit
+    print("clip markers (s): " + "  ".join("%s %.3f" % item for item in markers.items()))
+    sample_frames = np.arange(0.0, len(clip_pelvis) - 1 + 1e-6, motion_fps / BAKE_RATE)
     global_rots, pelvis = _sample(clip_rots, clip_pelvis, sample_frames)
     if stroke["return_to_start"]:
-        _return_to_start(pelvis, int(round(clip_markers["hit"] * scene_fps)))
+        _return_to_start(pelvis, int(round(markers["hit"] * BAKE_RATE)))
 
-    reference = bpy.data.actions[args.reference or stroke["reference"]]
+    reference = bpy.data.actions[reference_name or stroke["reference"]]
     reference_first_pose = _evaluate(rig, reference, reference.frame_range[0])
     grip = bpy.data.actions[GRIP_ACTION]
     grip_pose = _evaluate(rig, grip, grip.frame_range[0])
-    marker_times = {"start": 0.0, **clip_markers}
-    wrist_bend_keys = stroke["wrist_bend_keys"]
-    key_times = [marker_times[marker] + offset for marker, offset, _ in wrist_bend_keys]
-    key_shares = [share for _, _, share in wrist_bend_keys]
-    wrist_bends = [np.interp(index / scene_fps, key_times, key_shares) for index in range(len(pelvis))]
-
-    racket_contact = None
-    contact_turns = [0.0] * len(pelvis)
-    if stroke["reference_hit"] is not None:
-        hit_frame = reference.frame_range[0] + stroke["reference_hit"] * scene_fps
-        racket_contact = _evaluate(rig, reference, hit_frame)["__world__"][RACKET_HAND].to_quaternion()
-        times = [marker_times[marker] + offset for marker, offset, _ in CONTACT_KEYS]
-        shares = [share for _, _, share in CONTACT_KEYS]
-        contact_turns = [np.interp(index / scene_fps, times, shares) for index in range(len(pelvis))]
-
+    marker_times = {"start": 0.0, **markers}
+    key_times = [marker_times[marker] + offset for marker, offset, _ in stroke["wrist_bend_keys"]]
+    key_shares = [share for _, _, share in stroke["wrist_bend_keys"]]
+    wrist_bends = [np.interp(index / BAKE_RATE, key_times, key_shares) for index in range(len(pelvis))]
     poses = retarget(
         rig,
         motion["rest_joints"],
@@ -217,25 +181,10 @@ def main():
         reference_first_pose,
         grip_pose,
         wrist_bends,
-        racket_contact,
-        contact_turns,
     )
-    if args.contact_height:
-        times = [marker_times[marker] + offset for marker, offset, _ in HEIGHT_KEYS]
-        shares = [share for _, _, share in HEIGHT_KEYS]
-        weights = [_smoothstep(np.interp(index / scene_fps, times, shares)) for index in range(len(poses))]
-        _shift_contact_height(rig, poses, weights, args.contact_height)
-    if stroke["two_handed"]:
-        grip_frame = reference.frame_range[0] + stroke["grip_time"] * scene_fps
-        _hold_racket_with_other_hand(rig, poses, _evaluate(rig, reference, grip_frame))
-    reference_track = next(t for t in rig.animation_data.nla_tracks if t.name == reference.name)
-    _store(rig, args.name, poses, reference_track.mute)
-
     for constraint in constraints:
         constraint.mute = False
-    print("retargeted %d frames into %s" % (len(poses), args.name))
-    if args.save:
-        bpy.ops.wm.save_mainfile()
+    return poses, markers
 
 
 def _parse_args():
@@ -246,7 +195,6 @@ def _parse_args():
     parser.add_argument("--end", type=int, default=None)
     parser.add_argument("--stroke", choices=sorted(STROKES), default="serve")
     parser.add_argument("--reference", default=None)
-    parser.add_argument("--contact-height", type=float, default=0.0)
     parser.add_argument("--swing", type=float, default=None)
     parser.add_argument("--hit", type=float, default=None)
     parser.add_argument("--save", action="store_true")
@@ -344,8 +292,6 @@ def retarget(
     reference_first_pose,
     grip_pose,
     wrist_bends,
-    racket_contact=None,
-    contact_turns=None,
 ):
     bones = rig.data.bones
     rest = {bone.name: bone.matrix_local.copy() for bone in bones}
@@ -401,11 +347,6 @@ def retarget(
             if name == RACKET_HAND:
                 bend = Quaternion().slerp(full_wrist_bend, wrist_bends[frame])
                 basis[name] = grip_pose[name] @ bend.to_matrix().to_4x4()
-                if racket_contact is not None and contact_turns[frame] > 0.0:
-                    parent_rotation = world_rotation[parent] @ relative_rest
-                    current = (parent_rotation @ basis[name].to_3x3()).to_quaternion()
-                    turned = current.slerp(racket_contact, contact_turns[frame]).to_matrix()
-                    basis[name] = (parent_rotation.inverted() @ turned).to_4x4()
             elif name in racket_hand:
                 basis[name] = grip_pose[name].copy()
             elif name in BONE_MAP:
@@ -423,138 +364,6 @@ def retarget(
             world_rotation[name] = world_rotation[parent] @ relative_rest @ basis[name].to_3x3()
         poses.append(basis)
     return poses
-
-
-# Puts the other hand on the racket in every pose, where it is relative to the racket hand in
-# `grip_pose` (a pose of the reference holding the racket with both hands), with that pose's fingers.
-# The video puts the two hands apart by up to arm's length (each wrist is tracked on its own), so both
-# give way: the racket hand moves half the way toward where the other hand's grip needs it, keeping
-# its orientation, and the other hand takes the grip from there. Each arm reaches its hand by IK
-# (Blender's IK constraint, evaluated per frame).
-def _hold_racket_with_other_hand(rig, poses, grip_pose):
-    world = grip_pose["__world__"]
-    fingers = [bone.name for bone in rig.data.bones if _has_ancestor(bone, (OTHER_HAND,))]
-    grip = world[RACKET_HAND].inverted() @ world[OTHER_HAND]
-    hands = {RACKET_HAND: rig.pose.bones[RACKET_HAND], OTHER_HAND: rig.pose.bones[OTHER_HAND]}
-    targets = {}
-    constraints = []
-    for name, hand in hands.items():
-        target = bpy.data.objects.new(name + "_target", None)
-        bpy.context.scene.collection.objects.link(target)
-        targets[name] = target
-        ik = hand.parent.constraints.new("IK")
-        ik.target = target
-        ik.chain_count = 2
-        ik.use_tail = True
-        copy = hand.constraints.new("COPY_ROTATION")
-        copy.target = target
-        constraints += [(hand.parent, ik), (hand, copy)]
-    arms = [bone for hand in hands.values() for bone in (hand.parent.parent, hand.parent, hand)]
-    misses = []
-    # Only the poses set here move the rig.
-    use_nla = rig.animation_data.use_nla
-    rig.animation_data.use_nla = False
-    for basis in poses:
-        for name in fingers:
-            basis[name] = grip_pose[name].copy()
-        for name, matrix in basis.items():
-            rig.pose.bones[name].matrix_basis = matrix
-        for _, constraint in constraints:
-            constraint.mute = True
-        bpy.context.view_layer.update()
-        racket_hand = hands[RACKET_HAND].matrix.copy()
-        # The IK reaches with the forearm's tail, the wrist: aim it where the hand's head goes.
-        gap = hands[OTHER_HAND].matrix.to_translation() - (racket_hand @ grip).to_translation()
-        racket_hand = Matrix.Translation(gap / 2.0) @ racket_hand
-        for _, constraint in constraints:
-            constraint.mute = False
-        # Where the other arm falls short, the racket hand follows it (a few passes).
-        for _ in range(GRIP_PASSES):
-            targets[RACKET_HAND].matrix_world = rig.matrix_world @ racket_hand
-            targets[OTHER_HAND].matrix_world = rig.matrix_world @ racket_hand @ grip
-            bpy.context.view_layer.update()
-            short = hands[OTHER_HAND].head - (racket_hand @ grip).to_translation()
-            racket_hand = Matrix.Translation(short) @ racket_hand
-        targets[RACKET_HAND].matrix_world = rig.matrix_world @ racket_hand
-        targets[OTHER_HAND].matrix_world = rig.matrix_world @ racket_hand @ grip
-        bpy.context.view_layer.update()
-        visual = {bone.name: bone.matrix.copy() for bone in arms}
-        misses.append(
-            max((targets[name].matrix_world.to_translation() - rig.matrix_world @ hand.head).length for name, hand in hands.items())
-        )
-        for bone in arms:
-            parent = bone.parent
-            relative_rest = parent.bone.matrix_local.inverted() @ bone.bone.matrix_local
-            parent_matrix = visual[parent.name] if parent.name in visual else parent.matrix
-            basis[bone.name] = relative_rest.inverted() @ parent_matrix.inverted() @ visual[bone.name]
-    rig.animation_data.use_nla = use_nla
-    print("two-handed grip: largest miss %.3f m (frame %d)" % (max(misses), int(np.argmax(misses)) + 1))
-    for bone, constraint in constraints:
-        bone.constraints.remove(constraint)
-    for target in targets.values():
-        bpy.data.objects.remove(target)
-
-
-def _smoothstep(share):
-    return share * share * (3.0 - 2.0 * share)
-
-
-# Raises (or lowers) the racket hand by `height` (m) by the `weights` of the frames, keeping its
-# orientation: a lowering first drops the pelvis (PELVIS_SHARE of it, the feet staying where they are,
-# the knees bending), the racket arm reaches the rest. Each limb follows its target by IK (Blender's
-# IK constraint on the chain's two bones, the end bone copying the target's rotation, evaluated per
-# frame).
-def _shift_contact_height(rig, poses, weights, height):
-    pelvis_drop = min(MAX_PELVIS_DROP, -height * PELVIS_SHARE) if height < 0.0 else 0.0
-    limbs = [(rig.pose.bones[end], rig.pose.bones[middle]) for middle, end in LEGS]
-    racket_hand = rig.pose.bones[RACKET_HAND]
-    limbs.append((racket_hand, racket_hand.parent))
-    targets, constraints = {}, []
-    for end, middle in limbs:
-        target = bpy.data.objects.new(end.name + "_target", None)
-        bpy.context.scene.collection.objects.link(target)
-        targets[end.name] = target
-        ik = middle.constraints.new("IK")
-        ik.target = target
-        ik.chain_count = 2
-        ik.use_tail = True
-        copy = end.constraints.new("COPY_ROTATION")
-        copy.target = target
-        constraints += [(middle, ik), (end, copy)]
-    chain = [bone for end, middle in limbs for bone in (middle.parent, middle, end)]
-    use_nla = rig.animation_data.use_nla
-    rig.animation_data.use_nla = False
-    for basis, weight in zip(poses, weights):
-        if weight <= 0.0:
-            continue
-        for name, matrix in basis.items():
-            rig.pose.bones[name].matrix_basis = matrix
-        for _, constraint in constraints:
-            constraint.mute = True
-        bpy.context.view_layer.update()
-        goals = {end.name: end.matrix.copy() for end, _ in limbs}
-        goals[RACKET_HAND] = Matrix.Translation((0.0, 0.0, height * weight)) @ goals[RACKET_HAND]
-        root = rig.pose.bones[ROOT_BONE]
-        lowered = Matrix.Translation((0.0, 0.0, -pelvis_drop * weight)) @ root.matrix
-        basis[ROOT_BONE] = root.bone.matrix_local.inverted() @ lowered
-        root.matrix_basis = basis[ROOT_BONE]
-        for name, goal in goals.items():
-            targets[name].matrix_world = rig.matrix_world @ goal
-        for _, constraint in constraints:
-            constraint.mute = False
-        bpy.context.view_layer.update()
-        visual = {bone.name: bone.matrix.copy() for bone in chain}
-        for bone in chain:
-            parent = bone.parent
-            relative_rest = parent.bone.matrix_local.inverted() @ bone.bone.matrix_local
-            parent_matrix = visual[parent.name] if parent.name in visual else parent.matrix
-            basis[bone.name] = relative_rest.inverted() @ parent_matrix.inverted() @ visual[bone.name]
-    rig.animation_data.use_nla = use_nla
-    for bone, constraint in constraints:
-        bone.constraints.remove(constraint)
-    for target in targets.values():
-        bpy.data.objects.remove(target)
-    print("contact height shift %+.2f m (pelvis %.2f m)" % (height, -pelvis_drop))
 
 
 # Rotation (in the racket hand's space, after its grip pose) that turns the racket into the line of the
@@ -604,41 +413,6 @@ def _hierarchy_order(bones):
         if bone.parent is None:
             visit(bone)
     return ordered
-
-
-# Keys the poses into a new action (replacing one of the same name) in an NLA track of that name.
-def _store(rig, name, poses, reference_track_mute):
-    old = bpy.data.actions.get(name)
-    if old is not None:
-        bpy.data.actions.remove(old)
-    for track in list(rig.animation_data.nla_tracks):
-        if track.name == name:
-            rig.animation_data.nla_tracks.remove(track)
-
-    action = bpy.data.actions.new(name)
-    action.use_fake_user = True
-    rig.animation_data.action = action
-    previous = {}
-    for index, basis in enumerate(poses):
-        frame = 1 + index
-        for bone_name, matrix in basis.items():
-            pose_bone = rig.pose.bones[bone_name]
-            location, rotation, _ = matrix.decompose()
-            if bone_name in previous and previous[bone_name].dot(rotation) < 0.0:
-                rotation = -rotation  # stay on the same hemisphere so interpolation takes the short way
-            previous[bone_name] = rotation
-            pose_bone.rotation_quaternion = rotation
-            pose_bone.keyframe_insert("rotation_quaternion", frame=frame, group=bone_name)
-            if bone_name == ROOT_BONE:
-                pose_bone.location = location
-                pose_bone.keyframe_insert("location", frame=frame, group=bone_name)
-    rig.animation_data.action = None
-
-    track = rig.animation_data.nla_tracks.new()
-    track.name = name
-    strip = track.strips.new(name, int(action.frame_range[0]), action)
-    strip.name = name
-    track.mute = reference_track_mute
 
 
 if __name__ == "__main__":

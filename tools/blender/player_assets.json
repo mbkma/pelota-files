@@ -4,7 +4,39 @@
 			"blend": "player/player_djokovic.blend",
 			"rig": "game-rig",
 			"prefix": "g_",
-			"output": "assets/models/animations/base/base_animations.glb"
+			"output": "assets/models/animations/base/base_animations.glb",
+			"animations": [
+				"idle-loop",
+				"forehand_open",
+				"forehand_built",
+				"forehand_down_built",
+				"forehand_up_built",
+				"forehand_return_built",
+				"forehand_return_down_built",
+				"forehand_return_up_built",
+				"backhand_built",
+				"backhand_down_built",
+				"backhand_up_built",
+				"backhand_return_built",
+				"backhand_return_down_built",
+				"backhand_return_up_built",
+				"backhand_slice_built",
+				"backhand_slice_down_built",
+				"forehand_volley_built",
+				"forehand_volley_down_built",
+				"forehand_volley_up_built",
+				"backhand_volley_built",
+				"backhand_volley_down_built",
+				"backhand_volley_up_built",
+				"forehand_drop_built",
+				"forehand_drop_down_built",
+				"backhand_drop_built",
+				"backhand_drop_down_built",
+				"serve_built",
+				"ready_built",
+				"split_step_built",
+				"serve_bounce_built"
+			]
 		}
 	}
 }
