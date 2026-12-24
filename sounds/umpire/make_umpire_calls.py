@@ -1,7 +1,8 @@
 """Speaks all umpire calls with Kokoro (text to speech) for the game.
 
 The chair umpire (a British voice) calls the score: the points from the server's side, deuce,
-advantage, game, game and set, game set and match, the tiebreak and its scores, a let; the
+advantage, game, game and set, game set and match, the tiebreak and its scores, a let,
+"Ready? Play." before the first point; the
 players' last names are separate clips the game plays after a call ("Advantage" + "Sinner").
 The electronic line calling's "Fault" is a recording (FAULT_CLIP), not spoken here.
 
@@ -230,6 +231,7 @@ def make_calls(speaker: Speaker) -> None:
             if (leader, trailer) != (0, 0):
                 call(f"tiebreak_{leader}-{trailer}", tiebreak_call(leader, trailer))
     call("let", "Let.")
+    call("ready_play", "Ready? Play.")
     calls["fault"] = FAULT_CLIP
     write_resource(calls)
 
@@ -293,6 +295,7 @@ def write_resource(calls: dict[str, str]) -> None:
         f"tiebreak = {ref('tiebreak')}",
         f"tiebreak_scores = {dictionary('tiebreak_')}",
         f"let = {ref('let')}",
+        f"ready_play = {ref('ready_play')}",
         f"fault = {ref('fault')}",
         "",
     ]

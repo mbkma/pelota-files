@@ -1,0 +1,575 @@
+# The TV commentary, spoken by make_commentary.py. Two commentators: L calls the match (the
+# lead), A is the former player beside him (the analyst). Each line is "<who><how> text":
+#   L.  normal    L!  excited
+# Lines without an empty line between them are one exchange, said one after the other. A line of
+# only {winner}, {loser}, {server}, {receiver}, {first} or {second} (the match's players) is that
+# player's name, recorded once per player.
+# "== event" starts what can be said on an event, "== story" the stories for any match and
+# "== story: <Full Name>" those of a match with that player. In a story, every line should stand
+# as a sentence of a few seconds: the commentators break off for the points and go on after them.
+# Stories are about real people: only write what is true, and stays true.
+
+== opening
+L. Hello everybody, and welcome to Arthur Ashe Stadium, the biggest stage in tennis.
+L. {first}
+L. against
+L. {second}
+A. I've been looking forward to this one all week.
+
+L. It is a beautiful day here in New York, and we've got a good one for you.
+L. {first}
+L. and
+L. {second}
+
+L. Flushing Meadows, New York. There is nothing quite like it.
+A. You can feel the buzz in the building already.
+L. {first}
+L. takes on
+L. {second}
+
+== warm_up_over
+L. The warm-up is over. We are ready to play.
+
+== ace
+L! Ace!
+
+L! {server}
+L! Ace! Right down the middle.
+
+L. Another free point on the serve.
+
+L! Too good. No chance on that one.
+A. You just tip your cap and walk to the other side.
+
+A. That is a big-time serve.
+
+A. He didn't even move. What are you going to do?
+
+== double_fault
+L. Double fault.
+
+L. Oh, a double fault.
+A. That one's going to sting.
+
+A. You just can't give those away.
+
+L. {server}
+L. Double fault. Not what he needed.
+
+== winner
+L! What a shot!
+
+L! {winner}
+L! Oh, that is brilliant!
+
+L! {winner}
+L. Clean winner.
+
+L. Too good.
+
+A. You cannot hit the ball any better than that.
+
+A! Are you kidding me?
+
+L. Finds the open court.
+
+A. Great shot. He saw it early, and he went for it.
+
+L. And that one is by him.
+
+A. That's what I like to see. Take your chances.
+
+== net_winner
+L. He finishes it off at the net.
+
+L! {winner}
+L! Lovely touch at the net!
+
+A. More of that, please. I love to see guys come forward.
+
+A. Great hands. You can't teach that.
+
+== error
+L. That one gets away.
+
+L. Just missed it.
+
+A. He'd like to have that one back.
+
+L. {loser}
+L. can't find the court.
+
+A. He went for a little too much there.
+
+L. Off the mark.
+
+A. That's just a lapse in concentration.
+
+== net_error
+L. Into the net.
+
+L. {loser}
+L. finds the net.
+
+A. Didn't get his legs into that one.
+
+A. He got a little tight on that shot, I think.
+
+== long_rally
+L! What a rally! Listen to this crowd!
+
+L! {winner}
+L! wins an unbelievable point!
+
+A! Oh, come on! How good was that?
+
+L! They are on their feet here in New York!
+A. That is why you buy the ticket.
+
+A. I'm tired just watching that one.
+
+== hold
+L. {winner}
+L. holds serve.
+
+L. A comfortable hold.
+
+A. That's a solid service game.
+
+== hold_love
+L. A love game. That didn't take long.
+
+L. {winner}
+L. holds at love.
+A. You blink, and you miss it.
+
+== break
+L! {winner}
+L! breaks!
+
+L! And there is the break of serve!
+A. That could be a big moment in this set.
+
+L! He's got the break!
+
+A! There it is. He's been knocking on the door, and he finally kicked it in.
+
+== break_saved
+L. Break point saved.
+
+L! {server}
+L. fights it off.
+
+A. That is guts. That's exactly when you want to play your best tennis.
+
+A. He'll be kicking himself over that. You don't get many chances.
+
+== set_won
+L! {winner}
+L! takes the set!
+
+L! And that is the set!
+A. He played the big points better. It's as simple as that.
+
+== match_won
+L! {winner}
+L! wins it! Game, set, match!
+A. What a performance. He earned every bit of that.
+
+L! It's over! What a finish here in New York!
+L! {winner}
+A. That was a lot of fun. That is as good as this sport gets.
+
+== break_point
+L. Break point.
+
+L. Big point coming up. Break point.
+
+A. This is where you find out about somebody.
+
+L. {receiver}
+L. has a look at a break here.
+
+A. I'd be looking for the serve out wide.
+
+== set_point
+L. Set point.
+
+L. One point away from the set.
+
+A. He'll be feeling this one. Just get the first serve in.
+
+== match_point
+L. Match point.
+
+L. This is it. Match point.
+
+L. One point from victory. You could hear a pin drop.
+
+== deuce
+L. Back to deuce.
+
+L. Deuce. This has been a long game.
+
+A. These are the games that turn matches around.
+
+== tiebreak
+L. Six games all. This set will be decided in a tiebreak.
+A. Nowhere to hide now.
+
+L. Tiebreak time.
+A. My palms used to sweat for these. They still do.
+
+== second_serve
+L. Second serve.
+
+A. Watch him step in on this one.
+
+A. You've got to go after a second serve here.
+
+== resume
+L. Anyway.
+
+A. So, as I was saying.
+
+== set_break
+L. We'll catch our breath along with the players.
+A. If you're ahead, you don't want to sit down. If you're behind, you want to stay there for an hour.
+
+L. A quick break here at Arthur Ashe Stadium.
+A. This is when a good coach earns his money. Keep it simple. One thing, maybe two.
+
+L. So, what do you do now, if you've just dropped that set?
+A. You change something. Anything. Slow it down, change the pace, make the other guy think.
+
+== story
+L. You know, the man this stadium is named after, Arthur Ashe, won the very first US Open, in 1968.
+L. He was an amateur, and a lieutenant in the army. So he wasn't allowed to take the fourteen thousand dollar prize.
+A. They gave him expenses. Twenty dollars a day.
+L. Twenty dollars a day, for winning the US Open.
+
+L. The tiebreak came to this tournament in 1970, before any of the other majors.
+A. And the players hated it. It was sudden death. First to five points, and at four all, the next point won it for both of them.
+L. Set point for both players, at the same time.
+A. I don't think my heart could have taken it.
+
+L. This tournament has been played on three different surfaces. Grass, then clay, then these hard courts.
+A. And Jimmy Connors won it on all three. Nobody else will ever do that.
+
+L. In 1991, Jimmy Connors turned thirty-nine during this tournament.
+L. And on his birthday, he came back to beat Aaron Krickstein, in a fifth set tiebreak.
+A. He went all the way to the semifinals. This whole city stopped to watch.
+
+A. Do you remember when you could hear the planes over this place?
+L. Taking off from LaGuardia, right over the court. You couldn't hear yourself think.
+A. Then Mayor Dinkins had the flights moved during the tournament. He was a real tennis nut.
+L. Players everywhere should thank him.
+
+L. Do you know why the courts here are blue?
+L. They changed them from green in 2005. It makes the yellow ball easier to see, especially on television.
+A. I'd like to say it helped my eyesight. It did not.
+
+L. For most of tennis history, the ball was white.
+L. They made it yellow in the seventies, because viewers couldn't follow it on television.
+A. Wimbledon stayed with the white ones until 1986. They like to take their time over there.
+
+L. The longest match ever played was at Wimbledon, in 2010. John Isner and Nicolas Mahut.
+L. Eleven hours and five minutes, over three days. Seventy to sixty-eight, in the fifth set.
+A. The scoreboard gave up before they did. It stopped working at forty-seven all.
+L. That is a true story.
+
+A. I always think about Pete Sampras here, in 1996, against Alex Corretja.
+A. He was so exhausted that he got sick on the court, in the fifth set tiebreak.
+L. And he saved a match point, and won it.
+A. And then he won the whole tournament. That's a champion.
+
+L. Juan Martin del Potro. Twenty years old, in 2009.
+L. Roger Federer had won five of these in a row, and forty matches in a row here.
+A. And that forehand. I've never heard a ball hit like that, before or since.
+
+L. In 1973, this became the first of the majors to pay the women the same prize money as the men.
+A. That was Billie Jean King. She told them she wouldn't come back unless they did.
+L. And she got it done.
+
+A. You know what everybody is drinking out there today?
+L. The Honey Deuce. With the little melon balls, that look like tennis balls.
+A. I had one once. I called the second set wrong all night.
+
+L. The balls are changed after the first seven games, and then after every nine.
+A. You can feel it right away. The new ones jump off the strings.
+L. That's why the server holds one up, to show the other player.
+
+A. Andre Agassi told a great story about his first French Open final.
+A. He was wearing a hairpiece, and it fell apart the night before the match.
+L. So he held it together with hairpins.
+A. And he prayed. Not to win. He prayed that his hair wouldn't fall off.
+
+L. Nobody really knows why we count fifteen, thirty, forty.
+L. One theory says that they used the face of a clock, in France, hundreds of years ago.
+A. Then somebody got lazy, and forty-five became forty. I can relate to that.
+
+L. The first night matches at this tournament were played in 1975, over at Forest Hills.
+A. And nobody has slept properly since.
+L. New York at night. It's a different sport, isn't it?
+A. Completely different. The ball flies differently, the crowd's had dinner, anything can happen.
+
+A. They hold tryouts for the ball crew here every summer.
+L. Hundreds of people show up. And you don't have to be a kid, there are some grown-ups out there.
+A. I'd never make the team. Did you see how fast they are?
+
+A. People ask me what the best seat in the house is.
+L. And what do you tell them?
+A. Way up at the top, for one game. You see the whole city. Then come down, and see how fast they really hit it.
+
+== story: Jannik Sinner
+L. Jannik Sinner could easily have been a ski racer. As a boy, he was one of the best in Italy.
+A. He said that in skiing, you make one mistake, and it's over. In tennis, you can miss, and still win.
+L. So at thirteen, he left home, and moved to the coast to play tennis.
+A. You see it in the way he moves. He slides on a hard court like he's still on the mountain.
+
+L. Sinner's parents worked at a ski lodge in the mountains. His father was a chef there.
+L. In 2024, he became the first Italian man to win this title.
+
+== story: Carlos Alcaraz
+L. Carlos Alcaraz won his first major right here, in 2022. He was nineteen years old.
+L. It made him the youngest number one in the history of the men's rankings.
+A. And he was smiling the whole time. That's what I remember.
+
+L. There was a night here in 2022, when Alcaraz and Sinner finished at ten minutes to three in the morning.
+A. Five hours and fifteen minutes. And I'd have watched another set.
+L. Alcaraz saved a match point that night, and went on to win the tournament.
+
+L. Juan Carlos Ferrero, who coached Alcaraz from the age of fifteen, played the final here himself, in 2003.
+A. Lost to Andy Roddick. So he knew exactly what this court feels like.
+
+== story: Alexander Zverev
+L. Alexander Zverev was two sets up in the final here in 2020, and he was two points from the title.
+A. And he lost it in a fifth set tiebreak. There was nobody in the stadium that year. Not a sound.
+L. And six years later, in 2026, he came back and won it.
+A. That's a long time to carry something around with you. Good for him.
+
+L. Zverev was four years old when he was diagnosed with type one diabetes.
+L. He now has a foundation, that helps children who live with it.
+A. I think that's the best thing he's ever done.
+
+== story: Novak Djokovic
+L. When Novak Djokovic was a boy, he practiced in an empty swimming pool in Belgrade.
+L. They'd drained it and put down a court. It was the only place to play in the winter.
+A. When people ask me where that fight comes from, that's what I tell them.
+
+L. A coach called Jelena Gencic spotted him, when he was six years old.
+L. She was running a tennis camp, across from his parents' restaurant in the mountains.
+A. He showed up with his bag packed like a professional. A towel, a banana, wristbands. At six!
+
+== story: Daniil Medvedev
+A. Remember Daniil Medvedev here in 2019? The crowd booed him, night after night.
+L. And he stood on the court and thanked them. He told them their energy was why he won.
+A. And by the final, they were cheering for him. Only in New York.
+
+L. When Medvedev won this title in 2021, he fell on his side, with his tongue out.
+L. It's a celebration from a soccer video game. They call it the dead fish.
+A. On a hard court! He said afterwards that it hurt.
+
+== story: Ben Shelton
+L. Ben Shelton's father, Bryan, played on this tour. And then he coached Ben at the University of Florida.
+L. In 2021, they won the national title together. And it was Ben who won the deciding match.
+A. Imagine being the dad, on that bench.
+
+A. As a kid, Ben Shelton wanted to be a quarterback.
+L. When you see that serve, it makes sense.
+A. It's the same motion. He's just throwing it at nearly a hundred and fifty miles an hour.
+
+== story: Frances Tiafoe
+L. Frances Tiafoe's father helped to build a tennis center in Maryland, and then he became its janitor.
+L. Frances and his twin brother used to sleep there, in a spare room, while their dad worked.
+A. And he picked up a racket. You couldn't make that up.
+
+A. I was thinking about the day Tiafoe beat Rafael Nadal here, in 2022.
+L. He put his head in the towel and cried.
+A. I think half the stadium did, too.
+
+== story: Taylor Fritz
+L. Taylor Fritz has tennis on both sides of the family. His mother, Kathy May, was in the top ten.
+A. He's got her timing. That's a gift.
+
+L. In 2024, Fritz made the final here. The first American man in a major final for fifteen years.
+A. You should have heard this place.
+
+== story: Tommy Paul
+L. Tommy Paul grew up in North Carolina, and his family has a farm there.
+A. Chickens and everything. That'll keep your feet on the ground.
+L. He won the junior title at the French Open in 2015. An American, on clay.
+
+== story: Felix Auger-Aliassime
+L. Felix Auger-Aliassime was born on the eighth of August. The same birthday as Roger Federer.
+A. Not bad company. His father was a tennis coach, who came to Canada from Togo.
+
+== story: Alex de Minaur
+L. They call Alex de Minaur the Demon.
+L. He was born in Sydney, to a father from Uruguay and a mother from Spain.
+A. He might be the fastest man out here. You think you've hit a winner, and there he is.
+
+== story: Lorenzo Musetti
+A. I could watch Lorenzo Musetti's one-handed backhand all night.
+L. It won him a bronze medal at the Paris Olympics, in 2024.
+A. There aren't many of those left. We should enjoy them.
+
+== story: Andrey Rublev
+L. Andrey Rublev's mother is a tennis coach. She put a racket in his hand when he was tiny.
+A. And he's been hitting that forehand as hard as he can ever since.
+
+== story: Casper Ruud
+L. Casper Ruud's father, Christian, was a top forty player himself.
+L. In 2022, Casper played the final here, with the number one ranking on the line as well.
+A. Two dreams in one match. That is a lot to think about when you toss the ball up.
+
+== story: Karen Khachanov
+L. Karen Khachanov has a silver medal from the Tokyo Olympics.
+A. He's always dangerous here. He made the semifinals in 2022.
+
+== story: Grigor Dimitrov
+A. When Grigor Dimitrov came up, everybody called him Baby Federer.
+L. And then he beat the real one, right here, in 2019. In five sets.
+A. He still has one of the prettiest backhands I've ever seen.
+
+== story: Marin Cilic
+L. Marin Cilic won this title in 2014.
+L. He beat Roger Federer in the semifinal, and didn't lose a set. And he won the final in straight sets, too.
+A. For one week, nobody on earth could touch that serve.
+
+== story: Rafael Nadal
+L. Here's something people forget. Rafael Nadal is right-handed.
+A. He writes with his right hand. He just plays tennis with his left. It's not fair, really.
+
+L. Nadal won this tournament four times. The 2019 final took nearly five hours.
+A. And did you notice the water bottles? The labels always face the court. Always.
+
+== story: Stefanos Tsitsipas
+L. Stefanos Tsitsipas once got into trouble swimming off the coast of Crete, and his father jumped in and saved him.
+L. He says that day changed how he looks at life. He stopped being afraid on a tennis court.
+A. It puts a break point into perspective, doesn't it?
+
+== story: Denis Shapovalov
+L. Denis Shapovalov was eighteen, when he beat Rafael Nadal in Montreal.
+A. With that one-hander, jumping off the ground. The whole of Canada fell in love that night.
+L. His mother taught him the game. She opened her own tennis club to do it.
+
+== story: Matteo Berrettini
+L. Matteo Berrettini made his big breakthrough here, with a semifinal in 2019.
+L. And two years later, he was the first Italian to play a singles final at Wimbledon.
+A. They call that forehand the hammer. I wouldn't want to stand in front of it.
+
+== story: Hubert Hurkacz
+L. Hubert Hurkacz was the last man to play Roger Federer at Wimbledon, in 2021.
+L. And he won the last set, six love. Federer was his idol.
+A. He almost looked sorry about it.
+
+== story: Alexander Bublik
+A. You never know what you'll get with Alexander Bublik.
+L. Underarm serves. Drop shots from anywhere. He's even hit the ball with the handle of the racket.
+A. On purpose! And it works! It drives people crazy.
+
+== story: Joao Fonseca
+L. Joao Fonseca comes from Rio de Janeiro. He won the junior title here, in 2023.
+A. And he brings the crowd with him. When he plays, it sounds like a football match.
+
+== story: Jakub Mensik
+L. In 2025, Jakub Mensik nearly pulled out of Miami, before his first match. His knee was hurting too much.
+L. He played anyway. And he won the whole tournament, beating Novak Djokovic in the final.
+A. His childhood hero, too. That's why you never fill out the form too early.
+
+== story: Learner Tien
+L. That's a great name, isn't it? Learner Tien.
+L. His mother was a teacher. And his sister's name is Justice, because their father is a lawyer.
+A. I'm glad my parents didn't do it that way.
+
+== story: Sebastian Korda
+L. Sebastian Korda's father, Petr, won the Australian Open in 1998.
+L. And his sisters, Jessica and Nelly, are both professional golfers.
+A. I'd hate to play mini golf against that family.
+
+== story: Cameron Norrie
+L. Cameron Norrie was born in South Africa, grew up in New Zealand, went to college in Texas, and plays for Great Britain.
+A. That's a lot of stamps in the passport.
+
+== story: Valentin Vacherot
+L. In 2025, Valentin Vacherot won the Masters in Shanghai. He was ranked two hundred and four in the world.
+L. And he beat his own cousin in the final. Arthur Rinderknech.
+A. Two cousins, in a Masters final. I'd love to have been at that family dinner.
+
+== story: Arthur Rinderknech
+L. Arthur Rinderknech played college tennis at Texas A and M.
+L. And in 2025, his cousin played there too. Except they met in the final in Shanghai, Rinderknech against Vacherot.
+A. And the cousin won. You never hear the end of that.
+
+== story: Flavio Cobolli
+L. Flavio Cobolli had to choose between two sports. He played soccer in the youth teams at Roma.
+A. I think he made the right decision. You can see the footwork, though.
+
+== story: Francisco Cerundolo
+L. Francisco Cerundolo has a brother on the tour, Juan Manuel. And their father was a professional, too.
+A. Imagine the arguments over who gets the court.
+
+== story: Juan Manuel Cerundolo
+L. Juan Manuel Cerundolo is the younger brother of Francisco. And he won a tour title before his big brother did.
+A. In his very first tournament on the tour. I bet he mentions it.
+
+== story: Pablo Carreno Busta
+L. Pablo Carreno Busta has been to the semifinals here twice.
+L. And he has a bronze medal from Tokyo. He beat Novak Djokovic to get it.
+A. One of the most underrated players of his generation, if you ask me.
+
+== story: Botic van de Zandschulp
+L. It was right here in 2024, that Botic van de Zandschulp beat Carlos Alcaraz. In straight sets.
+A. And a few months before, he was thinking about retiring. This sport is crazy.
+
+== story: Lloyd Harris
+L. Lloyd Harris had a wonderful run here in 2021. He beat Rafael Nadal that summer, and then made the quarterfinals here.
+
+== story: Adrian Mannarino
+A. Adrian Mannarino has some of the loosest strings on the tour.
+A. It's like playing with a butterfly net. And nobody has any idea where the ball is going, except him.
+
+== story: Marco Trungelliti
+L. I love this story. In 2018, Marco Trungelliti lost in qualifying at the French Open, and went home to Barcelona.
+L. Then he heard that a place had opened up. So he got in the car with his mother, his brother, and his grandmother.
+L. They drove a thousand kilometers to Paris that same day. And the next day, he won his match.
+A. With grandma! That's the best tennis story there is.
+
+== story: Coleman Wong
+L. In 2025, on these courts, Coleman Wong became the first man from Hong Kong to win a Grand Slam singles match in the Open era.
+A. Somebody always has to be the first.
+
+== story: Yibing Wu
+L. Yibing Wu won the junior title here, in 2017.
+L. And in 2023, in Dallas, he became the first man from China to win a title on the main tour.
+A. He saved match points in that final, too.
+
+== story: Ethan Quinn
+L. Ethan Quinn was the college champion in 2023, for the University of Georgia.
+A. He was match point down in that final, four times. And he still won it.
+
+== story: Michael Zheng
+L. Michael Zheng was the national college champion. Twice in a row, for Columbia.
+A. That's right here in New York. He could take the subway to work.
+
+== story: Shintaro Mochizuki
+L. Shintaro Mochizuki won the junior title at Wimbledon, in 2019. The first Japanese boy to do it.
+A. And he loves to come to the net. You don't see that every day.
+
+== story: Marcos Giron
+L. Marcos Giron won the college title in 2014, for U C L A.
+A. And then came two hip surgeries. A lot of people would have stopped. He didn't.
+
+== story: Martin Damm
+L. If the name sounds familiar, Martin Damm's father, also called Martin, won the doubles here, in 2006.
+A. Six foot eight, and left-handed. Good luck returning that.
+
+== story: Christopher O'Connell
+L. When he was injured, Christopher O'Connell cleaned boats in Sydney, to earn some money.
+A. And he came back, and made the top hundred. You have to love that.
+
+== story: Giovanni Mpetshi Perricard
+A. Giovanni Mpetshi Perricard is six foot eight, and he hits his second serve as hard as his first.
+L. And a one-handed backhand, too.
+A. I would stand somewhere up in the seats.
