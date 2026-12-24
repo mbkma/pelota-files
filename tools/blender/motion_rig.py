@@ -29,6 +29,8 @@ WRIST_LIMIT = 68.0
 WRIST_FREE = 0.6
 GRIP_SLIP = 24.0
 RACKET_ATTACHMENT = "DEF-attachment.hand.R"
+# Distance (m) of the knee from the line from hip to ankle between which its direction starts to matter
+KNEE_BEND = (0.02, 0.07)
 # Farthest an IK stretches a limb, as a share of its length
 MAX_STRETCH = 0.995
 
@@ -131,6 +133,14 @@ def smoothed(values, sigma):
     return sum(weight * padded[i : i + len(values)] for i, weight in enumerate(kernel))
 
 
+# Name of the bone on the other side of the body.
+def _other_side(name):
+    for side, other in ((".L", ".R"), (".R", ".L")):
+        if side in name:
+            return name.replace(side, other)
+    return name
+
+
 # The bones of the rig: parents first.
 class Rig:
     def __init__(self, rig_object):
@@ -212,6 +222,14 @@ class Clip:
     def smooth(self, sigma):
         self.basis = orthonormalized(smoothed(self.basis, sigma))
         self.root = smoothed(self.root, sigma)
+
+    # Makes the last pose the same as the first: half of the difference is taken out at either end.
+    def close(self):
+        share = np.linspace(-0.5, 0.5, len(self))
+        vectors = rotation_vectors(np.swapaxes(self.basis[0], -1, -2) @ self.basis[-1])
+        angles = np.linalg.norm(vectors, axis=-1)
+        self.basis = self.basis @ axis_rotation(normalized(vectors)[None], -angles[None] * share[:, None])
+        self.root = self.root - (self.root[-1] - self.root[0]) * share[:, None]
 
     # World rotations and positions of all bones (armature space).
     def world(self):
@@ -300,6 +318,54 @@ class Clip:
         slip = np.radians(GRIP_SLIP) * np.tanh(excess / np.radians(GRIP_SLIP))
         self.turn("DEF-hand.R", axis_rotation(axis, excess))
         self.set_rotation(RACKET_ATTACHMENT, axis_rotation(axis, excess - slip) @ racket)
+
+    # Turns the whole motion by `angle` (rad) about the vertical axis through the origin.
+    def turn_around(self, angle):
+        i = self.rig.index[ROOT]
+        rotations, positions = self.world()
+        turn = axis_rotation(np.array([[0.0, 0.0, 1.0]]), np.array([angle]))[0]
+        self.place_root(positions[:, i] @ turn.T, turn @ rotations[:, i])
+
+    # Gives the root its world positions and rotations.
+    def place_root(self, positions, rotations):
+        i = self.rig.index[ROOT]
+        rest = self.rig.local_rest[i]
+        self.basis[:, i] = rest[:3, :3].T @ rotations
+        self.root = (positions - rest[:3, 3]) @ rest[:3, :3]
+
+    # The motion seen in a mirror: left and right swapped.
+    def mirrored(self):
+        flip = np.diag([-1.0, 1.0, 1.0])
+        source = [self.rig.index.get(_other_side(name), i) for i, name in enumerate(self.rig.names)]
+        return Clip(self.rig, flip @ self.basis[:, source] @ flip, self.root * np.array([-1.0, 1.0, 1.0]))
+
+    # Angle (rad, per frame) by which the knee of `leg` points outward from where its foot (or `forward`) points.
+    def knee_angle(self, leg, forward=None):
+        hip, knee, ankle = (self.position(name) for name in leg)
+        axis = normalized(ankle - hip)
+        if forward is None:
+            forward = self.position(leg[2].replace("foot", "toe")) - ankle
+            forward[:, 2] = 0.0
+        bend, ahead = (v - np.sum(v * axis, axis=1, keepdims=True) * axis for v in (knee - hip, forward))
+        angle = np.arctan2(np.sum(np.cross(ahead, bend) * axis, axis=1), np.sum(ahead * bend, axis=1))
+        return -angle if leg == LEFT_LEG else angle
+
+    # Turns the legs about the line from hip to ankle until the knees point over the toes: at most `inward`
+    # and `outward` (degrees) off them. Knees falling inward are the first thing that looks wrong on a player.
+    # The feet stay as they are, unless the knees are to point `forward`: then they turn along. A nearly straight leg (knee less than KNEE_BEND (m) off its line) is left alone.
+    def align_knees(self, inward=4.0, outward=22.0, forward=None):
+        for leg in (LEFT_LEG, RIGHT_LEG):
+            angle = self.knee_angle(leg, forward)
+            wanted = np.clip(angle, np.radians(-inward), np.radians(outward))
+            hip, knee, ankle = (self.position(name) for name in leg)
+            axis = normalized(ankle - hip)
+            bend = np.linalg.norm(np.cross(knee - hip, axis), axis=1)
+            weight = smoothstep((bend - KNEE_BEND[0]) / (KNEE_BEND[1] - KNEE_BEND[0]))
+            turn = smoothed((wanted - angle) * weight, 1.5) * (-1.0 if leg == LEFT_LEG else 1.0)
+            foot = self.rotation(leg[2])
+            self.turn(leg[0], axis_rotation(axis, turn))
+            if forward is None:
+                self.set_rotation(leg[2], foot)
 
     # Direction of the racket and normal of its strings (game space).
     def racket(self):

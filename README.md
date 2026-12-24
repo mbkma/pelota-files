@@ -20,6 +20,7 @@ pelota-files/    this repository
 | `player/player_djokovic.blend` (NLA tracks `g_*`) | `blender -b --python tools/blender/export_player_assets.py` | `assets/models/animations/base/base_animations.glb` |
 | a filmed video | `tools/mocap/video_to_animation.sh` (GVHMR) | new action in `player/player_djokovic.blend` |
 | `player/mocap/*.npz` | `tools/blender/build_player_animations.py` | the player's strokes and gestures (`g_*_built`) in `player/player_djokovic.blend` |
+| `player/mocap/*.npz` | `tools/blender/build_footwork_animations.py` | the player's gaits (walk, run, shuffle, crossover, backpedal; `g_*_built`) in `player/player_djokovic.blend` |
 | `racket/textures/rk_mar_*.png` | `python racket/make_racket_designs.py` | `assets/models/racket/textures/designs/` |
 | `sounds/umpire/` | kokoro TTS scripts | `assets/sounds/effects/umpire/` |
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
@@ -58,3 +59,9 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
 The capture keeps the feet on the ground, so the serve's jump is added from its take-off and landing times in
 the video (`SERVE_JUMP`). The forehand drop shot has no footage of its own: it is the forehand volley's body,
 slowed down, with its own racket path.
+
+The gaits are single step cycles of match footage (a static court-level camera), listed in `GAITS` of
+`build_footwork_animations.py`. The printed cycle time and speed go into `base_animations_import.tres`, and the
+speed is the clip's place in the blend spaces of `player_animation_tree.tres`. The ready stance, the split
+step and the returns stand in the captured stance of a returner (`STANCE` in `build_player_animations.py`),
+the ball bounce is one bounce of Djokovic's (`BOUNCE`).

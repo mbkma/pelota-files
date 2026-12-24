@@ -33,9 +33,18 @@
 				"backhand_drop_built",
 				"backhand_drop_down_built",
 				"serve_built",
+				"idle_built",
 				"ready_built",
 				"split_step_built",
-				"serve_bounce_built"
+				"serve_bounce_built",
+				"walk_built",
+				"walk_backward_built",
+				"run_built",
+				"run_backward_built",
+				"shuffle_left_built",
+				"shuffle_right_built",
+				"crossover_left_built",
+				"crossover_right_built"
 			]
 		}
 	}

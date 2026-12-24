@@ -111,6 +111,7 @@ STROKES = {
     "slice": {"reference": "g_backhand_slice", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
     "forehand_volley": {"reference": "g_forehand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
     "backhand_volley": {"reference": "g_forehand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": True},
+    "footwork": {"reference": "g_forehand", "wrist_bend_keys": (("start", 0.0, 0.0),), "return_to_start": False},
 }
 FIRST_POSE_ROOTS = ("DEF-hand.L", "DEF-spine.006")
 # Poses per second a clip is baked at: a forward swing takes 0.12 s, too short for 30

@@ -221,36 +221,43 @@ RETURN_BACK = (0.28, 0.75)
 GRIP_REFERENCE = ("g_backhand", 1.59)
 GRIP_PASSES = 6
 
-# Split step: (s, pelvis below its idle height (m), feet off the ground (m), each foot out to its side (m))
+# The returner's stance the ready stance, the split step and the returns stand in: motion file, first and last
+# frame (at RATE), pelvis above its captured height (m), share of the captured distance between the feet; and
+# how far the knees may point inward and outward of the toes (degrees)
+STANCE = ("sinner_return_1.npz", 0, 6, 0.06, 0.7)
+STANCE_KNEES = (-2.0, 14.0)
+# Idle: pelvis lowered (m), so that the knees are loose, and how far the weight shifts from foot to foot (m)
+IDLE_DROP = 0.022
+IDLE_SWAY = 0.022
+# Idle: how far the arms are lowered from the hand-made pose, how far the chest rises with a breath and the head
+# looks to either side (degrees)
+IDLE_ARMS = 24.0
+IDLE_BREATH = 1.2
+IDLE_LOOK = 5.0
+# Split step: (s, pelvis below the stance's (m), feet off the ground (m), each foot out to its side (m))
 SPLIT_STEP_KEYS = (
-    (0.00, 0.05, 0.0, 0.05),
-    (0.10, 0.11, 0.0, 0.05),
-    (0.18, 0.02, 0.0, 0.06),
-    (0.26, -0.05, 0.075, 0.11),
-    (0.34, 0.05, 0.0, 0.15),
-    (0.43, 0.19, 0.0, 0.16),
-    (0.58, 0.12, 0.0, 0.14),
-    (0.80, 0.09, 0.0, 0.10),
+    (0.00, 0.00, 0.0, 0.00),
+    (0.10, 0.05, 0.0, 0.00),
+    (0.18, -0.04, 0.0, 0.01),
+    (0.26, -0.11, 0.075, 0.03),
+    (0.34, -0.02, 0.0, 0.07),
+    (0.43, 0.09, 0.0, 0.08),
+    (0.58, 0.04, 0.0, 0.06),
+    (0.80, 0.00, 0.0, 0.00),
 )
 SPLIT_STEP_LAND = 0.34
-SPLIT_STEP_LEAN = 12.0
+SPLIT_STEP_LEAN = 2.0
 # Ready stance: loop length (s), pelvis lowered (m), feet out (m), forward lean (degrees), sway (m)
-READY = (1.6, 0.09, 0.10, 10.0, 0.022)
+READY = (1.6, 0.0, 0.0, 0.0, 0.022)
 
-# Ball bounce before the serve: one bounce (s) and the shares of it the ball leaves the hand and is back in
-# it at; the hand (m from the hips: right, up, forward) by the share of the bounce
-BOUNCE_TIME = 0.85
-BOUNCE_DROP, BOUNCE_CATCH = 0.24, 0.80
-BOUNCE_HAND_KEYS = (
-    (0.0, (-0.24, 0.10, 0.40)),
-    (0.12, (-0.24, 0.06, 0.41)),
-    (BOUNCE_DROP, (-0.24, -0.09, 0.42)),
-    (0.40, (-0.24, -0.10, 0.42)),
-    (0.65, (-0.24, -0.02, 0.42)),
-    (BOUNCE_CATCH, (-0.24, 0.02, 0.41)),
-    (1.0, (-0.24, 0.10, 0.40)),
-)
-BOUNCE_LEAN = 16.0
+# Ball bounce before the serve: motion file, the seconds in it the hand is highest at before and after a bounce,
+# and those the ball leaves the hand and is back in it at (all from the video)
+BOUNCE = ("djokovic_bounce_1.npz", 1.483, 2.1)
+BOUNCE_DROP, BOUNCE_CATCH = 1.65, 1.985
+# Direction the racket hangs in meanwhile (game space), and how far the hand drops from the forearm's direction
+# while the ball is away (share)
+BOUNCE_RACKET = (0.10, -0.93, -0.35)
+BOUNCE_HAND_DROP = 0.5
 
 
 def main():
@@ -276,8 +283,9 @@ def main():
         clips["serve"] = (serve, serve_markers)
         clips["serve_bounce"] = (
             _serve_bounce(rig, serve),
-            {"drop": BOUNCE_DROP * BOUNCE_TIME, "catch": BOUNCE_CATCH * BOUNCE_TIME},
+            {"drop": BOUNCE_DROP - BOUNCE[1], "catch": BOUNCE_CATCH - BOUNCE[1]},
         )
+    clips["idle"] = (_idle(rig), {})
     clips["ready"] = (_ready(rig), {})
     clips["split_step"] = (_split_step(rig), {"land": SPLIT_STEP_LAND})
     for name, (clip, markers) in clips.items():
@@ -324,6 +332,7 @@ def _stroke(rig, stroke, capture, markers):
             clip.swing_racket(_times(clip) - motion_markers["hit"], keys, face)
             two_handed = stroke == "backhand"
             _shift_contact(clip, motion_markers, height, two_handed)
+            clip.align_knees()
             clip.limit_wrist()
             if two_handed:
                 _hold_with_both_hands(rig, clip)
@@ -404,10 +413,11 @@ def _shift_contact(clip, markers, height, two_handed):
         clip.reach(arm, hand)
 
 
-# Lowers the pelvis by `depth` (m, per frame), the feet staying where they are.
-def _bend_knees(clip, depth):
+# Lowers the pelvis by `depth` and moves it to the right by `sway` (m, per frame), the feet staying where they are.
+def _bend_knees(clip, depth, sway=0.0):
     feet = {leg: clip.position(leg[2]) for leg in (mr.LEFT_LEG, mr.RIGHT_LEG)}
-    clip.move_root(np.stack([np.zeros(len(clip)), np.zeros(len(clip)), -depth], axis=1))
+    none = np.zeros(len(clip))
+    clip.move_root(mr.to_blender(np.stack([none + sway, -depth, none], axis=1)))
     for leg, foot in feet.items():
         clip.reach(leg, foot)
 
@@ -458,6 +468,7 @@ def _jump(clip):
 def _serve(rig):
     clip, markers = _capture(rig, "serve")
     _jump(clip)
+    clip.align_knees()
     markers = {"toss": SERVE_TOSS, "swing": markers["swing"], "hit": markers["hit"]}
     face, keys = RACKET_SWINGS["serve"]
     clip.swing_racket(_times(clip) - markers["hit"], keys, face)
@@ -466,11 +477,63 @@ def _serve(rig):
     return clip, markers
 
 
-# The idle pose over `count` frames, brought into an athletic stance: the pelvis lowered by `drop` (m), each
-# foot `spread` (m) out and `lift` (m) off the ground, leaning forward by `lean` (degrees), swayed to the
-# right by `sway` (m). All may be given per frame.
+# The stance of a returner waiting for the serve (STANCE), facing the net, both sides alike; the arms hold the
+# racket like in the idle. The pelvis is `height` (m) higher than captured.
+def _captured_stance(rig):
+    if _captured_stance.clip is None:
+        file, first, last, height, width = STANCE
+        poses, _ = mocap.capture_poses(rig.object, os.path.join(FILES_ROOT, "player", "mocap", file), "footwork")
+        motion = rig.clip_from_poses(poses[first:last])
+        pose = mr.Clip(rig, mr.orthonormalized(motion.basis.mean(axis=0))[None], motion.root.mean(axis=0)[None])
+        left = pose.position("DEF-thigh.L") - pose.position("DEF-thigh.R")
+        pose.turn_around(-np.arctan2(left[0, 1], left[0, 0]))
+        pose = pose.blended(pose.mirrored(), 0.5)
+        idle = rig.clip_from_action(IDLE, [1.0])
+        for index in range(len(rig.names)):
+            parent = index
+            while parent != -1 and not rig.names[parent].startswith(("DEF-shoulder", "DEF-spine.006")):
+                parent = rig.parents[parent]
+            if parent != -1:
+                pose.basis[:, index] = idle.basis[:, index]
+        head = pose.rotation("DEF-spine.006")[0] @ np.array([0.0, 0.0, 1.0])
+        # Standing over the origin, the feet flat on the ground, `width` of the captured stance apart.
+        for leg, side in ((mr.LEFT_LEG, "L"), (mr.RIGHT_LEG, "R")):
+            along = pose.position("DEF-toe." + side)[0] - pose.position(leg[2])[0]
+            rest = rig.rest[rig.index["DEF-toe." + side]][:3, 3] - rig.rest[rig.index[leg[2]]][:3, 3]
+            turn = np.arctan2(along[1], along[0]) - np.arctan2(rest[1], rest[0])
+            turn = mr.axis_rotation(np.array([[0.0, 0.0, 1.0]]), np.array([turn]))
+            for bone in (leg[2], "DEF-toe." + side):
+                pose.set_rotation(bone, turn @ rig.rest[rig.index[bone]][:3, :3])
+        toes = [pose.position("DEF-toe." + side)[0] for side in ("L", "R")]
+        middle = (toes[0] + toes[1]) / 2.0
+        ground = rig.rest[rig.index["DEF-toe.L"]][2, 3]
+        # The weight is on the balls of the feet: the pelvis stands behind them as captured.
+        rest_root = rig.rest[rig.index[mr.ROOT]][:3, 3]
+        root = pose.position(mr.ROOT)[0]
+        pose.move_root([rest_root[0] - middle[0], rest_root[1] - root[1], ground - middle[2] + height])
+        for leg, side in ((mr.LEFT_LEG, "L"), (mr.RIGHT_LEG, "R")):
+            toe, ankle = pose.position("DEF-toe." + side), pose.position(leg[2])
+            target = toe.copy()
+            target[:, 0] = rest_root[0] + (toe[:, 0] - rest_root[0]) * width
+            target[:, 2] = ground
+            pose.reach(leg, ankle + target - toe)
+        pose.align_knees(STANCE_KNEES[0], STANCE_KNEES[1])
+        # The eyes stay on the opponent.
+        look = np.arctan2(-head[2], np.linalg.norm(head[:2]))
+        print("stance: head pitch %.0f deg, knees %s deg" % (
+            np.degrees(look), [round(np.degrees(pose.knee_angle(leg)[0])) for leg in (mr.LEFT_LEG, mr.RIGHT_LEG)]))
+        _captured_stance.clip = pose
+    return _captured_stance.clip
+
+
+_captured_stance.clip = None
+
+
+# The returner's stance over `count` frames: the pelvis lowered by `drop` (m), each foot `spread` (m) out and
+# `lift` (m) off the ground, leaning forward by `lean` (degrees), swayed to the right by `sway` (m). All may be
+# given per frame.
 def _stance(rig, count, drop, spread, lean, lift=0.0, sway=0.0):
-    clip = _still(rig.clip_from_action(IDLE, [1.0]), count)
+    clip = _still(_captured_stance(rig), count)
     drop, spread, lean, lift, sway = (
         np.broadcast_to(np.asarray(value, dtype=float), (count,)) for value in (drop, spread, lean, lift, sway)
     )
@@ -485,6 +548,7 @@ def _stance(rig, count, drop, spread, lean, lift=0.0, sway=0.0):
     for leg, foot in feet.items():
         side = -1.0 if leg == mr.LEFT_LEG else 1.0
         clip.reach(leg, foot + mr.to_blender(np.stack([side * spread, lift, none], axis=1)))
+    clip.align_knees(*STANCE_KNEES)
     return clip
 
 
@@ -501,6 +565,29 @@ def _split_step(rig):
     return clip
 
 
+# The hand-made idle with its knees over the toes.
+def _idle(rig):
+    first, last = bpy.data.actions[IDLE].frame_range
+    fps = bpy.context.scene.render.fps
+    clip = rig.clip_from_action(IDLE, np.arange(first, last + 1e-3, fps / RATE))
+    print("idle knees", [round(np.degrees(clip.knee_angle(leg)[0])) for leg in (mr.LEFT_LEG, mr.RIGHT_LEG)])
+    phase = 2.0 * np.pi * np.arange(len(clip)) / (len(clip) - 1)
+    head = clip.rotation("DEF-spine.006")
+    _bend_knees(clip, np.full(len(clip), IDLE_DROP), IDLE_SWAY * np.sin(phase))
+    # The hip over the standing leg is the higher one, the trunk stays upright over it.
+    forward = np.broadcast_to(mr.to_blender([0.0, 0.0, -1.0]), (len(clip), 3))
+    clip.turn("DEF-spine.001", mr.axis_rotation(forward, np.radians(2.0) * np.sin(phase)))
+    right = np.broadcast_to(mr.to_blender([1.0, 0.0, 0.0]), (len(clip), 3))
+    clip.turn("DEF-spine.003", mr.axis_rotation(right, np.radians(IDLE_BREATH) * np.sin(2.0 * phase)))
+    up = np.broadcast_to([0.0, 0.0, 1.0], (len(clip), 3))
+    clip.set_rotation("DEF-spine.006", mr.axis_rotation(up, np.radians(IDLE_LOOK) * np.sin(phase + 0.8)) @ head)
+    # Both arms turn about the line through the shoulders, so that the hands stay together on the racket.
+    for arm in ("DEF-upper_arm.L", "DEF-upper_arm.R"):
+        clip.turn(arm, mr.axis_rotation(right, np.full(len(clip), -np.radians(IDLE_ARMS))))
+    clip.align_knees(*STANCE_KNEES)
+    return clip
+
+
 def _ready(rig):
     length, drop, spread, lean, sway = READY
     phase = 2.0 * np.pi * np.arange(int(round(length * RATE)) + 1) / (length * RATE)
@@ -508,35 +595,64 @@ def _ready(rig):
 
 
 # The left hand pushes the ball down and takes it up again (the game moves the ball between `drop` and
-# `catch`); the racket rests in the other hand. The feet stand where the `serve` starts.
+# `catch`); the racket hangs in the other hand. The player stands where the `serve` starts, turned like there.
 def _serve_bounce(rig, serve):
-    share = np.linspace(0.0, 1.0, int(round(BOUNCE_TIME * RATE)) + 1)
-    clip = _still(serve, len(share))
-    count = len(share)
-    axis = np.broadcast_to(mr.to_blender([-1.0, 0.0, 0.0]), (count, 3))
-    dip = 0.5 - 0.5 * np.cos(2.0 * np.pi * (share - 0.85))
-    for bone in ("DEF-spine.001", "DEF-spine.003", "DEF-spine.005"):
-        clip.turn(bone, mr.axis_rotation(axis, np.radians(BOUNCE_LEAN + 4.0 * dip) / 2.0))
-    _bend_knees(clip, 0.03 + 0.02 * dip)
-    hips = clip.position("DEF-spine")
-    key_shares = np.array([key[0] for key in BOUNCE_HAND_KEYS])
-    offsets = np.array([key[1] for key in BOUNCE_HAND_KEYS]) * np.array([1.0, 1.0, -1.0])
-    hand = mr.curve(key_shares, offsets, share)
-    # The palm looks down, the fingers forward.
+    file, first, last = BOUNCE
+    poses, _ = mocap.capture_poses(rig.object, os.path.join(FILES_ROOT, "player", "mocap", file), "footwork")
+    motion = rig.clip_from_poses(poses)
+    motion.smooth(CAPTURE_SMOOTHING)
+    clip = motion.sampled(np.arange(int(round((last - first) * RATE)) + 1) + first * RATE)
+    clip.close()
+    count = len(clip)
+    start = _still(serve, 1)
+    angles, middles = [], []
+    for pose in (clip, start):
+        feet = [pose.position("DEF-toe." + side).mean(axis=0) for side in ("L", "R")]
+        heels = [pose.position("DEF-foot." + side).mean(axis=0) for side in ("L", "R")]
+        hips = pose.position("DEF-thigh.L").mean(axis=0) - pose.position("DEF-thigh.R").mean(axis=0)
+        angles.append(np.arctan2(hips[1], hips[0]))
+        middles.append(sum(feet + heels) / 4.0)
+        print("bounce stance: hips %.0f deg, feet %s" % (np.degrees(angles[-1]), np.round(feet[0] - feet[1], 2)))
+    clip.turn_around(angles[1] - angles[0])
+    middle = np.mean([clip.position(bone + side).mean(axis=0) for bone in ("DEF-toe.", "DEF-foot.") for side in "LR"], axis=0)
+    offset = middles[1] - middle
+    offset[2] = 0.0
+    clip.move_root(offset)
+    # Both feet stand still, flat on the ground.
+    ground = rig.rest[rig.index["DEF-toe.L"]][2, 3]
+    height = np.mean([clip.position("DEF-toe." + side)[:, 2].mean() for side in "LR"]) - ground
+    clip.move_root([0.0, 0.0, -height])
+    for leg, side in ((mr.LEFT_LEG, "L"), (mr.RIGHT_LEG, "R")):
+        foot, toe = leg[2], "DEF-toe." + side
+        along = (clip.position(toe) - clip.position(foot)).mean(axis=0)
+        rest = rig.rest[rig.index[toe]][:3, 3] - rig.rest[rig.index[foot]][:3, 3]
+        turn = np.arctan2(along[1], along[0]) - np.arctan2(rest[1], rest[0])
+        turn = mr.axis_rotation(np.array([[0.0, 0.0, 1.0]]), np.array([turn]))
+        spot = clip.position(toe).mean(axis=0)
+        spot[2] = ground
+        for bone in (foot, toe):
+            clip.set_rotation(bone, np.broadcast_to(turn @ rig.rest[rig.index[bone]][:3, :3], (count, 3, 3)))
+        clip.reach(leg, clip.position(foot) + spot - clip.position(toe))
+    clip.align_knees(*STANCE_KNEES)
+    # The palm looks down on the ball, the fingers reach on from the forearm and hang while the ball is away.
     y = rig.rest[rig.index["DEF-hand.L"]][:3, :3].T
     knuckle, tip = (rig.rest[rig.index[bone]][:3, 3] for bone in ("DEF-f_middle.01.L", "DEF-f_middle.03.L"))
     palm = y @ (tip - knuckle)
     palm[1] = 0.0
-    dangle = 0.25 * dip
-    fingers = np.stack([np.full(count, 0.25), -0.25 - dangle, np.full(count, -0.95)], axis=1)
-    down = np.broadcast_to([0.0, -1.0, 0.0], (count, 3))
-    target = mr.frame(mr.to_blender(fingers), mr.to_blender(down)) @ mr.frame([0.0, 1.0, 0.0], palm).T
-    clip.set_rotation("DEF-hand.L", target)
-    clip.reach(mr.LEFT_ARM, hips + mr.to_blender(hand))
-    clip.reach(mr.RIGHT_ARM, hips + mr.to_blender(np.tile([0.30, 0.06, -0.22], (count, 1))))
-    racket = mr.frame(mr.to_blender([0.10, -0.15, -0.98]), mr.to_blender([-1.0, 0.0, 0.0]))
+    times = _times(clip)
+    away = mr.smoothstep((times - BOUNCE_DROP + first + 0.06) / 0.08)
+    away = away * (1.0 - mr.smoothstep((times - BOUNCE_CATCH + first + 0.1) / 0.1))
+    fingers = clip.rotation("DEF-forearm.L")[:, :, 1].copy()
+    fingers[:, 2] = np.maximum(fingers[:, 2], -0.75) * (1.0 - away) + fingers[:, 2] * away
+    fingers[:, 2] -= BOUNCE_HAND_DROP * (away - 0.5)
+    # The hand only nods: about the same axis even where the arm hangs straight down.
+    ahead = mr.normalized(fingers.mean(axis=0) * [1.0, 1.0, 0.0])
+    down = np.cross(fingers, np.cross(ahead, [0.0, 0.0, 1.0]))
+    clip.set_rotation("DEF-hand.L", mr.frame(fingers, down) @ mr.frame([0.0, 1.0, 0.0], palm).T)
+    racket = mr.frame(mr.to_blender(BOUNCE_RACKET), mr.to_blender([-1.0, 0.0, 0.0]))
     racket = racket @ mr.frame(mr.RACKET_SHAFT, mr.RACKET_NORMAL).T
     clip.set_rotation("DEF-hand.R", np.broadcast_to(racket, (count, 3, 3)))
+    clip.limit_wrist()
     for name in ("DEF-hand.L", "DEF-hand.R"):
         clip.spread_forearm_twist(name)
     return clip
