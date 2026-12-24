@@ -45,20 +45,75 @@ CAPTURES = {
     "backhand_drop": ("djokovic_backhand_drop_1.npz", "backhand_volley", 0, None, 0.780, 0.927),
     "forehand_volley": ("djokovic_forehand_volley_1.npz", "forehand_volley", 0, None, 0.715, 0.788),
     "backhand_volley": ("djokovic_backhand_volley_1.npz", "backhand_volley", 0, None, 1.067, 1.180),
+    # Closed stances: the front foot steps into the ball after the unit turn
+    "sinner_forehand": ("sinner_forehand_1.npz", "forehand", 0, None, 0.648, 0.800),
+    "sinner_backhand": ("sinner_backhand_1.npz", "backhand", 0, None, 0.750, 0.906),
+    "zverev_forehand": ("zverev_forehand_1.npz", "forehand", 0, None, 1.140, 1.270),
+    "zverev_backhand": ("zverev_backhand_1.npz", "backhand", 0, None, 0.925, 1.056),
+    "djokovic_forehand_closed": ("djokovic_forehand_closed_1.npz", "forehand", 0, None, 0.98, 1.12),
+    "djokovic_backhand_closed": ("djokovic_backhand_closed_1.npz", "backhand", 0, None, 1.0, 1.172),
+    "sinner_forehand_volley": ("sinner_forehand_volley_1.npz", "forehand_volley", 0, None, 0.62, 0.70),
+    "sinner_backhand_volley": ("sinner_backhand_volley_1.npz", "backhand_volley", 0, None, 0.48, 0.567),
+    "sinner_backhand_slice": ("sinner_slice_1.npz", "slice", 0, None, 0.833, 0.933),
+    "sinner_forehand_drop": ("sinner_forehand_drop_1.npz", "forehand_volley", 0, None, 0.717, 0.85),
+    "zverev_forehand_volley": ("zverev_forehand_volley_1.npz", "forehand_volley", 0, None, 0.425, 0.492),
+    "zverev_backhand_volley": ("zverev_backhand_volley_1.npz", "backhand_volley", 0, 49, 1.04, 1.145),
+    "sinner_serve": ("sinner_serve_1.npz", "serve", 0, None, 1.443, 1.543),
+    "zverev_serve": ("zverev_serve_1.npz", "serve", 0, None, 1.353, 1.429),
 }
-# Seconds the ball leaves the tossing hand at in the serve's capture
-SERVE_TOSS = 0.325
-# Seconds the server takes off and lands at in the video: the capture keeps the feet on the ground. The time
-# in the air gives the jump's height; the toes point down by SERVE_JUMP_POINT (degrees) at its top.
-SERVE_JUMP = (1.125, 1.45)
+# Strokes there is no footage of: the captured stroke whose body they have, and the share of its speed they are
+# swung at. The racket goes the way of their own stroke (RACKET_SWINGS).
+DERIVED = {
+    "forehand_drop": ("forehand_volley", 0.7),
+    "sinner_backhand_drop": ("sinner_backhand_slice", 0.8),
+    "zverev_backhand_slice": ("zverev_backhand_volley", 1.0),
+    "zverev_backhand_drop": ("zverev_backhand_volley", 0.8),
+    "zverev_forehand_drop": ("zverev_forehand_volley", 0.7),
+}
+# Strokes with a racket swing and heights of their own: "<player>_<stroke>" and "<stroke>_closed" have those of
+# the stroke
+PLAYERS = ("djokovic", "sinner", "zverev")
+# Degrees a capture is turned by (clockwise from above): by itself a clip begins facing the net, which is wrong
+# for one that begins with the player turned already. The racket hand moves toward the net at contact.
+TURNS = {
+    "sinner_backhand_volley": -15.0,
+    "zverev_backhand_volley": -25.0,
+    "djokovic_forehand_closed": 33.0,
+    "sinner_backhand_slice": 65.0,
+    "sinner_forehand_drop": 25.0,
+    "sinner_forehand": 75.0,
+    "sinner_backhand": -28.0,
+    "zverev_forehand": 32.0,
+    "zverev_backhand": -18.0,
+    "zverev_serve": -28.0,
+}
+# Seconds a clip takes from the ready stance into the capture, and how many of them are put in front of it (for a
+# capture beginning in the middle of the turn)
+FROM_READY = {
+    "djokovic_forehand_closed": (0.35, 0.0),
+    "djokovic_backhand_closed": (0.35, 0.0),
+    "sinner_backhand_slice": (0.45, 0.20),
+    "sinner_forehand_drop": (0.35, 0.0),
+    "sinner_forehand": (0.45, 0.30),
+    "sinner_backhand": (0.45, 0.25),
+    "zverev_forehand": (0.35, 0.0),
+    "zverev_backhand": (0.35, 0.0),
+}
+# Farthest (m) the player steps from where a clip begins until contact: the game plays the clips in place, and
+# what a stroke travels has to come back in its follow-through.
+MAX_STEP = 0.2
+# The serves: seconds the ball leaves the tossing hand at, and the server takes off and lands at in the video:
+# the capture keeps the feet on the ground. The time in the air gives the jump's height; the toes point down by
+# SERVE_JUMP_POINT (degrees) at its top.
+SERVES = {
+    "serve": (0.325, (1.125, 1.45)),
+    "sinner_serve": (0.529, (1.337, 1.714)),
+    "zverev_serve": (0.329, (1.301, 1.573)),
+}
 SERVE_JUMP_POINT = 30.0
 GRAVITY = 9.81
 # Seconds cut off a clip's start, where the player only waits for the ball
-LEAD_INS = {"backhand_volley": 0.55}
-# There is no footage of a forehand drop shot: it is the forehand volley's body, its swing slowed down to
-# this share of the volley's speed, with a racket path of its own (RACKET_SWINGS)
-FOREHAND_DROP_SPEED = 0.7
-
+LEAD_INS = {"backhand_volley": 0.55, "zverev_backhand_volley": 0.4}
 # The racket's swing per stroke, (seconds from `hit`, direction from the handle to the head, direction the
 # hitting face looks), in the game's axes (x right, y up, -z to the net); the first and the last key are the
 # times the keys take over from and hand back to the clip's own wrist. And the face that hits.
@@ -186,6 +241,24 @@ RACKET_SWINGS = {
     ),
 }
 
+# Zverev lets the racket hang while the ball goes up, swings it back low and lifts it late; from the drop behind
+# the back on, all serves are alike. Sinner's racket goes the way of Djokovic's.
+RACKET_SWINGS["zverev_serve"] = (
+    1,
+    (
+        (-1.55, None, None),
+        (-1.30, (0.35, -0.55, -0.75), (-0.30, 0.05, -0.95)),
+        (-1.10, (0.30, -0.80, -0.50), (-0.25, 0.05, -0.95)),
+        (-0.92, (0.30, -0.95, -0.05), (0.00, 0.00, -1.00)),
+        (-0.78, (0.30, -0.92, 0.25), (0.30, 0.00, -0.95)),
+        (-0.68, (0.40, -0.70, 0.58), (0.60, -0.10, -0.80)),
+        (-0.58, (0.50, -0.05, 0.86), (0.75, -0.20, -0.60)),
+        (-0.47, (0.40, 0.72, 0.55), (0.50, 0.00, -0.85)),
+        (-0.36, (0.15, 0.96, 0.22), (0.25, 0.05, -0.96)),
+    )
+    + tuple(key for key in RACKET_SWINGS["serve"][1] if key[0] >= -0.225),
+)
+
 # Clips of a stroke for lower and higher balls (STROKE_HEIGHTS has the strokes with heights of their own): the racket hand's height (m) at contact, over
 # HEIGHT_KEYS (marker, seconds after it, share). Of a lowering the knees take KNEES_SHARE, at most
 # MAX_KNEE_BEND (m).
@@ -195,6 +268,9 @@ STROKE_HEIGHTS = {
     "backhand_drop": {"": 0.0, "_down": -0.5},
     "forehand_drop": {"": 0.0, "_down": -0.5},
     "forehand_volley": {"": 0.0, "_down": -0.9, "_up": 0.3},
+    # These are captured on lower balls.
+    "sinner_forehand_volley": {"": 0.0, "_down": -0.4, "_up": 0.65},
+    "zverev_forehand_volley": {"": 0.0, "_down": -0.65, "_up": 0.45},
 }
 HEIGHT_KEYS = (("swing", -0.4, 0.0), ("swing", 0.0, 1.0), ("hit", 0.05, 1.0), ("hit", 0.45, 0.0))
 KNEES_SHARE = 0.5
@@ -202,7 +278,7 @@ MAX_KNEE_BEND = 0.38
 
 # One-handed backhands: the left hand holds the racket's throat (THROAT_REACH (m) from the right wrist, along
 # the racket) until the forward swing: (marker, seconds after it, share)
-THROAT_STROKES = ("backhand_volley", "backhand_drop")
+THROAT_STROKES = ("backhand_volley", "backhand_drop", "backhand_slice")
 THROAT_REACH = 0.22
 # Distance (m) from the left wrist to its palm
 PALM_REACH = 0.09
@@ -274,15 +350,17 @@ def main():
 
     clips = {}
     for stroke in CAPTURES:
-        if stroke != "serve" and needs(stroke):
+        if stroke not in SERVES and needs(stroke):
             clips.update(_stroke(rig, stroke, *_capture(rig, stroke)))
-    if needs("forehand_drop"):
-        clips.update(_stroke(rig, "forehand_drop", *_forehand_drop(rig)))
+    for stroke in DERIVED:
+        if needs(stroke):
+            clips.update(_stroke(rig, stroke, *_derived(rig, stroke)))
+    for name in SERVES:
+        if needs(name):
+            clips[name] = _serve(rig, name)
     if needs("serve"):
-        serve, serve_markers = _serve(rig)
-        clips["serve"] = (serve, serve_markers)
         clips["serve_bounce"] = (
-            _serve_bounce(rig, serve),
+            _serve_bounce(rig, clips["serve"][0]),
             {"drop": BOUNCE_DROP - BOUNCE[1], "catch": BOUNCE_CATCH - BOUNCE[1]},
         )
     clips["idle"] = (_idle(rig), {})
@@ -308,25 +386,84 @@ def _capture(rig, stroke):
     if lead_in > 0.0:
         clip = clip.sampled(np.arange(int(round(lead_in * RATE)), len(clip)))
         markers = {marker: time - lead_in for marker, time in markers.items()}
+    if stroke in TURNS:
+        clip.turn_around(-np.radians(TURNS[stroke]))
+    _print_facing(stroke, clip, markers)
+    if stroke in FROM_READY:
+        clip, markers = _from_ready(rig, clip, markers, *FROM_READY[stroke])
+        _shorten_step(clip, markers["hit"])
     return clip, markers
 
 
-# The body of the forehand drop shot (see FOREHAND_DROP_SPEED).
-def _forehand_drop(rig):
-    volley, markers = _capture(rig, "forehand_volley")
-    count = int(round((len(volley) - 1) / FOREHAND_DROP_SPEED)) + 1
-    clip = volley.sampled(np.minimum(np.arange(count) * FOREHAND_DROP_SPEED, len(volley) - 1))
-    return clip, {marker: time / FOREHAND_DROP_SPEED for marker, time in markers.items()}
+# The angles (degrees clockwise from the net, seen from above) the hips and shoulders are turned by before the
+# forward swing and at contact, where the feet stand to each other (from the back to the front one) and where the
+# racket hand moves at contact: for TURNS.
+def _print_facing(stroke, clip, markers):
+    def angle(vector):
+        x, _, z = np.moveaxis(mr.to_game(vector), -1, 0)
+        return np.degrees(np.arctan2(x, -z))
+
+    up = np.array([0.0, 0.0, 1.0])
+    frames = [int(round(markers[marker] * RATE)) for marker in ("swing", "hit")]
+    line = "FACING %-16s" % stroke
+    for name, bone in (("hips", "DEF-thigh"), ("shoulders", "DEF-upper_arm")):
+        across = clip.position(bone + ".R") - clip.position(bone + ".L")
+        line += "  %s %s" % (name, np.round(angle(np.cross(up, across))[frames]).tolist())
+    feet = clip.position("DEF-toe.L") - clip.position("DEF-toe.R")
+    line += "  left foot from right %s %.2f m" % (np.round(angle(feet)[frames]).tolist(), np.linalg.norm(feet[frames[1]][:2]))
+    hand = np.gradient(clip.position("DEF-hand.R"), 1.0 / RATE, axis=0)[frames[1]]
+    print(line + "  hand %.0f, %.1f m/s" % (angle(hand), np.linalg.norm(hand)))
+
+
+# Takes what the player steps farther than MAX_STEP until `hit` (s) out of the way there and back.
+def _shorten_step(clip, hit):
+    root = clip.position(mr.ROOT)
+    step = (root[int(round(hit * RATE))] - root[0]) * [1.0, 1.0, 0.0]
+    length = np.linalg.norm(step)
+    print("steps %.2f m until contact" % length)
+    if length > MAX_STEP:
+        times = _times(clip)
+        share = np.where(times < hit, times / hit, (times[-1] - times) / (times[-1] - hit))
+        clip.move_root(-step * (1.0 - MAX_STEP / length) * mr.smoothstep(share)[:, None])
+
+
+# The clip beginning in the ready stance, going over into the capture within `seconds`, `before` of them put in
+# front of it.
+def _from_ready(rig, clip, markers, seconds, before):
+    times = np.arange(len(clip) + int(round(before * RATE))) / RATE
+    # The capture starts from standstill.
+    source = np.where(times < seconds, (times / seconds) ** 2 * (seconds - before), times - before)
+    motion = clip.sampled(source * RATE)
+    ready = _still(_stance(rig, 1, *READY[1:4]), len(times))
+    ready.root[:, [0, 2]] += motion.root[:1, [0, 2]] - ready.root[:1, [0, 2]]
+    result = ready.blended(motion, mr.smoothstep(times / seconds))
+    return result, {marker: time + before for marker, time in markers.items()}
+
+
+# The body of a stroke without footage (see DERIVED).
+def _derived(rig, stroke):
+    source, speed = DERIVED[stroke]
+    capture, markers = _capture(rig, source)
+    count = int(round((len(capture) - 1) / speed)) + 1
+    clip = capture.sampled(np.minimum(np.arange(count) * speed, len(capture) - 1))
+    return clip, {marker: time / speed for marker, time in markers.items()}
+
+
+# The stroke whose racket swing and heights `name` has (see PLAYERS).
+def _plain_name(name):
+    player, _, stroke = name.partition("_")
+    return (stroke if player in PLAYERS else name).removesuffix("_closed")
 
 
 # The clips of a stroke: at every contact height, and its returns.
-def _stroke(rig, stroke, capture, markers):
+def _stroke(rig, name, capture, markers):
+    stroke = _plain_name(name)
     motions = {"": (capture, markers)}
-    if stroke in RETURNED_STROKES:
+    if stroke in RETURNED_STROKES and not name.endswith("_closed"):
         motions["_return"] = _return(rig, capture, markers)
     clips = {}
     for kind, (motion, motion_markers) in motions.items():
-        for suffix, height in STROKE_HEIGHTS.get(stroke, HEIGHTS).items():
+        for suffix, height in STROKE_HEIGHTS.get(name, STROKE_HEIGHTS.get(stroke, HEIGHTS)).items():
             clip = motion.copy()
             face, keys = RACKET_SWINGS[stroke]
             clip.swing_racket(_times(clip) - motion_markers["hit"], keys, face)
@@ -339,7 +476,7 @@ def _stroke(rig, stroke, capture, markers):
             clip.spread_forearm_twist("DEF-hand.R")
             if stroke in THROAT_STROKES:
                 _hold_throat(clip, motion_markers)
-            clips[stroke + kind + suffix] = (clip, motion_markers)
+            clips[name + kind + suffix] = (clip, motion_markers)
     return clips
 
 
@@ -451,9 +588,8 @@ def _hold_with_both_hands(rig, clip):
     print("two-handed grip: largest miss %.3f m (%.2f s)" % (miss.max(), miss.argmax() / RATE))
 
 
-# Lifts the server off the ground (see SERVE_JUMP).
-def _jump(clip):
-    take_off, land = SERVE_JUMP
+# Lifts the server off the ground from `take_off` to `land` (see SERVES).
+def _jump(clip, take_off, land):
     times = _times(clip)
     height = mr.smoothed(np.maximum(GRAVITY / 2.0 * (times - take_off) * (land - times), 0.0), 1.0)
     none = np.zeros(len(clip))
@@ -465,12 +601,13 @@ def _jump(clip):
         clip.turn("DEF-foot." + side, mr.axis_rotation(axis / np.linalg.norm(axis, axis=1)[:, None], point))
 
 
-def _serve(rig):
-    clip, markers = _capture(rig, "serve")
-    _jump(clip)
+def _serve(rig, name):
+    clip, markers = _capture(rig, name)
+    toss, jump = SERVES[name]
+    _jump(clip, *jump)
     clip.align_knees()
-    markers = {"toss": SERVE_TOSS, "swing": markers["swing"], "hit": markers["hit"]}
-    face, keys = RACKET_SWINGS["serve"]
+    markers = {"toss": toss, "swing": markers["swing"], "hit": markers["hit"]}
+    face, keys = RACKET_SWINGS.get(name, RACKET_SWINGS["serve"])
     clip.swing_racket(_times(clip) - markers["hit"], keys, face)
     clip.limit_wrist()
     clip.spread_forearm_twist("DEF-hand.R")

@@ -339,13 +339,22 @@ class Clip:
         source = [self.rig.index.get(_other_side(name), i) for i, name in enumerate(self.rig.names)]
         return Clip(self.rig, flip @ self.basis[:, source] @ flip, self.root * np.array([-1.0, 1.0, 1.0]))
 
+    # Horizontal direction the foot of `leg` points in. It is taken across the foot: a foot swinging through with
+    # its toes down (or even back) still points ahead.
+    def foot_direction(self, leg):
+        rest = self.rig.rest
+        foot, toe = self.rig.index[leg[2]], self.rig.index[leg[2].replace("foot", "toe")]
+        up = np.array([0.0, 0.0, 1.0])
+        across = np.cross(rest[toe][:3, 3] - rest[foot][:3, 3], up)
+        across = self.rotation(leg[2]) @ rest[foot][:3, :3].T @ normalized(across)
+        return normalized(np.cross(up, across))
+
     # Angle (rad, per frame) by which the knee of `leg` points outward from where its foot (or `forward`) points.
     def knee_angle(self, leg, forward=None):
         hip, knee, ankle = (self.position(name) for name in leg)
         axis = normalized(ankle - hip)
         if forward is None:
-            forward = self.position(leg[2].replace("foot", "toe")) - ankle
-            forward[:, 2] = 0.0
+            forward = self.foot_direction(leg)
         bend, ahead = (v - np.sum(v * axis, axis=1, keepdims=True) * axis for v in (knee - hip, forward))
         angle = np.arctan2(np.sum(np.cross(ahead, bend) * axis, axis=1), np.sum(ahead * bend, axis=1))
         return -angle if leg == LEFT_LEG else angle

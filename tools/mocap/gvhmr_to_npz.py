@@ -13,8 +13,12 @@
 #   pelvis       (F, 3)      world position of the pelvis joint
 #   fps          ()          real-time frame rate of the motion: GVHMR works on 30 fps video, so 30 times
 #                            the slow motion factor of a slow motion video (--fps)
+#
+# A video slowed down by repeating its frames moves in steps: with --video (the clip GVHMR worked on) only
+# one frame of every repeated picture is kept, and --fps is the rate the video was filmed at.
 
 import argparse
+import subprocess
 import sys
 
 import numpy as np
@@ -24,6 +28,26 @@ SMPL_PARENTS = np.array([-1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 1
 NUM_JOINTS = 22
 # Rotation from GVHMR's y-up world to Blender's z-up world: (x, y, z) -> (x, -z, y).
 Y_UP_TO_Z_UP = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])
+
+# Size the pictures are compared at, the share of their pixels that change most, and how much (0-255) these
+# change on average, as a share of the clip's larger changes, between two different pictures
+PICTURE = (480, 270)
+CHANGING_SHARE = 0.01
+CHANGE = 0.2
+
+
+# The middle frame of every run of repeated pictures in the video.
+def distinct_frames(video):
+    width, height = PICTURE
+    command = ["ffmpeg", "-v", "error", "-i", video, "-vf", "scale=%d:%d,format=gray" % PICTURE, "-f", "rawvideo", "-"]
+    data = subprocess.run(command, capture_output=True, check=True).stdout
+    pictures = np.frombuffer(data, np.uint8).reshape(-1, width * height).astype(np.float32)
+    count = int(width * height * CHANGING_SHARE)
+    changes = np.array([np.sort(np.abs(b - a))[-count:].mean() for a, b in zip(pictures, pictures[1:])])
+    different = changes > CHANGE * np.percentile(changes, 90)
+    starts = np.concatenate([[0], np.flatnonzero(different) + 1])
+    ends = np.append(starts[1:], len(pictures))
+    return (starts + ends - 1) // 2
 
 
 def axis_angle_to_matrix(axis_angle):
@@ -52,6 +76,7 @@ def main():
     parser.add_argument("results", help="GVHMR hmr4d_results.pt")
     parser.add_argument("output", help="motion .npz to write")
     parser.add_argument("--fps", type=float, default=30.0, help="real-time frame rate of the motion")
+    parser.add_argument("--video", help="the clip, slowed down by repeating frames: keeps one of each")
     args = parser.parse_args()
 
     params = torch.load(args.results, map_location="cpu")["smpl_params_global"]
@@ -89,6 +114,12 @@ def main():
     rest[:, 2] -= sole_height
     # Start above the origin.
     positions[:, :, :2] -= positions[0, 0, :2]
+    if args.video:
+        kept = distinct_frames(args.video)
+        kept = kept[kept < frames]
+        global_rots, positions = global_rots[kept], positions[kept]
+        frames = len(kept)
+        print("kept frames: %s" % kept.tolist())
 
     np.savez(
         args.output,
