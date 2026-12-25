@@ -12,9 +12,10 @@
 # hem, ...), all baked into the garment's UV layout. A new pattern is a new entry in PATTERNS.
 #
 # Usage (from anywhere, after make_player_kit.py):
-#   blender -b --python tools/blender/make_player_textures.py [-- --kit]
+#   blender -b --python tools/blender/make_player_textures.py [-- --kit | --cloth]
 #
-#   --kit   only the kit and the detail maps, not the skins and eyes
+#   --kit    only the kit and the detail maps, not the skins and eyes
+#   --cloth  only the folds, seams and stitches of the shirt and the shorts (cloth_details.py)
 
 import heapq
 import os
@@ -25,6 +26,7 @@ import bpy
 import numpy
 
 sys.path.insert(0, os.path.dirname(__file__))
+import cloth_details  # noqa: E402
 import mpfb_setup  # noqa: E402
 
 OUTPUT = os.path.join(mpfb_setup.PROJECT_ROOT, "assets", "textures", "players")
@@ -47,12 +49,14 @@ def main():
     mpfb_setup.enable_mpfb()
     for directory in ("skin", "eyes", "kit"):
         os.makedirs(os.path.join(OUTPUT, directory), exist_ok=True)
+    if "--cloth" in sys.argv:
+        make_kit_masks()
+        return
     if "--kit" not in sys.argv:
         copy_skins_and_eyes()
     save_png(os.path.join(OUTPUT, "skin", "pores_normal.png"), normal_from_height(pore_height(512), 2.0))
     save_png(os.path.join(OUTPUT, "kit", "knit_normal.png"), normal_from_height(knit_height(256), 1.2))
     make_kit_masks()
-    make_shoe_textures()
 
 
 def asset_file(subdir, name, filename):
@@ -154,14 +158,37 @@ def make_kit_masks():
             outside = numpy.isnan(surface.x)
             green, blue = numpy.where(outside, 0.0, green), numpy.where(outside, 0.0, blue)
             mask = numpy.dstack((1.0 - numpy.maximum(green, blue), green, blue, numpy.ones_like(green)))
-            save_png(os.path.join(OUTPUT, "kit", "%s_%s.png" % (garment, pattern)), mask)
+            if "--cloth" not in sys.argv:
+                save_png(os.path.join(OUTPUT, "kit", "%s_%s.png" % (garment, pattern)), mask)
+        if garment in cloth_details.FOLDS:
+            make_cloth(obj, garment, edges, joints)
         bpy.data.objects.remove(obj)
-    shutil.copy(
-        asset_file("clothes", make_player_kit.ADOPTED["shorts"]["from"], "M_Swimming_trunks_01_NRM.png"),
-        os.path.join(OUTPUT, "kit", "shorts_normal.png"),
-    )
-    shirt = make_player_kit.ADOPTED["shirt"]["from"]
-    shutil.copy(asset_file("clothes", shirt, shirt + "_normal.png"), os.path.join(OUTPUT, "kit", "shirt_normal.png"))
+
+
+## The fold normal map each source asset comes with, in its folder of player/kit/
+SOURCE_FOLDS = "source_folds.png"
+
+
+def make_cloth(obj, garment, edges, joints):
+    """The garment's normal map (the source asset's folds with the folds, seams and stitches of cloth_details.py)
+    and its detail (the shade in the folds and the stitches, as brightness around 0.5)."""
+    size = cloth_details.SIZE
+    covered = bake(obj, "coverage", size)[:, :, 0] > 0.5
+    surface = Surface(bake(obj, "position", size), bake(obj, "normal", size), {name: bake(obj, name, size) for name in edges}, joints, covered)
+    image = bpy.data.images.load(os.path.join(mpfb_setup.KIT_DIR, garment, SOURCE_FOLDS))
+    image.scale(size, size)
+    folds = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(size, size, 4)[:, :, :3]
+    bpy.data.images.remove(image)
+    if "--dump" in sys.argv:
+        # What cloth_details.make needs, to try folds without baking again
+        numpy.savez(
+            os.path.join(sys.argv[sys.argv.index("--dump") + 1], garment + ".npz"), x=surface.x, y=surface.y, z=surface.z,
+            covered=covered, folds=folds, **{"edge_" + key: value for key, value in surface.edges.items()},
+            **{"joint_" + key: numpy.array(value) for key, value in joints.joints.items()},
+        )  # fmt: skip
+    normal, detail = cloth_details.make(garment, surface, covered, folds)
+    save_png(os.path.join(OUTPUT, "kit", garment + "_normal.png"), normal)
+    save_png(os.path.join(OUTPUT, "kit", garment + "_detail.png"), detail)
 
 
 ## Edges of each garment the patterns measure from, by name: the garment's open edge (where it
@@ -216,7 +243,7 @@ def dijkstra(bm, sources):
     return distance
 
 
-def bake(obj, quantity):
+def bake(obj, quantity, size=MASK_SIZE):
     """`quantity` ("coverage": 1 on the garment, "position", "normal" or a color attribute) of the
     default body's garment in every texel of its UV layout: an array (size, size, 3)."""
     material = bpy.data.materials.new("Bake")
@@ -235,7 +262,7 @@ def bake(obj, quantity):
         attribute = nodes.new("ShaderNodeAttribute")
         attribute.attribute_name = quantity
         links.new(attribute.outputs["Color"], emission.inputs[0])
-    image = bpy.data.images.new("Bake", MASK_SIZE, MASK_SIZE, alpha=True, float_buffer=True)
+    image = bpy.data.images.new("Bake", size, size, alpha=True, float_buffer=True)
     image.generated_color = (0.0, 0.0, 0.0, 1.0)
     texture = nodes.new("ShaderNodeTexImage")
     texture.image = image
@@ -246,7 +273,7 @@ def bake(obj, quantity):
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.bake(type="EMIT", margin=8, use_clear=True)
-    pixels = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(MASK_SIZE, MASK_SIZE, 4)
+    pixels = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(size, size, 4)
     values = pixels[:, :, :3].copy()
     bpy.data.images.remove(image)
     bpy.data.materials.remove(material)
@@ -360,6 +387,9 @@ PATTERNS = {
         "trims": lambda s: (s.zeros(), shirt_trims(s)),
         "sleeves": lambda s: (shirt_sleeves(s), s.near("collar")),
         "yoke": lambda s: (soft(s.z - (s.joints["l-shoulder"].z - 0.09), 0.006), shirt_trims(s)),
+        "block": lambda s: (
+            numpy.maximum(soft(s.z - (s.joints["l-shoulder"].z - 0.17), 0.003), shirt_sleeves(s)), s.near("collar", 0.010),
+        ),
         "chest_band": lambda s: (
             s.band(s.z, s.joints["l-shoulder"].z - 0.17, s.joints["l-shoulder"].z - 0.10),
             numpy.maximum(shirt_trims(s), s.band(numpy.abs(s.z - (s.joints["l-shoulder"].z - 0.135)), 0.035, 0.043)),
@@ -388,46 +418,6 @@ PATTERNS = {
         "stripes": lambda s: (s.zeros(), numpy.maximum(s.band(s.edges["cuffs"], 0.018, 0.026), s.band(s.edges["cuffs"], 0.034, 0.042))),
     },
 }
-
-
-# Shoes ---------------------------------------------------------------------------------------------
-
-
-def make_shoe_textures():
-    """The shoes' mask (red: upper, green: sole, blue: trims) and detail (stitching, mesh, wear
-    as brightness around 0.5), from the MakeHuman shoes' photo texture, its logo painted out."""
-    import make_player_kit
-
-    source = make_player_kit.ADOPTED["shoes"]["from"]
-    image = bpy.data.images.load(asset_file("clothes", source, source + "_diffuse.png"))
-    size = image.size[0]
-    pixels = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(size, size, 4)[:, :, :3]
-    # Rows count from the bottom of the image here
-    v = numpy.arange(size)[:, None] / size * numpy.ones((1, size))
-    u = numpy.ones((size, 1)) * numpy.arange(size)[None, :] / size
-    for u0, v0, u1, v1 in SHOE_LOGOS:
-        rows, cols = slice(int(v0 * size), int(v1 * size)), slice(int(u0 * size), int(u1 * size))
-        height = rows.stop - rows.start
-        pixels[rows, cols] = pixels[rows.start - height : rows.start, cols]
-    luminance = pixels @ numpy.array([0.299, 0.587, 0.114], dtype=numpy.float32)
-    saturation = pixels.max(axis=2) - pixels.min(axis=2)
-    sole = (v > 0.72).astype(numpy.float32)
-    trims = ((luminance > 0.55) & (saturation < 0.18) & (v <= 0.72) & (v > 0.0)).astype(numpy.float32)
-    trims = box_blur(trims, 2)
-    mask = numpy.dstack((1.0 - numpy.maximum(sole, trims), sole, trims * (1.0 - sole), numpy.ones_like(sole)))
-    save_png(os.path.join(OUTPUT, "kit", "shoes_mask.png"), mask)
-    detail = numpy.zeros_like(luminance)
-    for region in (sole, 1.0 - sole):
-        selected = region > 0.5
-        mean = luminance[selected].mean()
-        detail[selected] = numpy.clip(0.5 + (luminance[selected] - mean) * 1.2, 0.0, 1.0)
-    save_png(os.path.join(OUTPUT, "kit", "shoes_detail.png"), numpy.dstack((detail, detail, detail, numpy.ones_like(detail))))
-    bpy.data.images.remove(image)
-
-
-## Logos on the source shoes' texture (u0, v0, u1, v1, v up), painted over with the texture just
-## below them
-SHOE_LOGOS = [(0.45, 0.15, 0.54, 0.21)]
 
 
 def box_blur(values, radius):

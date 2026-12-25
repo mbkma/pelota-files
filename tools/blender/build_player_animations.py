@@ -1,4 +1,4 @@
-# Builds the player's strokes, returns, split step, ready stance and ball bounce as actions (NLA tracks)
+# Builds the player's strokes, returns, split step, ready stance, waits and ball bounce as actions (NLA tracks)
 # of the game rig, from the captured motions (player/mocap/*.npz, see import_mocap_animation.py) and
 # poses of the rig. All of a clip's parameters are in the tables below: change them and build again.
 #
@@ -36,7 +36,8 @@ CAPTURE_SMOOTHING = 1.0
 # Distance (m) from the wrist to the racket's sweet spot, for the printed stats
 RACKET_REACH = 0.52
 
-# Captured strokes: motion file, its stroke type, first and last frame and markers (s, from the video)
+# Captured strokes: motion file, its stroke type, first and last frame and markers (s, from the video). A clip
+# must end before the video cuts to the next shot, or the player jumps into another pose at its end.
 CAPTURES = {
     "serve": ("djokovic_serve_1.npz", "serve", 0, None, 1.194, 1.275),
     "forehand": ("djokovic_forehand_2.npz", "forehand", 0, None, 1.325, 1.45),
@@ -52,7 +53,7 @@ CAPTURES = {
     "zverev_backhand": ("zverev_backhand_1.npz", "backhand", 0, None, 0.925, 1.056),
     "djokovic_forehand_closed": ("djokovic_forehand_closed_1.npz", "forehand", 0, None, 0.98, 1.12),
     "djokovic_backhand_closed": ("djokovic_backhand_closed_1.npz", "backhand", 0, None, 1.0, 1.172),
-    "sinner_forehand_volley": ("sinner_forehand_volley_1.npz", "forehand_volley", 0, None, 0.62, 0.70),
+    "sinner_forehand_volley": ("sinner_forehand_volley_1.npz", "forehand_volley", 0, 32, 0.62, 0.70),
     "sinner_backhand_volley": ("sinner_backhand_volley_1.npz", "backhand_volley", 0, None, 0.48, 0.567),
     "sinner_backhand_slice": ("sinner_slice_1.npz", "slice", 0, None, 0.833, 0.933),
     "sinner_forehand_drop": ("sinner_forehand_drop_1.npz", "forehand_volley", 0, None, 0.717, 0.85),
@@ -60,6 +61,40 @@ CAPTURES = {
     "zverev_backhand_volley": ("zverev_backhand_volley_1.npz", "backhand_volley", 0, 49, 1.04, 1.145),
     "sinner_serve": ("sinner_serve_1.npz", "serve", 0, None, 1.443, 1.543),
     "zverev_serve": ("zverev_serve_1.npz", "serve", 0, None, 1.353, 1.429),
+    "medvedev_forehand": ("medvedev_forehand_1.npz", "forehand", 0, None, 0.815, 0.954),
+    "medvedev_backhand": ("medvedev_backhand_1.npz", "backhand", 0, None, 1.200, 1.354),
+    "medvedev_serve": ("medvedev_serve_1.npz", "serve", 0, None, 1.317, 1.405),
+    "medvedev_backhand_slice": ("medvedev_slice_1.npz", "slice", 0, None, 0.955, 1.061),
+    "medvedev_forehand_volley": ("medvedev_forehand_volley_1.npz", "forehand_volley", 0, None, 0.610, 0.686),
+    "medvedev_backhand_volley": ("medvedev_backhand_volley_1.npz", "backhand_volley", 0, None, 0.465, 0.550),
+    # Shelton is captured from mirrored footage: the game mirrors left-handed players (MirrorModifier)
+    "alcaraz_forehand": ("alcaraz_forehand_1.npz", "forehand", 0, None, 1.183, 1.308),
+    "alcaraz_backhand": ("alcaraz_backhand_1.npz", "backhand", 0, None, 1.133, 1.258),
+    "alcaraz_serve": ("alcaraz_serve_1.npz", "serve", 0, None, 1.317, 1.408),
+    "alcaraz_backhand_slice": ("alcaraz_slice_1.npz", "slice", 0, None, 0.867, 0.967),
+    "alcaraz_forehand_volley": ("alcaraz_forehand_volley_1.npz", "forehand_volley", 0, None, 0.650, 0.733),
+    "alcaraz_backhand_volley": ("alcaraz_backhand_volley_1.npz", "backhand_volley", 0, None, 0.617, 0.700),
+    "shelton_forehand": ("shelton_forehand_1.npz", "forehand", 0, 92, 1.100, 1.233),
+    "shelton_backhand": ("shelton_backhand_1.npz", "backhand", 0, None, 0.950, 1.083),
+    "shelton_serve": ("shelton_serve_1.npz", "serve", 0, None, 1.283, 1.375),
+    "shelton_forehand_volley": ("shelton_forehand_volley_1.npz", "forehand_volley", 0, None, 0.933, 1.008),
+    "shelton_backhand_volley": ("shelton_backhand_volley_1.npz", "backhand_volley", 0, None, 0.617, 0.700),
+    "fils_forehand": ("fils_forehand_1.npz", "forehand", 0, None, 0.767, 0.908),
+    "fils_backhand": ("fils_backhand_1.npz", "backhand", 6, None, 0.683, 0.800),
+    "fils_serve": ("fils_serve_1.npz", "serve", 0, None, 1.883, 1.975),
+    "fils_backhand_slice": ("fils_slice_1.npz", "slice", 0, None, 0.867, 0.967),
+    "cobolli_forehand": ("cobolli_forehand_1.npz", "forehand", 0, None, 0.767, 0.900),
+    "cobolli_backhand": ("cobolli_backhand_1.npz", "backhand", 0, None, 0.833, 0.958),
+    "cobolli_serve": ("cobolli_serve_1.npz", "serve", 0, None, 1.117, 1.208),
+    "tiafoe_forehand": ("tiafoe_forehand_1.npz", "forehand", 0, None, 1.050, 1.192),
+    "tiafoe_backhand": ("tiafoe_backhand_1.npz", "backhand", 0, None, 0.600, 0.717),
+    "tiafoe_serve": ("tiafoe_serve_1.npz", "serve", 0, None, 1.083, 1.175),
+    "fritz_forehand": ("fritz_forehand_1.npz", "forehand", 0, None, 0.900, 1.033),
+    "fritz_backhand": ("fritz_backhand_1.npz", "backhand", 0, None, 0.917, 1.042),
+    "fritz_serve": ("fritz_serve_1.npz", "serve", 0, None, 1.067, 1.158),
+    "jodar_forehand": ("jodar_forehand_1.npz", "forehand", 0, None, 0.817, 0.950),
+    "jodar_backhand": ("jodar_backhand_1.npz", "backhand", 0, None, 1.400, 1.517),
+    "jodar_serve": ("jodar_serve_1.npz", "serve", 0, 124, 1.700, 1.792),
 }
 # Strokes there is no footage of: the captured stroke whose body they have, and the share of its speed they are
 # swung at. The racket goes the way of their own stroke (RACKET_SWINGS).
@@ -69,10 +104,20 @@ DERIVED = {
     "zverev_backhand_slice": ("zverev_backhand_volley", 1.0),
     "zverev_backhand_drop": ("zverev_backhand_volley", 0.8),
     "zverev_forehand_drop": ("zverev_forehand_volley", 0.7),
+    "medvedev_backhand_drop": ("medvedev_backhand_slice", 0.8),
+    "medvedev_forehand_drop": ("medvedev_forehand_volley", 0.7),
+    "alcaraz_backhand_drop": ("alcaraz_backhand_slice", 0.8),
+    "alcaraz_forehand_drop": ("alcaraz_forehand_volley", 0.7),
+    "shelton_backhand_slice": ("shelton_backhand_volley", 1.0),
+    "shelton_backhand_drop": ("shelton_backhand_volley", 0.8),
+    "shelton_forehand_drop": ("shelton_forehand_volley", 0.7),
+    "fils_backhand_drop": ("fils_backhand_slice", 0.8),
 }
 # Strokes with a racket swing and heights of their own: "<player>_<stroke>" and "<stroke>_closed" have those of
 # the stroke
-PLAYERS = ("djokovic", "sinner", "zverev")
+PLAYERS = (
+    "djokovic", "sinner", "zverev", "medvedev", "alcaraz", "shelton", "fils", "cobolli", "tiafoe", "fritz", "jodar"
+)
 # Degrees a capture is turned by (clockwise from above): by itself a clip begins facing the net, which is wrong
 # for one that begins with the player turned already. The racket hand moves toward the net at contact.
 TURNS = {
@@ -86,6 +131,23 @@ TURNS = {
     "zverev_forehand": 32.0,
     "zverev_backhand": -18.0,
     "zverev_serve": -28.0,
+    "medvedev_serve": -15.0,
+    "alcaraz_forehand": 24.0,
+    "alcaraz_backhand": -45.0,
+    "cobolli_forehand": 55.0,
+    "fils_forehand": 78.0,
+    "fils_backhand": -95.0,
+    "tiafoe_forehand": -12.0,
+    "tiafoe_backhand": -35.0,
+    "fritz_forehand": 20.0,
+    "shelton_forehand": 12.0,
+    "shelton_forehand_volley": -20.0,
+    "shelton_backhand_volley": 25.0,
+    "jodar_forehand": 15.0,
+    "alcaraz_backhand_slice": 65.0,
+    "fils_backhand_slice": 85.0,
+    "alcaraz_serve": -20.0,
+    "jodar_serve": -20.0,
 }
 # Seconds a clip takes from the ready stance into the capture, and how many of them are put in front of it (for a
 # capture beginning in the middle of the turn)
@@ -98,6 +160,25 @@ FROM_READY = {
     "sinner_backhand": (0.45, 0.25),
     "zverev_forehand": (0.35, 0.0),
     "zverev_backhand": (0.35, 0.0),
+    "medvedev_forehand": (0.35, 0.0),
+    "medvedev_backhand": (0.35, 0.0),
+    "medvedev_backhand_slice": (0.35, 0.0),
+    "alcaraz_forehand": (0.35, 0.0),
+    "alcaraz_backhand": (0.35, 0.0),
+    "shelton_forehand": (0.35, 0.0),
+    "shelton_backhand": (0.35, 0.0),
+    "fils_forehand": (0.35, 0.0),
+    "fils_backhand": (0.35, 0.0),
+    "cobolli_forehand": (0.35, 0.0),
+    "cobolli_backhand": (0.35, 0.0),
+    "tiafoe_forehand": (0.35, 0.0),
+    "tiafoe_backhand": (0.35, 0.0),
+    "fritz_forehand": (0.35, 0.0),
+    "fritz_backhand": (0.35, 0.0),
+    "jodar_forehand": (0.35, 0.0),
+    "jodar_backhand": (0.35, 0.0),
+    "alcaraz_backhand_slice": (0.35, 0.0),
+    "fils_backhand_slice": (0.35, 0.0),
 }
 # Farthest (m) the player steps from where a clip begins until contact: the game plays the clips in place, and
 # what a stroke travels has to come back in its follow-through.
@@ -109,8 +190,38 @@ SERVES = {
     "serve": (0.325, (1.125, 1.45)),
     "sinner_serve": (0.529, (1.337, 1.714)),
     "zverev_serve": (0.329, (1.301, 1.573)),
+    "medvedev_serve": (0.275, (1.275, 1.592)),
+    "alcaraz_serve": (0.517, (1.283, 1.617)),
+    "shelton_serve": (0.533, (1.242, 1.567)),
+    "fils_serve": (0.700, (1.858, 2.183)),
+    "cobolli_serve": (0.400, (1.125, 1.400)),
+    "tiafoe_serve": (0.200, (1.083, 1.350)),
+    "fritz_serve": (0.283, (1.058, 1.333)),
+    "jodar_serve": (0.867, (1.683, 1.983)),
 }
 SERVE_JUMP_POINT = 30.0
+# Servers with a pinpoint stance: the seconds in which the back foot steps up to the front one (from the video).
+# The front foot stays where it is until the take-off, and so does the back foot of everybody else.
+PINPOINT_STEPS = {
+    "zverev_serve": (0.72, 1.08),
+    "medvedev_serve": (0.73, 1.08),
+    "alcaraz_serve": (0.60, 0.85),
+    "shelton_serve": (0.55, 0.83),
+    "fils_serve": (1.20, 1.52),
+}
+# A server waits at ease: standing up on nearly straight legs (STAND_STRETCH of their length), the balls of the feet at
+# most STAND_WIDTH (m) apart. The captures begin when the player already sinks into the serve: it goes over into
+# their motion from the start until STAND_LEAVE seconds after the toss.
+STAND_STRETCH = 0.985
+STAND_WIDTH = 0.50
+STAND_LEAVE = 0.15
+# How far apart (m) the balls of the feet are at most after that step, and how high the foot is lifted for it
+PINPOINT_WIDTH = 0.23
+PINPOINT_LIFT = 0.07
+# Seconds before the take-off the back foot is let go at (it is dragged along), and those either foot takes to
+# get from where it stood into the captured motion
+BACK_FOOT_RELEASE = 0.08
+FOOT_RELEASE_TIME = 0.14
 GRAVITY = 9.81
 # Seconds cut off a clip's start, where the player only waits for the ball
 LEAD_INS = {"backhand_volley": 0.55, "zverev_backhand_volley": 0.4}
@@ -271,6 +382,22 @@ STROKE_HEIGHTS = {
     # These are captured on lower balls.
     "sinner_forehand_volley": {"": 0.0, "_down": -0.4, "_up": 0.65},
     "zverev_forehand_volley": {"": 0.0, "_down": -0.65, "_up": 0.45},
+    # And this one on a high ball
+    "medvedev_backhand_volley": {"": 0.0, "_down": -0.9, "_up": 0.3},
+    # Captured on a low or a high ball
+    "alcaraz_forehand": {"": 0.25, "_down": -0.25, "_up": 0.4},
+    "alcaraz_backhand": {"": 0.0, "_down": -0.65, "_up": 0.25},
+    "fils_forehand": {"": -0.1, "_down": -0.8, "_up": 0.15},
+    "fils_backhand": {"": 0.15, "_down": -0.35, "_up": 0.5},
+    "cobolli_forehand": {"": -0.1, "_down": -0.8, "_up": 0.15},
+    "fritz_forehand": {"": 0.0, "_down": -0.75, "_up": 0.2},
+    "fritz_backhand": {"": -0.15, "_down": -0.7, "_up": 0.2},
+    "shelton_backhand": {"": -0.25, "_down": -0.8, "_up": 0.15},
+    "shelton_backhand_volley": {"": -0.35, "_down": -0.95, "_up": 0.0},
+    "shelton_backhand_slice": {"": -0.75, "_down": -1.15},
+    "shelton_backhand_drop": {"": -0.7, "_down": -1.1},
+    "fils_backhand_slice": {"": -0.15, "_down": -0.6},
+    "jodar_backhand": {"": 0.15, "_down": -0.3, "_up": 0.45},
 }
 HEIGHT_KEYS = (("swing", -0.4, 0.0), ("swing", 0.0, 1.0), ("hit", 0.05, 1.0), ("hit", 0.45, 0.0))
 KNEES_SHARE = 0.5
@@ -315,16 +442,55 @@ SPLIT_STEP_KEYS = (
     (0.00, 0.00, 0.0, 0.00),
     (0.10, 0.05, 0.0, 0.00),
     (0.18, -0.04, 0.0, 0.01),
-    (0.26, -0.11, 0.075, 0.03),
-    (0.34, -0.02, 0.0, 0.07),
-    (0.43, 0.09, 0.0, 0.08),
-    (0.58, 0.04, 0.0, 0.06),
+    (0.26, -0.14, 0.10, 0.05),
+    (0.34, -0.02, 0.0, 0.10),
+    (0.43, 0.11, 0.0, 0.12),
+    (0.58, 0.05, 0.0, 0.09),
     (0.80, 0.00, 0.0, 0.00),
 )
 SPLIT_STEP_LAND = 0.34
 SPLIT_STEP_LEAN = 2.0
 # Ready stance: loop length (s), pelvis lowered (m), feet out (m), forward lean (degrees), sway (m)
 READY = (1.6, 0.0, 0.0, 0.0, 0.022)
+# How players wait for a serve, their weight drifting from one foot to the other as in the capture of Medvedev waiting
+# (WAIT_CAPTURE: from where to where, s, it goes over and back once). A loop of `length` (s) has a shift of each of the
+# sizes `shifts`. `stretch` is how far the leg with the weight is stretched (share of its length), `width` the distance
+# of the ankles (m), `lean` how far the trunk leans ahead of the capture and `arms` how far the arms are raised (degrees);
+# `twirl` spins the racket in the hand that many times in the middle of the loop.
+#   return_sway    most players: loose in the knees
+#   return_twirl   Federer: bent far down, spinning the racket
+#   return_wide    Djokovic: a wide, low base
+#   return_tall    Medvedev: upright, as captured
+WAIT_CAPTURE = ("medvedev_wait_1.npz", 0.433, 1.567)
+WAITS = {
+    "return_sway": {"length": 4.0, "shifts": (1.0, 0.7, 1.1), "stretch": 0.95, "width": 0.52, "lean": 4.0},
+    "return_twirl": {
+        "length": 2.6, "shifts": (1.0, 0.8), "stretch": 0.91, "width": 0.60, "lean": 22.0, "arms": -8.0, "twirl": 3,
+    },
+    "return_wide": {"length": 4.8, "shifts": (1.1, 0.8, 1.2), "stretch": 0.91, "width": 0.78, "lean": 12.0},
+    "return_tall": {
+        "length": 4.6, "shifts": (1.0, 0.65, 1.15), "stretch": 0.992, "width": 0.42, "lean": -12.0, "arms": 12.0,
+    },
+}  # fmt: skip
+# How far (degrees) the heel of the leg without the weight comes up, and the toes point outward at most
+WAIT_HEEL = 9.0
+WAIT_TOES_OUT = 9.0
+# Loops of hops, from a wait with the same parameters: `hops` of `hop` (m) in a loop
+#   return_hop     Nadal, Alcaraz: bouncing on the toes
+#   rally_hop      everybody during a rally: small quick hops
+HOPS = {
+    "return_hop": {
+        "length": 1.0, "shifts": (0.35,), "stretch": 0.93, "width": 0.58, "lean": 10.0, "hops": 2, "hop": 0.05,
+    },
+    "rally_hop": {
+        "length": 0.9, "shifts": (0.25,), "stretch": 0.92, "width": 0.62, "lean": 10.0, "hops": 2, "hop": 0.045,
+    },
+}  # fmt: skip
+# Share of a hop the feet are in the air, and how far (m) the hips sink on landing
+HOP_AIR = 0.45
+HOP_SINK = 0.05
+# Share of a twirling loop the racket spins in
+TWIRL_TIME = (0.15, 0.85)
 
 # Ball bounce before the serve: motion file, the seconds in it the hand is highest at before and after a bounce,
 # and those the ball leaves the hand and is back in it at (all from the video)
@@ -334,6 +500,8 @@ BOUNCE_DROP, BOUNCE_CATCH = 1.65, 1.985
 # while the ball is away (share)
 BOUNCE_RACKET = (0.10, -0.93, -0.35)
 BOUNCE_HAND_DROP = 0.5
+# The lowest bone of the trunk above the hips
+TRUNK = "DEF-spine.001"
 
 
 def main():
@@ -358,13 +526,18 @@ def main():
     for name in SERVES:
         if needs(name):
             clips[name] = _serve(rig, name)
-    if needs("serve"):
-        clips["serve_bounce"] = (
-            _serve_bounce(rig, clips["serve"][0]),
-            {"drop": BOUNCE_DROP - BOUNCE[1], "catch": BOUNCE_CATCH - BOUNCE[1]},
-        )
+            clips[name + "_bounce"] = (
+                _serve_bounce(rig, clips[name][0]),
+                {"drop": BOUNCE_DROP - BOUNCE[1], "catch": BOUNCE_CATCH - BOUNCE[1]},
+            )
     clips["idle"] = (_idle(rig), {})
     clips["ready"] = (_ready(rig), {})
+    for name, wait in WAITS.items():
+        if needs(name):
+            clips[name] = (_wait(rig, **wait), {})
+    for name, hops in HOPS.items():
+        if needs(name):
+            clips[name] = (_hop(rig, **hops), {})
     clips["split_step"] = (_split_step(rig), {"land": SPLIT_STEP_LAND})
     for name, (clip, markers) in clips.items():
         if wanted and name not in wanted:
@@ -601,11 +774,105 @@ def _jump(clip, take_off, land):
         clip.turn("DEF-foot." + side, mr.axis_rotation(axis / np.linalg.norm(axis, axis=1)[:, None], point))
 
 
+# The rotation of the foot (or toe) `bone` standing flat on the ground, the foot pointing `yaw` (rad, about the
+# vertical axis from armature space's x) per frame.
+def _flat_foot(rig, side, bone, yaw):
+    ankle, ball = (rig.rest[rig.index[name + side]][:3, 3] for name in ("DEF-foot.", "DEF-toe."))
+    rest = np.arctan2(ball[1] - ankle[1], ball[0] - ankle[0])
+    up = np.broadcast_to([0.0, 0.0, 1.0], (len(yaw), 3))
+    return mr.axis_rotation(up, yaw - rest) @ rig.rest[rig.index[bone + side]][:3, :3]
+
+
+# Lets the server stand on its feet until it takes off at `take_off` (s). The capture has them slide and hover a
+# little; here the balls of the feet stay in place on the ground and only the heels rise. The back foot steps up to
+# the front one within `step` (s; None: it stays, too). The body goes along with the feet.
+def _plant_feet(clip, take_off, step):
+    rig, times = clip.rig, _times(clip)
+    ground = rig.rest[rig.index["DEF-toe.L"]][2, 3]
+    last = int(round(take_off * RATE))
+    balls = {side: clip.position("DEF-toe." + side) for side in "LR"}
+    yaws, lifts = {}, {}
+    for side in "LR":
+        along = balls[side] - clip.position("DEF-foot." + side)
+        yaws[side] = np.unwrap(np.arctan2(along[:, 1], along[:, 0]))
+        pitch = np.arctan2(-along[:, 2], np.linalg.norm(along[:, :2], axis=1))
+        lifts[side] = np.maximum(mr.smoothed(pitch - np.median(pitch[:20]), 2.0), 0.0)
+
+    first = slice(0, last if step is None else int(round(step[0] * RATE)))
+    apart = balls["R"] - balls["L"]
+    spots = {"L": np.repeat(np.median(balls["L"][:last], axis=0)[None], len(clip), 0)}
+    offset = np.median(apart[first], axis=0) * [1.0, 1.0, 0.0]
+    print("stance %.2f m wide" % np.linalg.norm(offset))
+    offset *= min(1.0, STAND_WIDTH / np.linalg.norm(offset))
+    spots["R"] = spots["L"] + offset
+    yaws["L"] = np.where(times < take_off, np.median(yaws["L"][:last]), yaws["L"])
+    yaw = np.full(len(clip), np.median(yaws["R"][first]))
+    lift = np.zeros(len(clip))
+    if step is not None:
+        beside = slice(int(round(step[1] * RATE)), last)
+        offset = np.median(apart[beside], axis=0) * [1.0, 1.0, 0.0]
+        offset *= min(1.0, PINPOINT_WIDTH / np.linalg.norm(offset))
+        share = mr.smoothstep((times - step[0]) / (step[1] - step[0]))
+        spots["R"] += (spots["L"] + offset - spots["R"]) * share[:, None]
+        yaw += (np.median(yaws["R"][beside]) - yaw) * share
+        lift = PINPOINT_LIFT * np.sin(np.pi * np.clip((times - step[0]) / (step[1] - step[0]), 0.0, 1.0)) ** 2
+    for side in "LR":
+        spots[side][:, 2] = ground
+
+    # The body follows the feet on the ground, and flies on from there.
+    shift = (spots["L"] - balls["L"] + spots["R"] - balls["R"]) / 2.0
+    shift[last:] = shift[last - 1]
+    lowest = np.minimum(balls["L"][:, 2], balls["R"][:, 2])
+    shift[last:, 2] = ground - lowest[last:]
+    clip.move_root(mr.smoothed(shift, 3.0))
+    spots["R"][:, 2] += lift
+
+    for side, leg, let_go in (("L", mr.LEFT_LEG, take_off), ("R", mr.RIGHT_LEG, take_off - BACK_FOOT_RELEASE)):
+        stands = 1.0 - mr.smoothstep((times - let_go) / FOOT_RELEASE_TIME)
+        captured = {bone: clip.rotation(bone + side) for bone in ("DEF-foot.", "DEF-toe.")}
+        captured_ball = clip.position("DEF-toe." + side)
+        heading = yaws["L"] if side == "L" else yaw
+        flat = {bone: _flat_foot(rig, side, bone, heading) for bone in captured}
+        across = np.stack([-np.sin(heading), np.cos(heading), np.zeros(len(clip))], axis=1)
+        flat["DEF-foot."] = mr.axis_rotation(across, lifts[side]) @ flat["DEF-foot."]
+        for bone in ("DEF-foot.", "DEF-toe."):
+            clip.set_rotation(bone + side, mr.slerp(captured[bone], flat[bone], stands))
+        ball = captured_ball + (spots[side] - captured_ball) * stands[:, None]
+        clip.reach(leg, clip.position(leg[2]) + ball - clip.position("DEF-toe." + side))
+        miss = np.linalg.norm(clip.position("DEF-toe." + side) - ball, axis=1)
+        print("%s foot: off its place by %.3f m at most" % (side, miss.max()))
+
+
+# Stands the player up by `share` (per frame): the hips over the middle between the feet, as high as the nearly straight
+# legs (STAND_STRETCH) let them, the trunk going along.
+def _stand_up(clip, share):
+    none = np.zeros(len(clip))
+    legs = (mr.LEFT_LEG, mr.RIGHT_LEG)
+    ankles = [clip.position(leg[2]) for leg in legs]
+    hips = [clip.position(leg[0]) for leg in legs]
+    aside = (sum(ankles) - sum(hips)) / 2.0 * [1.0, 1.0, 0.0]
+    raises = []
+    for leg, hip, ankle in zip(legs, hips, ankles):
+        knee = clip.position(leg[1])
+        length = np.linalg.norm(knee - hip, axis=1) + np.linalg.norm(ankle - knee, axis=1)
+        across = np.linalg.norm((ankle - hip - aside)[:, :2], axis=1)
+        raises.append(ankle[:, 2] + np.sqrt((length * STAND_STRETCH) ** 2 - across**2) - hip[:, 2])
+    height = np.maximum(np.minimum(*raises), 0.0)
+    print("stands up by %.2f m" % height[0])
+    clip.move_root((aside + np.stack([none, none, height], axis=1)) * share[:, None])
+    for leg, ankle in zip(legs, ankles):
+        clip.reach(leg, ankle)
+
+
 def _serve(rig, name):
     clip, markers = _capture(rig, name)
     toss, jump = SERVES[name]
+    _plant_feet(clip, jump[0], PINPOINT_STEPS.get(name))
+    _stand_up(clip, 1.0 - mr.smoothstep(_times(clip) / (toss + STAND_LEAVE)))
     _jump(clip, *jump)
     clip.align_knees()
+    # At ease until the arms go up for the toss
+    clip.hang_shoulders(1.0 - mr.smoothstep(_times(clip) / toss))
     markers = {"toss": toss, "swing": markers["swing"], "hit": markers["hit"]}
     face, keys = RACKET_SWINGS.get(name, RACKET_SWINGS["serve"])
     clip.swing_racket(_times(clip) - markers["hit"], keys, face)
@@ -695,7 +962,7 @@ def _split_step(rig):
     drop, lift, spread = (mr.curve(keys[:, 0], keys[:, column], times) for column in (1, 2, 3))
     clip = _stance(rig, len(times), drop, spread, SPLIT_STEP_LEAN, np.maximum(lift, 0.0))
     # In the air the toes point down; the player lands on the balls of the feet.
-    point = np.radians(25.0) * np.clip(lift / 0.075, 0.0, 1.0)
+    point = np.radians(25.0) * np.clip(lift / 0.10, 0.0, 1.0)
     axis = np.broadcast_to(mr.to_blender([-1.0, 0.0, 0.0]), (len(times), 3))
     for foot in ("DEF-foot.L", "DEF-foot.R"):
         clip.turn(foot, mr.axis_rotation(axis, point))
@@ -731,8 +998,120 @@ def _ready(rig):
     return _stance(rig, len(phase), drop + 0.012 * np.cos(2.0 * phase), spread, lean, 0.0, sway * np.sin(phase))
 
 
+# A loop of HOPS.
+def _hop(rig, hops, hop, **wait):
+    clip = _wait(rig, **wait)
+    cycle = np.linspace(0.0, 1.0, len(clip)) * hops % 1.0
+    air = np.clip(cycle / HOP_AIR, 0.0, 1.0)
+    lift = hop * 4.0 * air * (1.0 - air)
+    ground = np.clip((cycle - HOP_AIR) / (1.0 - HOP_AIR), 0.0, 1.0)
+    sink = HOP_SINK * np.sin(np.pi * ground) ** 2
+    up = np.array([[0.0, 0.0, 1.0]])
+    feet = {leg: clip.position(leg[2]) for leg in (mr.LEFT_LEG, mr.RIGHT_LEG)}
+    clip.move_root((lift - sink)[:, None] * up)
+    for leg, foot in feet.items():
+        clip.reach(leg, foot + lift[:, None] * up)
+    for side in ("L", "R"):
+        _raise_heel(clip, side, 9.0 + 16.0 * lift / hop)
+    clip.align_knees(4.0, 2.0)
+    return clip
+
+
+# The phase (cycles) and size, at the shares of a loop, of weight shifts of the sizes `shifts`: a bigger one takes longer,
+# so that the loop does not tick like a clock.
+def _uneven(share, shifts):
+    sizes = np.array(shifts)
+    ends = np.concatenate([[0.0], np.cumsum(sizes**0.5)])
+    ends /= ends[-1]
+    phase = np.interp(share, ends, np.arange(len(sizes) + 1.0))
+    middles = np.concatenate([[ends[-2] / 2.0 + ends[-1] / 2.0 - 1.0], (ends[1:] + ends[:-1]) / 2.0])
+    middles = np.append(middles, 1.0 + middles[1])
+    return phase, np.interp(share, middles, np.concatenate([sizes[-1:], sizes, sizes[:1]]))
+
+
+# A loop of WAITS: the feet stand still, the leg without the weight loosens and its heel comes up a little. The arms hold
+# the racket ready.
+def _wait(rig, length, shifts, stretch, width, lean, arms=0.0, twirl=0):
+    file, first, last = WAIT_CAPTURE
+    poses, _ = mocap.capture_poses(rig.object, os.path.join(FILES_ROOT, "player", "mocap", file), "footwork")
+    motion = rig.clip_from_poses(poses)
+    motion.smooth(2.0 * CAPTURE_SMOOTHING)
+    clip = motion.sampled(np.arange(first * RATE, last * RATE + 0.5))
+    left = (clip.position("DEF-thigh.L") - clip.position("DEF-thigh.R")).mean(axis=0)
+    clip.turn_around(-np.arctan2(left[1], left[0]))
+    clip.close()
+    feet = {leg: clip.position(leg[2]).mean(axis=0) for leg in (mr.LEFT_LEG, mr.RIGHT_LEG)}
+    middle = sum(feet.values()) / 2.0
+    clip.move_root([-middle[0], -middle[1] + rig.rest[rig.index["DEF-foot.L"]][1, 3], 0.0])
+    # One shift after the other, each as big as it should be
+    share = np.linspace(0.0, 1.0, int(round(length * RATE)) + 1)
+    phase, size = _uneven(share, shifts)
+    clip.root[:, 0] -= clip.root[:, 0].mean()
+    mean = mr.Clip(rig, mr.orthonormalized(clip.basis.mean(axis=0))[None], clip.root.mean(axis=0)[None])
+    clip = clip.sampled(phase % 1.0 * (len(clip) - 1))
+    clip = _still(mean, len(clip)).blended(clip, size)
+    ready = _captured_stance(rig)
+    for i, name in enumerate(rig.names):
+        parent = i
+        while parent != -1 and not rig.names[parent].startswith("DEF-shoulder"):
+            parent = rig.parents[parent]
+        if parent != -1:
+            clip.basis[:, i] = ready.basis[0, i]
+    right = np.broadcast_to(mr.to_blender([1.0, 0.0, 0.0]), (len(clip), 3))
+    head = clip.rotation("DEF-spine.006")
+    for bone in ("DEF-spine.001", "DEF-spine.003"):
+        clip.turn(bone, mr.axis_rotation(right, np.full(len(clip), -np.radians(lean) / 2.0)))
+    clip.set_rotation("DEF-spine.006", head)
+    for arm in ("DEF-upper_arm.L", "DEF-upper_arm.R"):
+        clip.turn(arm, mr.axis_rotation(right, np.full(len(clip), -np.radians(arms))))
+    # The feet stand where they are on average, the leg with the weight nearly straight.
+    spots, reach = {}, 0.0
+    for leg, foot in feet.items():
+        ankle = rig.rest[rig.index[leg[2]]][:3, 3]
+        spots[leg] = np.array([np.sign(foot[0] - middle[0]) * width / 2.0, foot[1] - middle[1] + ankle[1], ankle[2]])
+        hip, knee = clip.position(leg[0]), clip.position(leg[1])
+        straight = np.linalg.norm(knee[0] - hip[0]) + np.linalg.norm(clip.position(leg[2])[0] - knee[0])
+        aside = np.linalg.norm((hip - spots[leg])[:, :2], axis=1)
+        height = ankle[2] + np.sqrt((straight * stretch) ** 2 - aside**2)
+        reach = height - hip[:, 2] if leg == mr.LEFT_LEG else np.minimum(reach, height - hip[:, 2])
+    clip.move_root(mr.smoothed(reach, 3.0)[:, None] * [0.0, 0.0, 1.0])
+    sway = clip.position(mr.ROOT)[:, 0]
+    sway = (sway - sway.mean()) / np.abs(sway - sway.mean()).max()
+    for leg, side, away in ((mr.LEFT_LEG, "L", -sway), (mr.RIGHT_LEG, "R", sway)):
+        flat = rig.rest[rig.index[leg[2]]][:3, :3]
+        clip.reach(leg, np.broadcast_to(spots[leg], (len(clip), 3)))
+        toes_out = clip.foot_direction(leg).mean(axis=0)
+        ahead = mr.to_blender([0.0, 0.0, -1.0])
+        turn = np.arctan2(toes_out[1], toes_out[0]) - np.arctan2(ahead[1], ahead[0])
+        turn = np.clip(turn, -np.radians(WAIT_TOES_OUT), np.radians(WAIT_TOES_OUT))
+        turn = mr.axis_rotation(np.array([[0.0, 0.0, 1.0]]), np.array([turn]))[0]
+        clip.set_rotation(leg[2], np.broadcast_to(turn @ flat, (len(clip), 3, 3)))
+        toe = "DEF-toe." + side
+        clip.set_rotation(toe, np.broadcast_to(turn @ rig.rest[rig.index[toe]][:3, :3], (len(clip), 3, 3)))
+        _raise_heel(clip, side, WAIT_HEEL * mr.smoothstep((away - 0.1) / 0.9))
+    clip.align_knees(4.0, 2.0)
+    if twirl:
+        shaft, _ = clip.racket()
+        spun = mr.smoothstep((share - TWIRL_TIME[0]) / (TWIRL_TIME[1] - TWIRL_TIME[0]))
+        clip.turn(mr.RACKET_ATTACHMENT, mr.axis_rotation(mr.to_blender(shaft), 2.0 * np.pi * twirl * spun))
+    return clip
+
+
+# Raises the heel of a foot by `angles` (degrees, per frame) over the ball of the foot, which stays where it is.
+def _raise_heel(clip, side, angles):
+    leg = mr.LEFT_LEG if side == "L" else mr.RIGHT_LEG
+    foot, toe = leg[2], "DEF-toe." + side
+    ankle, ball, toes = clip.position(foot), clip.position(toe), clip.rotation(toe)
+    ahead = mr.normalized((ball - ankle) * [1.0, 1.0, 0.0])
+    turn = mr.axis_rotation(np.cross(ahead, [0.0, 0.0, -1.0]), np.radians(angles))
+    clip.set_rotation(foot, turn @ clip.rotation(foot))
+    clip.reach(leg, ball + (turn @ (ankle - ball)[:, :, None])[:, :, 0])
+    clip.set_rotation(toe, toes)
+
+
 # The left hand pushes the ball down and takes it up again (the game moves the ball between `drop` and
-# `catch`); the racket hangs in the other hand. The player stands where the `serve` starts, turned like there.
+# `catch`); the racket hangs in the other hand. The player stands on the very spots its `serve` starts on, so that
+# no foot moves between the bounces and the serve.
 def _serve_bounce(rig, serve):
     file, first, last = BOUNCE
     poses, _ = mocap.capture_poses(rig.object, os.path.join(FILES_ROOT, "player", "mocap", file), "footwork")
@@ -742,35 +1121,23 @@ def _serve_bounce(rig, serve):
     clip.close()
     count = len(clip)
     start = _still(serve, 1)
-    angles, middles = [], []
+    angles = []
     for pose in (clip, start):
-        feet = [pose.position("DEF-toe." + side).mean(axis=0) for side in ("L", "R")]
-        heels = [pose.position("DEF-foot." + side).mean(axis=0) for side in ("L", "R")]
         hips = pose.position("DEF-thigh.L").mean(axis=0) - pose.position("DEF-thigh.R").mean(axis=0)
         angles.append(np.arctan2(hips[1], hips[0]))
-        middles.append(sum(feet + heels) / 4.0)
-        print("bounce stance: hips %.0f deg, feet %s" % (np.degrees(angles[-1]), np.round(feet[0] - feet[1], 2)))
     clip.turn_around(angles[1] - angles[0])
-    middle = np.mean([clip.position(bone + side).mean(axis=0) for bone in ("DEF-toe.", "DEF-foot.") for side in "LR"], axis=0)
-    offset = middles[1] - middle
-    offset[2] = 0.0
-    clip.move_root(offset)
-    # Both feet stand still, flat on the ground.
-    ground = rig.rest[rig.index["DEF-toe.L"]][2, 3]
-    height = np.mean([clip.position("DEF-toe." + side)[:, 2].mean() for side in "LR"]) - ground
-    clip.move_root([0.0, 0.0, -height])
-    for leg, side in ((mr.LEFT_LEG, "L"), (mr.RIGHT_LEG, "R")):
-        foot, toe = leg[2], "DEF-toe." + side
-        along = (clip.position(toe) - clip.position(foot)).mean(axis=0)
-        rest = rig.rest[rig.index[toe]][:3, 3] - rig.rest[rig.index[foot]][:3, 3]
-        turn = np.arctan2(along[1], along[0]) - np.arctan2(rest[1], rest[0])
-        turn = mr.axis_rotation(np.array([[0.0, 0.0, 1.0]]), np.array([turn]))
-        spot = clip.position(toe).mean(axis=0)
-        spot[2] = ground
-        for bone in (foot, toe):
-            clip.set_rotation(bone, np.broadcast_to(turn @ rig.rest[rig.index[bone]][:3, :3], (count, 3, 3)))
-        clip.reach(leg, clip.position(foot) + spot - clip.position(toe))
-    clip.align_knees(*STANCE_KNEES)
+    # From the hips down the player holds the pose the serve starts in; the trunk bends over the ball as captured.
+    trunk = rig.index[TRUNK]
+    bent = clip.rotation(TRUNK)
+    for index in range(len(rig.names)):
+        parent = index
+        while parent not in (-1, trunk):
+            parent = rig.parents[parent]
+        if parent == -1:
+            clip.basis[:, index] = start.basis[0, index]
+    clip.root[:] = start.root[0]
+    clip.set_rotation(TRUNK, bent)
+    clip.hang_shoulders()
     # The palm looks down on the ball, the fingers reach on from the forearm and hang while the ball is away.
     y = rig.rest[rig.index["DEF-hand.L"]][:3, :3].T
     knuckle, tip = (rig.rest[rig.index[bone]][:3, 3] for bone in ("DEF-f_middle.01.L", "DEF-f_middle.03.L"))

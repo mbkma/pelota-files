@@ -30,11 +30,11 @@
         },
         {
             "target": "l-eye-height2-incr",
-            "value": 0.45
+            "value": 0.05
         },
         {
             "target": "r-eye-height2-incr",
-            "value": 0.45
+            "value": 0.05
         },
         {
             "target": "l-eye-corner2-up",

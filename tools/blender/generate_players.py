@@ -22,6 +22,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
@@ -46,6 +47,8 @@ BODY_PARTS = {"Eyes": "Eyes", "Eyelashes": "Eyelashes"}
 ## takes; the other slots get their materials in the game.
 TEXTURED_SLOTS = ("Eyelashes",)
 LASH_TEXTURE_SIZE = 512
+## A beard shorter than this (m) needs no hairs of its own on a face painted from photos
+PAINTED_BEARD_LENGTH = 0.003
 ## A sleeveless shirt ends this far (m) outside the shoulder joint, and that much further out per meter down
 ARMHOLE_OUT = -0.012
 ARMHOLE_SLOPE = 0.28
@@ -85,6 +88,8 @@ def build(name):
 
     with open(os.path.join(mpfb_setup.PRESETS_DIR, name + ".json")) as preset_file:
         preset = json.load(preset_file)
+    if photo_fit(name) is not None:
+        preset = mpfb_setup.with_plain_face(preset)
     for part in ("teeth", "tongue", "proxy", "hair", "eyebrows"):
         preset[part] = ""
     preset["clothes"] = []
@@ -95,6 +100,7 @@ def build(name):
     settings["override_skin_model"] = "MAKESKIN"
     basemesh = HumanService.deserialize_from_dict(preset, settings)
     rig = basemesh.parent
+    fit_to_photos(name, basemesh)
     for slot, garment in KIT.items():
         path = os.path.join(mpfb_setup.KIT_DIR, garment, garment + ".mhclo")
         assert os.path.exists(path), "%s is missing: run make_player_kit.py" % path
@@ -115,6 +121,44 @@ def build(name):
     add_grip_bone(rig)
     hang_thumbs_off_palms(rig)
     return rig, meshes
+
+
+def photo_fit(name):
+    """How the head moves to look like the player's photos (see tools/faces/photo_faces.py), None without any."""
+    path = os.path.join(mpfb_setup.PLAYER_FILES, "faces", name + ".npz")
+    return np.load(path) if os.path.exists(path) else None
+
+
+def fit_to_photos(name, basemesh):
+    fit = photo_fit(name)
+    if fit is None:
+        return
+    from bl_ext.blender_org.mpfb.services.objectservice import ObjectService
+
+    if not basemesh.data.shape_keys:
+        basemesh.shape_key_add(name="Basis")
+    key = basemesh.shape_key_add(name="photo_fit", from_mix=False)
+    moves = fit["move"]
+    assert len(moves) == len(key.data), "%s: the photo fit is of another basemesh" % name
+    for point, move in zip(key.data, moves):
+        if move.any():
+            point.co += Vector(move.tolist())
+    key.value = 1.0
+    # The eyeballs go along whole, the lashes with the lids
+    skin = KDTree(len(basemesh.data.vertices))
+    for index, point in enumerate(sculptor.Head(basemesh).points):
+        skin.insert(point - Vector(moves[index].tolist()), index)
+    skin.balance()
+    for child in basemesh.parent.children:
+        part = ObjectService.get_object_type(child)
+        if part not in BODY_PARTS.values():
+            continue
+        for block in [child.data.shape_keys.key_blocks[0].data] if child.data.shape_keys else [child.data.vertices]:
+            for vertex in block:
+                if part == "Eyes":
+                    vertex.co += Vector(fit["eyes"][0 if vertex.co.x < 0.0 else 1].tolist())
+                else:
+                    vertex.co += Vector(moves[skin.find(vertex.co)[1]].tolist())
 
 
 def _asset_name(obj):
@@ -176,13 +220,24 @@ def dress(name, rig, meshes):
             texture.scale(LASH_TEXTURE_SIZE, LASH_TEXTURE_SIZE)
             baked[slot].data.materials.append(_textured_material(slot, texture))
     headwear = look["headwear"]
+    fit = photo_fit(name)
+    if fit is not None:
+        # A short beard is in the painted face
+        if look["beard"] and look["beard"].get("length", 0.0) < PAINTED_BEARD_LENGTH:
+            look["beard"] = {**look["beard"], "length": 0.0}
+        # Under a cap or a band the photo shows its rim, not the hair
+        lowest = 26.0 if headwear else 12.0
+        look["hair"] = {**look["hair"], "hairline": lowered_hairline(look["hair"], max(lowest, float(fit["hairline"])))}
     band = sculptor.BAND if headwear in ("headband", "bandana") else None
     cap = None
     if headwear in ("cap", "cap_backward"):
         cap = {**sculptor.CAP, "turn": 180.0 if headwear == "cap_backward" else 0.0}
     hair = sculptor.Hair(head, look["hair"], band, cap)
     beard = sculptor.Beard(head, look["beard"])
-    shapes = {"Hair": hair.build(), "Eyebrows": sculptor.eyebrows(head, look["brows"]), "Beard": _beard_hairs(head, beard, body)}
+    shapes = {"Hair": hair.build(), "Beard": _beard_hairs(head, beard, body)}
+    # A face painted from photos has its brows
+    if fit is None:
+        shapes["Eyebrows"] = sculptor.eyebrows(head, look["brows"])
     # Every body has a headband, which a player's kit may show
     shapes["Headband"] = sculptor.headband(head, hair, sculptor.BAND, tails=headwear == "bandana")
     if cap:
@@ -198,6 +253,13 @@ def dress(name, rig, meshes):
         copy_weights(baked["Shirt"], baked["Collar"])
     paint_face(baked["Body"], head, beard, hair)
     return baked
+
+
+def lowered_hairline(hair, elevation):
+    """The hairline of the style `hair` moved to `elevation` over the face, as before at the sides."""
+    line = {**sculptor.HAIRLINE, **hair.get("hairline", {})}
+    shift = max(12.0, min(42.0, elevation)) - line[0]
+    return {azimuth: height + shift * (1.0 - sculptor.smoothstep(azimuth, 36.0, 68.0)) for azimuth, height in line.items()}
 
 
 def copy_weights(source, target):

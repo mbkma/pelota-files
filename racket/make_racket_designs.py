@@ -11,8 +11,11 @@ overgrip) and the bumper and grommet strip around the head onto the strip along 
 The strings texture recolors the reference string bed (rk_mar_gut.png) and stencils the brand's
 logo on it.
 
+Seen from the back the layout is mirrored: for that face there is a second frame texture whose
+lettering is mirrored back, all else being the same.
+
 Run:  python make_racket_designs.py [design ...]
-Writes <design>_frame.png and <design>_strings.png into OUT_DIR.
+Writes <design>_frame.png, <design>_frame_back.png and <design>_strings.png into OUT_DIR.
 """
 
 import os
@@ -368,11 +371,12 @@ def label_image(text: str, length: int, height: int) -> np.ndarray:
     return np.asarray(strip, float) / 255
 
 
-def paint_label(colors: np.ndarray, band: HeadBand, label: tuple) -> None:
+def paint_label(colors: np.ndarray, band: HeadBand, label: tuple, back: bool) -> None:
     """Prints a label along the head's band, its letters' tops toward the band's outer edge when it
     reads clockwise (from `start` to a larger `end`), toward the inner edge otherwise. On the face,
     the letters fill it; on the wall, they are as tall as the whole wall, so the wall's half here
-    shows their upper half and the other half (mirrored) their lower."""
+    shows their upper half and the other half (mirrored) their lower. For the back of the frame the
+    letters on the face are mirrored in place."""
     text, start, end, color, *place = label
     on_wall = place == ["wall"]
     low, high = min(start, end), max(start, end)
@@ -383,6 +387,8 @@ def paint_label(colors: np.ndarray, band: HeadBand, label: tuple) -> None:
     coverage = label_image(text, length * 4, height)
     u = (band.along[on] - start) / (end - start)
     v = (band.across[on] - a0) / (a1 - a0)
+    if back and not on_wall:
+        u = 1 - u
     if on_wall:
         v = 0.5 * (1 - v) if end > start else 0.5 * (1 + v)
     elif end < start:
@@ -451,7 +457,7 @@ def overgrip(width: int, height: int) -> np.ndarray:
     return np.array(OVERGRIP, float) * shade[..., None]
 
 
-def paint_frame(design: dict, mask: np.ndarray, band: HeadBand) -> Image.Image:
+def paint_frame(design: dict, mask: np.ndarray, band: HeadBand, back: bool = False) -> Image.Image:
     height, width = mask.shape
     t = along_frame(height, width)
     right = np.mgrid[0:height, 0:width][1] >= HEAD_CENTER_X
@@ -459,7 +465,7 @@ def paint_frame(design: dict, mask: np.ndarray, band: HeadBand) -> Image.Image:
     colors = paint_zones(design["zones"], t)
     colors[right] = paint_zones(right_zones, t)[right]
     for label in design["labels"]:
-        paint_label(colors, band, label)
+        paint_label(colors, band, label, back)
     # A darker rim along the frame's edges, soft color changes and a slight grain in the paint
     inner = np.asarray(Image.fromarray(mask.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(9))) > 0
     colors[mask & ~inner] *= RIM_SHADE
@@ -479,7 +485,10 @@ def paint_frame(design: dict, mask: np.ndarray, band: HeadBand) -> Image.Image:
     frame = Image.fromarray(texture.clip(0, 255).astype(np.uint8))
     mask_image = Image.fromarray(mask.astype(np.uint8) * 255)
     text, color = design["throat_text"]
-    paste_on_frame(frame, throat_label(text, color, mask), (HEAD_CENTER_X, THROAT_TEXT_Y), mask_image)
+    throat = throat_label(text, color, mask)
+    if back:
+        throat = throat.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    paste_on_frame(frame, throat, (HEAD_CENTER_X, THROAT_TEXT_Y), mask_image)
     letter = text_image(BRANDS[design["brand"]]["letter"], 120, design["cap_letter"], 0)
     frame.paste(letter, ((left + right_edge - letter.width) // 2, (top + bottom - letter.height) // 2), letter)
     return frame
@@ -528,6 +537,7 @@ def main() -> None:
     for name in names:
         design = DESIGNS[name]
         paint_frame(design, mask, band).save(OUT_DIR / f"{name}_frame.png")
+        paint_frame(design, mask, band, back=True).save(OUT_DIR / f"{name}_frame_back.png")
         paint_strings(design, reference_strings).save(OUT_DIR / f"{name}_strings.png")
         print("wrote", name)
 

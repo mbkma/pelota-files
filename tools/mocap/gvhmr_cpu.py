@@ -26,6 +26,25 @@ torch.cuda.get_device_properties = lambda *args, **kwargs: "cpu"
 torch.cuda.synchronize = lambda *args, **kwargs: None
 torch.set_num_threads(max(1, torch.get_num_threads()))
 
+# The two ViT-H checkpoints (2.5 GB each) are mapped from the disk and their tensors used as they
+# are. Read and copied into the models, they need over 5 GB, which kills the run on a small machine.
+_load = torch.load
+_load_state_dict = torch.nn.Module.load_state_dict
+
+
+def _load_mapped(file, *args, **kwargs):
+    if str(file).endswith((".pth", ".ckpt")):
+        return _load(str(file), "cpu", mmap=True)
+    return _load(file, *args, **kwargs)
+
+
+def _assign_state_dict(self, state_dict, strict=True, assign=True):
+    return _load_state_dict(self, state_dict, strict=strict, assign=assign)
+
+
+torch.load = _load_mapped
+torch.nn.Module.load_state_dict = _assign_state_dict
+
 # The preview renderer needs pytorch3d's compiled rasterizer: stand-ins that are never called.
 renderer = types.ModuleType("hmr4d.utils.vis.renderer")
 for name in ("Renderer", "get_global_cameras_static", "get_ground_params_from_points"):

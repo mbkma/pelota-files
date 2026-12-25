@@ -59,11 +59,14 @@ def strands():
             middle = width / 2.0
             x = start + drift + (0.0 if solid else (middle - start) * 0.45 * along ** 2)
             end = 1.0 if solid else rng.uniform(0.55, 0.99)
+            # Not all from the same line, which would show as the straight end of the card at a hairline
+            begin = 0.0 if solid else rng.uniform(0.0, 0.22)
             half = rng.uniform(0.9, 1.7) * numpy.clip((end - along) / 0.35, 0.0, 1.0) ** 0.6
+            half = half * numpy.clip((along - begin) / 0.06 + 0.4, 0.4, 1.0)
             brightness = numpy.clip(rng.normal(0.72, 0.16), 0.3, 1.0)
             for offset in range(-3, 4):
                 pixel = numpy.floor(x).astype(int) + offset
-                cover = numpy.clip(half + 0.5 - numpy.abs(pixel + 0.5 - x), 0.0, 1.0) * (along < end)
+                cover = numpy.clip(half + 0.5 - numpy.abs(pixel + 0.5 - x), 0.0, 1.0) * (along < end) * (along >= begin)
                 if solid:
                     pixel = pixel % width
                     inside = numpy.ones(SIZE, dtype=bool)

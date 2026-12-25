@@ -19,6 +19,18 @@ PRESETS_DIR = os.path.join(PLAYER_FILES, "presets")
 KIT_DIR = os.path.join(PLAYER_FILES, "kit")
 
 
+## The shapes of a preset that stay on a head fitted to photos (see tools/faces/photo_faces.py)
+KEPT_ON_FITTED_HEADS = ("neck-", "l-ear-", "r-ear-", "torso-", "stomach-", "l-upperarm", "r-upperarm", "l-lowerarm", "r-lowerarm",
+                        "l-upperleg", "r-upperleg", "l-lowerleg", "r-lowerleg", "l-hand", "r-hand", "l-foot", "r-foot", "measure-",
+                        "hip-", "pelvis-", "armslegs", "buttocks", "breast")
+
+
+def with_plain_face(preset):
+    """`preset` without the shapes of its head, which the photos give it instead."""
+    kept = [t for t in preset["targets"] if t["target"].startswith(KEPT_ON_FITTED_HEADS)]
+    return {**preset, "targets": kept}
+
+
 def enable_mpfb():
     """Enables MPFB; fails if it is not installed or its system assets are missing."""
     addon_utils.enable(MPFB_MODULE, default_set=True)

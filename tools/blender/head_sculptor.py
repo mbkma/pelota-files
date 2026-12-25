@@ -335,7 +335,9 @@ class Hair:
         phase, spin = rng.uniform(0.0, 6.28), rng.choice((-1.0, 1.0))
         rings_count = max(layer.get("rings", LOCK_RINGS), 2)
         point = root + normal * self.thickness(azimuth, elevation) * layer.get("sink", 0.55)
-        shade, tone = rng.uniform(0.86, 1.08), rng.random()
+        # Even hair: the locks differ little and are shaded as one surface
+        even = self.style.get("even", 0.0)
+        shade, tone = 1.0 + (rng.uniform(0.86, 1.08) - 1.0) * (1.0 - even), rng.random()
         cards = [self._strip(layer, width, rng) for _ in range(layer.get("cards", 4))]
         for ring in range(rings_count):
             share = ring / (rings_count - 1)
@@ -352,14 +354,14 @@ class Hair:
                 offset = (across * math.cos(angle) * spin + upward * math.sin(angle) * 0.7) * wave_size * smoothstep(share, 0.0, 0.3)
             # A lock gathers toward its tip
             spread = 1.0 - layer.get("gather", 0.45) * share
-            outside = (skin_normal * 0.55 + upward * 0.6 + outward * 0.35).normalized()
+            outside = (skin_normal * 0.55 + upward * 0.6 * (1.0 - even) + outward * 0.35).normalized()
             for strip in cards:
                 middle = point + offset * strip["wave"] + across * strip["across"] * spread + upward * (strip["up"] * (0.4 + share))
                 middle += (across * math.sin(phase + strip["turn"] + share * 4.0) + upward * math.cos(strip["turn"] * 2.0 + share * 3.0)) * layer.get("frizz", 0.0015) * share * scale
                 tilt = across * math.cos(strip["tilt"]) + upward * math.sin(strip["tilt"])
                 half = strip["half"] * (0.75 + 0.25 * smoothstep(share, 0.0, 0.3))
-                normal_here = (outside + across * 0.35 * strip["across"] / width).normalized()
-                strip["rows"].append((middle - tilt * half, middle + tilt * half, normal_here, shade * strip["shade"] * (0.62 + 0.38 * smoothstep(share, 0.0, 0.55))))
+                normal_here = (outside + across * 0.35 * (1.0 - even) * strip["across"] / width).normalized()
+                strip["rows"].append((middle - tilt * half, middle + tilt * half, normal_here, shade * (1.0 + (strip["shade"] - 1.0) * (1.0 - even)) * (1.0 - 0.38 * (1.0 - 0.6 * even) * (1.0 - smoothstep(share, 0.0, 0.55)))))
             # On to the next ring: along the scalp, down with the gravity, around with the curl
             step = length / (rings_count - 1)
             heading = (heading - UP * gravity * 0.3).normalized()
@@ -702,7 +704,7 @@ def collar(head, shirt):
     bm.free()
     center = sum(edge, Vector()) / len(edge)
     angles = sorted((math.atan2(p.x - center.x, -(p.y - center.y)), p) for p in edge)
-    gap = math.radians(7.0)
+    gap = math.radians(4.0)
     rows = []
     for i in range(around + 1):
         # From the front opening all the way around to it again
@@ -740,7 +742,7 @@ def collar(head, shirt):
             hit = surface.ray_cast(Vector((x, top.y - 0.2, z)), Vector((0.0, 1.0, 0.0)))[0]
             point = (hit if hit else Vector((x, top.y, z))) - Vector((0.0, raised + 0.0008, 0.0))
             line.append(shape.add(point, 1.0, (x, 0.02 * ring)))
-        strip.append(line)
+        strip.append(line[::-1])
         if ring in (2, 5):
             middle = (shape.vertices[line[1]] + shape.vertices[line[2]]) / 2.0
             _ellipsoid(shape, middle, (0.0050, 0.0022, 0.0050))

@@ -6,7 +6,7 @@ The voices are not those of real commentators, and must not be made to be.
 
 Run in an environment with qwen-tts and faster-whisper (see README.md), with the model's folder:
     python make_commentary.py --model <Qwen3-TTS-12Hz-1.7B-CustomVoice> [--only TEXT] [--limit N]
-    python make_commentary.py --check      transcribes the clips and lists those that were misread
+    python make_commentary.py --check      lists the clips that whisper or were misread
     python make_commentary.py --resource   only writes the library resource
 
 Writes OGG clips into LINES_DIR and NAMES_DIR, and the library LIBRARY (see CommentaryLibrary in
@@ -34,7 +34,10 @@ SCRIPT_DIR = "res://scenes/match/commentary"
 LIBRARY = GAME / "scenes/match/commentary/commentary_library.tres"
 
 VOICES = {"L": "ryan", "A": "aiden"}
-LEAD = "A man in his fifties with a deep, resonant baritone, calm and authoritative."
+# Words like "calm" and "deep" make the model whisper, "loud" and "projected" make it shout.
+LEAD = (
+    "Speaks at a normal conversational volume in a clear, full male voice, relaxed and friendly."
+)
 ANALYST = "Low-pitched, husky older man, casual, conversational, wry."
 EXCITED = "Shouting with excitement, thrilled, deep powerful male voice, over a roaring crowd."
 INSTRUCTIONS = {
@@ -50,6 +53,9 @@ NAME_INDEX = {"winner": 1, "loser": 2, "server": 3, "receiver": 4, "first": 5, "
 # Loudness (dB, RMS of the voiced parts) of the clips; the game sets the volume of a delivery
 LOUDNESS = -20.0
 PEAK = 0.95
+# A clip whispers if less than this share of some WHISPER_SPAN (s) of its speech is voiced
+WHISPER = 0.45
+WHISPER_SPAN = 0.7
 SEED = 7
 BATCH = 16
 # Audio frames of the model per second, and the fewest characters per second it speaks
@@ -96,7 +102,7 @@ SPELLINGS: dict[str, str] = {
     "Droguet": "Dro-gay",
     "Dzumhur": "Joom-hoor",
     "Etcheverry": "Etcheh-verry",
-    "Faria": "Fareea",
+    "Faria": "Fah-ree-ah",
     "Fery": "Ferry",
     "Fils": "Feess",
     "Gaston": "Gas-tohn",
@@ -109,8 +115,8 @@ SPELLINGS: dict[str, str] = {
     "Hijikata": "Hee-jee-kahta",
     "Humbert": "Oom-bear",
     "Hurkacz": "Hoor-kotch",
-    "Jacquet": "Zhah-kay",
-    "Jaime": "Zhy-meh",
+    "Jacquet": "Jah-kay",
+    "Jaime": "Jy-meh",
     "Jakub": "Yah-koob",
     "Jan": "Yahn",
     "Jan-Lennard": "Yahn Lennard",
@@ -121,9 +127,8 @@ SPELLINGS: dict[str, str] = {
     "Jodar": "Ho-dar",
     "Kecmanovic": "Ketch-mahnovitch",
     "Khachanov": "Hatch-ahnov",
-    "Kopriva": "Kopree-va",
     "Kovacevic": "Kovah-chevitch",
-    "Kyrian": "Kir-ee-ahn",
+    "Kyrian": "Keer-ian",
     "Landaluce": "Landa-loo-say",
     "Lehecka": "Leh-hetch-ka",
     "Machac": "Mah-hatch",
@@ -163,7 +168,7 @@ SPELLINGS: dict[str, str] = {
     "Titouan": "Tee-too-ahn",
     "Tomas": "Toe-mahss",
     "Trungelliti": "Troon-jeh-leetee",
-    "Tsitsipas": "Tsee-tsee-pahss",
+    "Tsitsipas": "Sitsi-pahs",
     "Ugo": "Oogo",
     "Ugo Carabelli": "Oogo Cara-belly",
     "Vacherot": "Vash-uh-roh",
@@ -171,7 +176,6 @@ SPELLINGS: dict[str, str] = {
     "Van Assche": "Van Ash",
     "van de Zandschulp": "van de Zahnd-skulp",
     "Virtanen": "Veer-tah-nen",
-    "Vit": "Veet",
     "Vukic": "Voo-kitch",
     "Wu": "Woo",
     "Yibing": "Ee-bing",
@@ -399,8 +403,29 @@ def write_clip(path: Path, sound, rate: int) -> None:
     sf.write(path, sound, rate, format="OGG", subtype="VORBIS")
 
 
+def lowest_voicing(path: Path) -> float:
+    """The share of voiced sound in the least voiced WHISPER_SPAN of a clip: low if it whispers."""
+    import numpy as np
+    import soundfile as sf
+
+    sound, rate = sf.read(path, dtype="float32")
+    size, hop = int(0.04 * rate), int(0.01 * rate)
+    window = np.hanning(size)
+    padded = np.pad(sound, (0, size))
+    frames = np.lib.stride_tricks.sliding_window_view(padded, size)[::hop] * window
+    level = np.sqrt((frames**2).mean(axis=1))
+    frames = frames[level > 0.12 * np.percentile(level, 95)]
+    # A voiced frame repeats itself at the pitch of the voice (60 to 400 Hz).
+    correlation = np.fft.irfft(np.abs(np.fft.rfft(frames, 4 * size)) ** 2)[:, :size]
+    own = np.fft.irfft(np.abs(np.fft.rfft(window, 4 * size)) ** 2)[:size]
+    correlation /= (correlation[:, :1] + 1e-9) * (own / own[0] + 1e-3)
+    voiced = correlation[:, rate // 400 : min(rate // 60, size * 3 // 4)].max(axis=1) > 0.55
+    span = min(int(WHISPER_SPAN / 0.01), len(voiced))
+    return float(np.convolve(voiced, np.ones(span) / span, "valid").min())
+
+
 def check(clips: list[Clip]) -> None:
-    """Lists the clips whose transcription differs from their text, worst first."""
+    """Lists the clips that whisper, and those whose transcription differs from their text."""
     from difflib import SequenceMatcher
 
     import librosa
@@ -408,6 +433,10 @@ def check(clips: list[Clip]) -> None:
 
     def words(text: str) -> str:
         return " ".join(re.findall(r"[a-z0-9]+", text.lower().replace("'", "")))
+
+    for clip in clips:
+        if clip.path.exists() and (voicing := lowest_voicing(clip.path)) < WHISPER:
+            print(f"whispers ({voicing:.2f}): {clip.path.name}")
 
     whisper = WhisperModel("small", compute_type="int8", cpu_threads=8)
     results = []

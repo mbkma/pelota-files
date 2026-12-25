@@ -2,7 +2,8 @@
 # wears and saves each as an MPFB clothes asset (.mhclo + .obj) in pelota-files/player/kit/, from
 # where MPFB fits it onto any body (see generate_players.py).
 #
-# Shirt, shorts and shoes are adopted from MakeHuman community assets (see ADOPTED; install their
+# The shoes are built around the feet (see shoe_builder.py).
+# Shirt and shorts are adopted from MakeHuman community assets (see ADOPTED; install their
 # asset packs in MPFB first): fitted to the default body, reworked (cut, subdivided or decimated)
 # and saved under the kit's name, keeping their author and license. Their UV layout stays, so kit
 # designs paint them on the source asset's texture layout.
@@ -27,6 +28,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(__file__))
 import mpfb_setup  # noqa: E402
+import shoe_builder  # noqa: E402
 
 ## Body the garments are made on: MPFB fits them onto every other body from this one.
 AUTHOR_MACROS = {
@@ -36,13 +38,11 @@ AUTHOR_MACROS = {
 
 ## Garments adopted from MakeHuman assets: the source asset (MPFB clothes), how often its mesh
 ## is subdivided, what share of its faces is kept (decimated, as triangles), the part of its UV
-## layout cut off (u_min, u_max, v_min, v_max; e.g. the jeans of a suit, the sock in the shoes'
-## mesh) and which body vertices it hides (the source's own, those of them it still covers after
-## the cut, or the feet).
+## layout cut off (u_min, u_max, v_min, v_max; e.g. the jeans of a suit) and which body
+## vertices it hides (the source's own, or those of them it still covers after the cut).
 ADOPTED = {
     "shirt": {"from": "male_casualsuit06", "subdivide": 0, "keep": 1.0, "cut_uv": (0.0, 1.0, 0.0, 0.57), "hides": "covered"},
     "shorts": {"from": "mindfront_male_swimming_trunks_01", "subdivide": 1, "keep": 1.0, "cut_uv": None, "hides": "source"},
-    "shoes": {"from": "shoes06", "subdivide": 0, "keep": 1.0, "cut_uv": (0.75, 1.0, 0.0, 0.17), "hides": "feet"},
 }
 ## Garments cut out of the body: how far (m) they stand off the skin, how much they are smoothed
 ## (iterations) and how deep (m) their cuff is turned in.
@@ -54,7 +54,7 @@ RINGS = {
     "wristband_right": {"ring": ("r-elbow", "r-hand"), "span": (0.80, 0.93), "offset": 0.004, "thickness": 0.007},
     "headband": {"ring": "head", "offset": 0.004, "thickness": 0.003},
 }
-GARMENTS = list(ADOPTED) + list(CUT) + list(RINGS)
+GARMENTS = list(ADOPTED) + ["shoes"] + list(CUT) + list(RINGS)
 ## Socks: from this share down the shin, and over the ankle (share of the foot)
 SOCK_TOP = 0.70
 SOCK_HEEL = 0.45
@@ -516,10 +516,12 @@ def main():
         if name in ADOPTED:
             spec = ADOPTED[name]
             obj, credits, hidden = adopted_garment(name, spec, basemesh)
-            if spec["hides"] == "feet":
-                hidden = foot_vertices(mesh, faces, landmarks)
-            elif spec["hides"] == "covered":
+            if spec["hides"] == "covered":
                 hidden = covered_vertices(hidden, obj, mesh)
+        elif name == "shoes":
+            hidden = foot_vertices(mesh, faces, landmarks)
+            obj = shoe_builder.tennis_shoes(skin_tree, [mesh.vertices[i].co for i in hidden])
+            credits = dict(own, description="Pelota tennis kit: " + name)
         elif name in CUT:
             garment = CutGarment(name, CUT[name], mesh, faces, landmarks)
             garment.lift()

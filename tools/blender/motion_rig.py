@@ -285,6 +285,17 @@ class Clip:
         self.turn(upper, rotation_between(self.position(end) - shoulder, targets - shoulder))
         self.set_rotation(end, kept)
 
+    # Lets the shoulders hang as in the rig's rest pose, by `share` (per frame), the arms keeping their directions: a
+    # capture holds them pulled up toward the ears.
+    def hang_shoulders(self, share=1.0):
+        share = np.broadcast_to(np.asarray(share, dtype=float), (len(self),))
+        for side in ("L", "R"):
+            arm = self.rotation("DEF-upper_arm." + side)
+            i = self.rig.index["DEF-shoulder." + side]
+            hanging = np.broadcast_to(np.eye(3), self.basis[:, i].shape)
+            self.basis[:, i] = slerp(self.basis[:, i], hanging, share)
+            self.set_rotation("DEF-upper_arm." + side, arm)
+
     # Lets the forearm's second half take over FOREARM_TWIST_SHARE of the hand's turn about the forearm, so
     # the skin does not wring at the wrist.
     def spread_forearm_twist(self, hand):

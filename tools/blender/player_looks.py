@@ -17,6 +17,7 @@
 #   strand       the kind of strands: STRAIGHT, WAVY or FRIZZY (columns of the strand texture)
 #   strands, strand_depth, bumps    grooves (per m, share of the thickness) and bumps of the hair underneath
 #   root         how dark the hair underneath is
+#   even         0 to 1, how little the locks stand out from each other (short, neatly cut hair)
 #   fade         sides cut to the skin, fading in up to this elevation
 #   bun          hair tied at the back: its elevation, size (m) and cards
 #   locks        layers of locks: how many (count, spacing in m), from where (azimuth, elevation), how long and
@@ -69,6 +70,23 @@ HAIR_STYLES = {
         "locks": [
             {"count": 230, "spacing": 0.0085, "elevation": (30, 90), "length": 0.036, "width": 0.015, "lift": 0.62, "mess": 22, "clearance": 0.001, "rings": 5, "gather": 0.7},
             SHORT_SIDES,
+        ],
+    },
+    # Short, dense and neat: cropped sides fading in, the top brushed up a little
+    "neat_short": {
+        "top": 0.015, "sides": 0.0045, "fade": -30.0, "even": 0.75, "strand_depth": 0.3, "comb": {"forward": 0.8, "up": 0.15, "crown": 0.4}, "edge": 16.0, "root": 0.85, "strand": STRAIGHT,
+        "locks": [
+            {"count": 420, "spacing": 0.0062, "elevation": (28, 90), "length": 0.021, "width": 0.0105, "lift": 0.24, "mess": 7, "hug": 0.35, "clearance": 0.0008, "rings": 5, "cards": 4, "frizz": 0.0008, "inset": 1.0},
+            {"count": 300, "spacing": 0.0062, "azimuth": (46, 180), "elevation": (-42, 40), "length": 0.013, "width": 0.0095, "comb": {"down": 1.0, "back": 0.3}, "lift": 0.07, "mess": 6, "hug": 0.8, "clearance": 0.0002, "rings": 3, "cards": 3, "tilt": 0.1, "frizz": 0.0004, "inset": 1.0},
+        ],
+    },
+    # Light, tousled and swept up off a receding hairline
+    "swept_up": {
+        "top": 0.012, "sides": 0.006, "quiff": 0.004, "comb": {"up": 0.55, "back": 0.45, "crown": 0.5}, "edge": 10.0, "strand": WAVY, "root": 0.75,
+        "hairline": {0: 41, 14: 43, 30: 50, 44: 45, 60: 24},
+        "locks": [
+            {"count": 300, "spacing": 0.0075, "elevation": (34, 90), "length": 0.040, "width": 0.012, "lift": 0.40, "mess": 24, "gravity": 0.10, "hug": 0.1, "waves": 0.55, "wave_size": 0.004, "clearance": 0.0008, "rings": 7, "cards": 4, "frizz": 0.002, "inset": 1.0},
+            {**SHORT_SIDES, "count": 280, "spacing": 0.0066, "length": 0.026, "width": 0.0105, "mess": 13},
         ],
     },
     # Combed to the side from a part
@@ -141,6 +159,16 @@ HAIR_STYLES = {
             {**NECK_WAVES, "count": 60, "length": 0.050, "waves": 1.2, "wave_size": 0.006, "rings": 8},
         ],
     },
+    # Thick waves grown over the ears and down the nape, brushed up and back off the forehead
+    "grown_waves": {
+        "top": 0.015, "sides": 0.010, "quiff": 0.003, "part": -0.015, "comb": {"back": 1.0, "part": 0.6, "up": 0.15}, "strand": WAVY, "edge": 26.0, "root": 0.7,
+        "hairline": {0: 40, 7: 42, 14: 43, 20: 46, 28: 46, 36: 42, 44: 35, 54: 27},
+        "locks": [
+            {"count": 200, "spacing": 0.0086, "elevation": (40, 90), "length": 0.105, "width": 0.019, "lift": 0.26, "mess": 13, "gravity": 0.36, "hug": 0.12, "waves": 1.4, "wave_size": 0.008, "rings": 12, "clearance": 0.003, "frizz": 0.003, "gather": 0.3},
+            {"count": 46, "spacing": 0.0070, "azimuth": (0, 48), "elevation": (38, 52), "length": 0.105, "width": 0.016, "comb": {"back": 0.8, "up": 0.6, "part": 0.8}, "lift": 0.36, "mess": 9, "gravity": 0.42, "waves": 1.2, "wave_size": 0.007, "rings": 12, "clearance": 0.003, "frizz": 0.003, "inset": 0.5, "gather": 0.3},
+            {"count": 270, "spacing": 0.0082, "azimuth": (50, 180), "elevation": (-38, 42), "length": 0.090, "width": 0.019, "comb": {"down": 1.0, "back": 0.8}, "lift": 0.24, "mess": 14, "gravity": 0.50, "waves": 1.7, "wave_size": 0.009, "rings": 12, "clearance": 0.003, "frizz": 0.003, "gather": 0.3},
+        ],
+    },
     # Long waves down to the neck
     "long_waves": {
         "top": 0.015, "sides": 0.011, "comb": {"back": 0.9, "down": 0.5, "part": 0.4}, "strand": WAVY,
@@ -154,23 +182,23 @@ HAIR_STYLES = {
 DEFAULT_LOOK = {"hair": "crop", "brows": {}, "beard": None, "headwear": None}
 
 LOOKS = {
-    "djokovic": {"hair": ("thick_short", {"hairline": {0: 34, 30: 34, 48: 31}}), "brows": {"thick": 0.0095, "angle": 3.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0175}, "beard": "light_stubble"},
+    "djokovic": {"hair": ("neat_short", {"hairline": {0: 40, 24: 40, 38: 38, 50: 30, 60: 18, 70: 5}}), "brows": {"thick": 0.0088, "angle": 3.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": ("stubble", {"chin": 0.7, "jaw": 0.6}), "polo": True},
     "nadal": {"hair": ("swept_back", {"top": 0.009, "hairline": {0: 46, 30: 50, 42: 46}}), "brows": {"thick": 0.0085, "angle": 11.0, "arch": 0.005, "gap": 0.012}, "beard": "shadow", "headwear": "bandana", "sleeveless": True},
-    "alcaraz": {"hair": "crop", "brows": {"thick": 0.0105, "angle": 5.0, "arch": 0.004, "gap": 0.0095, "height": 0.0185}, "beard": "shadow", "sleeveless": True},
+    "alcaraz": {"hair": "grown_waves", "brows": {"thick": 0.0105, "angle": 5.0, "arch": 0.004, "gap": 0.0095, "height": 0.0185}, "beard": ("short", {"mustache": 0.8, "jaw": 0.8, "length": 0.003, "cheek": 0.002}), "sleeveless": True},
     "sinner": {"hair": ("curly_mop", {"sides": 0.009}), "brows": {"thick": 0.0065, "angle": 5.0}, "headwear": "cap", "polo": True},
-    "medvedev": {"hair": "receding", "brows": {"thick": 0.0065, "angle": 4.0, "arch": 0.003, "height": 0.018}, "beard": ("light_stubble", {"chin": 0.7, "mustache": 0.55}), "polo": True},
+    "medvedev": {"hair": ("side_part", {"top": 0.010, "sides": 0.004, "part": -0.03, "quiff": 0.004, "strand": WAVY, "hairline": {0: 41, 14: 42, 30: 49, 44: 43, 60: 22}}), "brows": {"thick": 0.0070, "angle": 4.0, "arch": 0.003, "height": 0.017}, "beard": ("goatee", {"mustache": 0.7, "chin": 0.95, "jaw": 0.42, "length": 0.0022})},
     "zverev": {"hair": ("bun", {"hairline": {0: 44, 30: 46}}), "brows": {"thick": 0.0075, "angle": 4.0, "arch": 0.003, "height": 0.0175}, "beard": ("goatee", {"jaw": 0.45}), "headwear": "headband", "necklace": True},
     "tsitsipas": {"hair": "long_waves", "brows": {"thick": 0.0085, "angle": 6.0, "height": 0.018}, "beard": "short", "headwear": "headband"},
-    "rublev": {"hair": ("long_waves", {"locks": [{"count": 190, "spacing": 0.0095, "elevation": (25, 90), "length": 0.075, "width": 0.018, "lift": 0.28, "mess": 18, "gravity": 0.25, "hug": 0.15, "waves": 1.0, "wave_size": 0.006, "rings": 9, "clearance": 0.001, "frizz": 0.004}, {"count": 130, "spacing": 0.01, "azimuth": (75, 180), "elevation": (-38, 25), "length": 0.065, "width": 0.019, "comb": {"down": 1.0, "back": 0.35}, "lift": 0.14, "mess": 14, "gravity": 0.6, "waves": 1.2, "wave_size": 0.007, "rings": 9, "clearance": 0.002, "frizz": 0.004}]}), "brows": {"thick": 0.0065, "angle": 9.0}, "beard": "shadow", "headwear": "headband"},
+    "rublev": {"hair": ("long_waves", {"top": 0.018, "sides": 0.014}), "brows": {"thick": 0.0070, "angle": 5.0}, "headwear": "headband"},
     "ruud": {"hair": "thick_short", "brows": {"thick": 0.0075, "angle": 5.0}, "beard": "light_stubble", "headwear": "bandana"},
     "auger-aliassime": {"hair": "short_curls", "brows": {"thick": 0.0085, "angle": 6.0}, "beard": "shadow"},
     "shelton": {"hair": ("curly_mop", {"locks": [{"count": 330, "spacing": 0.0078, "elevation": (-20, 90), "length": 0.04, "width": 0.013, "lift": 0.42, "mess": 45, "gravity": 0.15, "curl": 0.9, "waves": 1.2, "wave_size": 0.005, "rings": 8, "clearance": 0.001, "frizz": 0.004}], "sides": 0.007}), "brows": {"thick": 0.008}, "sleeveless": True},
     "fritz": {"hair": ("swept_back", {"part": 0.0, "comb": {"part": 0.6, "back": 1.0, "down": 0.2}, "strand": WAVY}), "brows": {"thick": 0.0085, "angle": 2.0}, "beard": "light_stubble", "headwear": "headband"},
-    "de-minaur": {"hair": ("side_part", {"quiff": 0.012}), "brows": {"thick": 0.009, "angle": 6.0}, "beard": "shadow"},
+    "de-minaur": {"hair": ("side_part", {"quiff": 0.014, "sides": 0.009, "strand": WAVY}), "brows": {"thick": 0.009, "angle": 6.0}, "beard": "shadow"},
     "tiafoe": {"hair": "buzz", "brows": {"thick": 0.0075}, "beard": ("full", {"length": 0.003}), "headwear": "headband", "necklace": True},
     "musetti": {"hair": "long_waves", "brows": {"thick": 0.0095, "angle": 5.0}, "beard": "stubble", "headwear": "cap_backward"},
     "fils": {"hair": "short_curls", "brows": {"thick": 0.0085}, "beard": "mustache", "necklace": True},
-    "mensik": {"hair": "thick_short", "brows": {"thick": 0.0085, "angle": 4.0}, "headwear": "cap_backward"},
+    "mensik": {"hair": "crop", "brows": {"thick": 0.0085, "angle": 4.0}},
     "lehecka": {"hair": "crop", "brows": {"thick": 0.0065}, "beard": "shadow"},
     "paul": {"hair": "tousled", "brows": {"thick": 0.0085, "angle": 4.0}, "beard": "shadow", "headwear": "cap_backward"},
     "bublik": {"hair": ("curtains", {"part": -0.03}), "brows": {"thick": 0.0065, "angle": 4.0}, "beard": "light_stubble"},
@@ -194,6 +222,8 @@ LOOKS = {
     "michelsen": {"hair": ("curly_mop", {"top": 0.028, "sides": 0.018}), "brows": {"thick": 0.007}},
     "sonego": {"hair": "thick_short", "brows": {"thick": 0.0085, "angle": 5.0}, "beard": "light_stubble", "headwear": "bandana"},
     "tabilo": {"hair": "thick_short", "brows": {"thick": 0.009, "angle": 6.0}, "beard": "light_stubble", "headwear": "cap_backward", "polo": True},
+    "francisco-cerundolo": {"hair": ("tousled", {"top": 0.014, "sides": 0.005})},
+    "jodar": {"hair": "thick_short", "headwear": "cap"},
     "default": {"hair": "crop"},
     "generic_a": {"hair": "thick_short", "brows": {"thick": 0.008}},
     "generic_b": {"hair": "crop", "brows": {"thick": 0.0085, "angle": 4.0}, "beard": "short"},

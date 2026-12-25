@@ -14,9 +14,12 @@ pelota-files/    this repository
 | Source | Generator | Output in the game |
 | --- | --- | --- |
 | `player/presets/*.json` (MPFB humans: body and face), `tools/blender/player_looks.py` (hair, brows, beard, headwear), `player/kit/` | `blender -b --python tools/blender/generate_players.py [-- name ...]` | `assets/models/players/<name>/<name>.glb` |
+| photos of the players, listed in `player/faces/faces.json` | `tools/faces/photo_faces.py` | `player/faces/<name>.npz` (here: the shape of the head), `assets/textures/players/faces/<name>.png` |
 | kit garments | `blender -b --python tools/blender/make_player_kit.py` | `player/kit/` (here) |
 | - | `blender -b --python tools/blender/make_hair_textures.py` | `assets/textures/players/hair/` (strands and stubble) |
 | MPFB textures | `blender -b --python tools/blender/make_player_textures.py` | `assets/textures/players/` |
+| - | `python tools/blender/make_shoe_textures.py` | `assets/textures/players/kit/shoes_*.png` |
+| - | `python player/kit/make_kit_logos.py` | `assets/textures/players/kit/logos/` |
 | `player/player_djokovic.blend` (NLA tracks `g_*`) | `blender -b --python tools/blender/export_player_assets.py` | `assets/models/animations/base/base_animations.glb` |
 | a filmed video | `tools/mocap/video_to_animation.sh` (GVHMR) | new action in `player/player_djokovic.blend` |
 | `player/mocap/*.npz` | `tools/blender/build_player_animations.py` | the player's strokes and gestures (`g_*_built`) in `player/player_djokovic.blend` |
@@ -28,10 +31,27 @@ pelota-files/    this repository
 
 The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html) with the MakeHuman
 system assets. The players' hair, brows, beards, caps and headbands need no assets: they are made by
-`tools/blender/head_sculptor.py` from the tables of `tools/blender/player_looks.py`.
+`tools/blender/head_sculptor.py` from the tables of `tools/blender/player_looks.py`. The shoes are built by `tools/blender/shoe_builder.py`, whose
+UV layout `make_shoe_textures.py` paints on; the folds, seams and stitches of the shirt and the shorts come from
+`cloth_details.py` (with `make_player_textures.py -- --cloth`). `make_shoe_textures.py`, `make_kit_logos.py` and
+`make_racket_designs.py` only need Python with numpy and Pillow.
 
 `archive/pelota-leftovers/` (not versioned) holds files moved out of the game's `assets/` that the
 game does not load.
+
+## Faces from photos
+
+A player listed in `player/faces/faces.json` gets the shape of the head and the painted face (skin, brows, short beard) from
+photos; the photos themselves are not in the repository. Take a frontal, neutral, evenly lit one. An entry is a `file` in a
+folder of your own, or a `url` with the `box` around the face; `use` is `shape`, `paint` or `both`, and `forehead` corrects the
+measured height of the forehead. Only publish faces painted from photos whose license allows it, and name them in the game's
+`ATTRIBUTION.md`.
+
+1. `pip install mediapipe opencv-python scipy` and download MediaPipe's `face_landmarker.task`;
+2. `blender -b --python tools/blender/dump_heads.py -- <heads folder> <name>`;
+3. `python tools/faces/photo_faces.py --heads <heads folder> --photos <cache folder> --own <your pictures> --model
+   face_landmarker.task <name>` (`--debug <folder>` shows the head beside its photos);
+4. `python tools/faces/use_faces.py <name>`, then `generate_players.py -- <name>`.
 
 ## TV commentary
 
@@ -45,7 +65,7 @@ voices that come with the model (not those of real commentators), and writes the
    and download `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice` from Hugging Face (4.5 GB).
 2. `python make_commentary.py --model <folder of the model>` speaks the lines and names that have no clip yet.
    It runs on the CPU in about 4 GB of memory; everything anew takes one to two hours, a few lines some minutes.
-3. `python make_commentary.py --check` transcribes the clips and lists those that do not say their text. Delete
+3. `python make_commentary.py --check` lists the clips that whisper and, by transcribing them, those that do not say their text. Delete
    such a clip and run step 2 again with another `--seed`.
 
 A new player in the game needs step 2 for the name (without it the commentators do not say it). A name the model
@@ -76,16 +96,36 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
    player already turned needs `TURNS` (the printed `FACING` line shows the hips, the feet and where the hand
    moves: toward the net at contact) and `FROM_READY` (its way out of the ready stance);
 4. export (`export_player_assets.py`; a new animation has to be listed in `player_assets.json`) and set
-   the clip's source and markers in the game's `scenes/player/animations/base_animations_import.tres`. A new
+   the clip's source and markers in the game's `scenes/player/animations/base_animations_import.tres`. The strokes
+   of Alcaraz, Shelton, Fils, Cobolli, Tiafoe, Fritz and Jodar are sets of their own (`<player>_strokes.glb` with
+   `<player>_strokes_import.tres`): export one with `-- <player>`; all clips in one set take too much memory. A new
    clip also goes into the game's `player_animations.tres`, both stroke selects of
    `player_animation_tree.tres` and, with its stroke types, the `stroke_clips` of `model.tscn`.
+
+End a clip (`CAPTURES`) before the video cuts to the next shot, or the player jumps at the end of the stroke.
+
+A server's feet stay planted until the take-off: in the platform stance both of them, in the pinpoint stance
+(`PINPOINT_STEPS`: when the back foot moves, from the video) the front one, which the back one steps up to. Every serve
+comes with a ball bounce (`<player>_serve_bounce`) in the same stance.
 
 The capture keeps the feet on the ground, so the serve's jump is added from its take-off and landing times in
 the video (`SERVES`). Strokes without usable footage are derived from another captured stroke of the same player
 (`DERIVED`), with their own racket path: Djokovic's forehand drop shot, Sinner's backhand drop shot, and Zverev's
 slice and drop shots.
+Left-handed players (Shelton) are captured from mirrored video, as right-handers: the game mirrors every clip of a
+left-handed player (`MirrorModifier`).
 
-The straight gaits (walk, jog, run and the backpedals) are not captured: `gait_curves.py` builds them from the
+A server starts upright, on nearly straight legs with the feet close together, however low and wide it was captured
+(`STAND_STRETCH`, `STAND_WIDTH`), and gets into the captured motion on its way to the toss. The loops a returner waits
+in (`return_*`, `WAITS`) and the bounces on the toes (`return_hop`, `rally_hop`, `HOPS`) are built from Medvedev shifting the
+weight from foot to foot before a return (`player/mocap/medvedev_wait_1.npz`).
+Which one a player has is its `return_style` in the game (`scenes/player/resources/return_styles`).
+
+The walk is one step of Medvedev strolling back between two points (`player/mocap/medvedev_walk_1.npz`) and its mirror
+image, with the hips riding on the standing leg (`WALK` in `build_footwork_animations.py`). Captures hold the shoulders pulled
+up: `hang_shoulders()` of `motion_rig.py` lets them hang in the walk, the ball bounce and the start of a serve.
+
+The other straight gaits (jog, run and the backpedals) are not captured: `gait_curves.py` builds them from the
 joint angles measured in gait labs, with even, level steps and the player's own racket carry. The shuffle and the
 crossover are single step cycles of match footage (a static court-level camera), listed in `GAITS` of
 `build_footwork_animations.py`. The printed cycle time and speed go into `base_animations_import.tres`, and the
