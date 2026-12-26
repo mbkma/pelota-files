@@ -95,6 +95,7 @@ CAPTURES = {
     "jodar_forehand": ("jodar_forehand_1.npz", "forehand", 0, None, 0.817, 0.950),
     "jodar_backhand": ("jodar_backhand_1.npz", "backhand", 0, None, 1.400, 1.517),
     "jodar_serve": ("jodar_serve_1.npz", "serve", 0, 124, 1.700, 1.792),
+    "dimitrov_backhand_one_handed": ("dimitrov_backhand_1.npz", "backhand", 0, None, 0.400, 0.589),
 }
 # Strokes there is no footage of: the captured stroke whose body they have, and the share of its speed they are
 # swung at. The racket goes the way of their own stroke (RACKET_SWINGS).
@@ -116,7 +117,8 @@ DERIVED = {
 # Strokes with a racket swing and heights of their own: "<player>_<stroke>" and "<stroke>_closed" have those of
 # the stroke
 PLAYERS = (
-    "djokovic", "sinner", "zverev", "medvedev", "alcaraz", "shelton", "fils", "cobolli", "tiafoe", "fritz", "jodar"
+    "djokovic", "sinner", "zverev", "medvedev", "alcaraz", "shelton", "fils", "cobolli", "tiafoe", "fritz", "jodar",
+    "dimitrov",
 )
 # Degrees a capture is turned by (clockwise from above): by itself a clip begins facing the net, which is wrong
 # for one that begins with the player turned already. The racket hand moves toward the net at contact.
@@ -148,6 +150,7 @@ TURNS = {
     "fils_backhand_slice": 85.0,
     "alcaraz_serve": -20.0,
     "jodar_serve": -20.0,
+    "dimitrov_backhand_one_handed": -100.0,
 }
 # Seconds a clip takes from the ready stance into the capture, and how many of them are put in front of it (for a
 # capture beginning in the middle of the turn)
@@ -179,6 +182,7 @@ FROM_READY = {
     "jodar_backhand": (0.35, 0.0),
     "alcaraz_backhand_slice": (0.35, 0.0),
     "fils_backhand_slice": (0.35, 0.0),
+    "dimitrov_backhand_one_handed": (0.45, 0.25),
 }
 # Farthest (m) the player steps from where a clip begins until contact: the game plays the clips in place, and
 # what a stroke travels has to come back in its follow-through.
@@ -257,6 +261,23 @@ RACKET_SWINGS = {
             (0.10, (-0.32, 0.66, -0.68), (0.72, -0.15, -0.66)),
             (0.18, (0.35, 0.82, -0.40), (0.75, -0.35, -0.50)),
             (0.42, None, None),
+        ),
+    ),
+    # The racket head falls from above the hand to below the ball and goes up through it: the finish is high
+    # and in front, with the arm stretched.
+    "backhand_one_handed": (
+        -1,
+        (
+            (-0.42, None, None),
+            (-0.24, (-0.25, 0.55, 0.80), (-0.70, -0.55, -0.25)),
+            (-0.12, (-0.40, -0.30, 0.86), (-0.72, -0.55, -0.40)),
+            (-0.065, (-0.62, -0.50, 0.60), (-0.62, -0.32, -0.70)),
+            (-0.03, (-0.86, -0.38, 0.30), (-0.32, -0.14, -0.93)),
+            (0.0, (-0.96, -0.20, -0.16), (0.12, -0.05, -0.99)),
+            (0.04, (-0.80, 0.20, -0.56), (0.52, -0.10, -0.85)),
+            (0.10, (-0.34, 0.72, -0.60), (0.72, -0.12, -0.66)),
+            (0.20, (0.15, 0.95, -0.28), (0.80, -0.25, -0.50)),
+            (0.50, None, None),
         ),
     ),
     "backhand_slice": (
@@ -405,16 +426,18 @@ MAX_KNEE_BEND = 0.38
 
 # One-handed backhands: the left hand holds the racket's throat (THROAT_REACH (m) from the right wrist, along
 # the racket) until the forward swing: (marker, seconds after it, share)
-THROAT_STROKES = ("backhand_volley", "backhand_drop", "backhand_slice")
+THROAT_STROKES = ("backhand_volley", "backhand_drop", "backhand_slice", "backhand_one_handed")
 THROAT_REACH = 0.22
 # Distance (m) from the left wrist to its palm
 PALM_REACH = 0.09
 THROAT_KEYS = (("swing", -0.35, 0.0), ("swing", -0.15, 1.0), ("swing", -0.02, 1.0), ("swing", 0.10, 0.0))
+# The groundstroke's left hand turns the racket back with the shoulders.
+ONE_HANDED_THROAT_KEYS = (("swing", -0.50, 0.0), ("swing", -0.30, 1.0), ("swing", 0.0, 1.0), ("swing", 0.08, 0.0))
 
 # Returns: out of the ready stance with a short take-back (RETURN_TAKE_BACK of the stroke's) a compact swing
 # to the full stroke's contact, and back into the ready stance. Seconds of `swing`, and of the way back
 # after `hit`.
-RETURNED_STROKES = ("forehand", "backhand")
+RETURNED_STROKES = ("forehand", "backhand", "backhand_one_handed")
 RETURN_SWING_TIME = 0.42
 RETURN_TAKE_BACK = 0.6
 RETURN_BACK = (0.28, 0.75)
@@ -648,15 +671,19 @@ def _stroke(rig, name, capture, markers):
                 _hold_with_both_hands(rig, clip)
             clip.spread_forearm_twist("DEF-hand.R")
             if stroke in THROAT_STROKES:
-                _hold_throat(clip, motion_markers)
+                _hold_throat(
+                    clip,
+                    motion_markers,
+                    ONE_HANDED_THROAT_KEYS if stroke == "backhand_one_handed" else THROAT_KEYS,
+                )
             clips[name + kind + suffix] = (clip, motion_markers)
     return clips
 
 
-# Puts the left hand on the racket's throat until the forward swing (see THROAT_KEYS).
-def _hold_throat(clip, markers):
-    key_times = [markers[marker] + offset for marker, offset, _ in THROAT_KEYS]
-    weight = mr.smoothstep(np.interp(_times(clip), key_times, [share for _, _, share in THROAT_KEYS]))[:, None]
+# Puts the left hand on the racket's throat until the forward swing (`keys`, see THROAT_KEYS).
+def _hold_throat(clip, markers, keys):
+    key_times = [markers[marker] + offset for marker, offset, _ in keys]
+    weight = mr.smoothstep(np.interp(_times(clip), key_times, [share for _, _, share in keys]))[:, None]
     shaft, _ = clip.racket()
     throat = clip.position("DEF-hand.R") + mr.to_blender(shaft) * THROAT_REACH
     throat = throat - clip.rotation("DEF-hand.L")[:, :, 1] * PALM_REACH

@@ -55,21 +55,18 @@ CROSSOVER = {
     "upright": 12.0,
     "side_upright": 14.0,
 }
-# The walk between the points: Medvedev strolling back with the racket hanging. The video shows one whole step (from the
-# touchdown of the right foot to that of the left, `step`, s), so the cycle is that step and its mirror image; the arms
-# swing on by themselves, the one with the racket less. `flat` are the shares of the cycle a foot is flat on the ground.
-# The hips ride on the standing leg, its knee bent by the keys `knees`. "free_arm" hangs the arm without the racket
-# farther back and straightens its elbow (degrees): in the video it is just coming down from the stroke.
+# The walk between the points: Djokovic strolling back after a point, the racket hanging from his hand. The cycle is two
+# whole steps of the capture, with the sway of the trunk and the swing of the arms as they are. `flat` are the shares of
+# the cycle a foot is flat on the ground. `centered` takes out how far he leans to his right all the time. The hips ride on the standing leg, its knee bent by the keys `knees`.
 WALK = {
-    "file": "medvedev_walk_1.npz",
-    "step": (1.067, 1.683),
-    "arm_swing": (0.95, 1.967),
-    "contacts": {"R": (0.0, 0.62), "L": (0.5, 1.12)},
-    "flat": {"R": (0.08, 0.36), "L": (0.58, 0.86)},
-    "speed": 1.12,
-    "upright": 8.0,
+    "file": "djokovic_walk_2.npz",
+    "touchdowns": (3.033, 4.150),
+    "contacts": {"L": (0.0, 0.62), "R": (0.51, 1.12)},
+    "flat": {"L": (0.09, 0.37), "R": (0.59, 0.87)},
+    "speed": 1.15,
     "arms": "walk",
-    "free_arm": (12.0, 28.0),
+    "head_up": 22.0,
+    "centered": True,
     "knees": gait_curves.WALK_LEG["knee"],
 }
 GAITS = {
@@ -148,24 +145,21 @@ def build_straight(rig, name, gait, arms, backward):
 
 
 def build(
-    rig, name, file, heading, contacts, speed, touchdowns=None, step=None, arm_swing=None, mirror=False, upright=0.0,
-    side_upright=0.0, flat=None, arms="ready", free_arm=None, knees=None,
+    rig, name, file, heading, contacts, speed, touchdowns, mirror=False, upright=0.0, side_upright=0.0, flat=None,
+    arms="ready", knees=None, head_up=0.0, centered=False,
 ):  # fmt: skip
     clip = capture(rig, file)
     if mirror:
         clip = clip.mirrored()
         contacts = {"L": contacts["R"], "R": contacts["L"]}
     wanted = mr.to_blender([np.sin(np.radians(heading)), 0.0, -np.cos(np.radians(heading))])
-    if step:
-        cycle = _cycle_of_step(clip, step, arm_swing, wanted)
-        cycle_time = 2.0 * (step[1] - step[0])
-    else:
-        first, last = (time * RATE for time in touchdowns)
-        travel = _root_at(clip, last) - _root_at(clip, first)
-        # Turned so that it travels where it should.
-        clip.turn_around(np.arctan2(wanted[1], wanted[0]) - np.arctan2(travel[1], travel[0]))
-        cycle = _cycle(clip, first, last)
-        cycle_time = touchdowns[1] - touchdowns[0]
+    first, last = (time * RATE for time in touchdowns)
+    travel = _root_at(clip, last) - _root_at(clip, first)
+    # Turned so that it travels where it should.
+    clip.turn_around(np.arctan2(wanted[1], wanted[0]) - np.arctan2(travel[1], travel[0]))
+    cycle = _cycle(clip, first, last)
+    cycle_time = touchdowns[1] - touchdowns[0]
+    print("  captured speed %.2f m/s" % (np.linalg.norm(travel[:2]) / cycle_time))
     touchdown = _plant_feet(cycle, wanted * speed * cycle_time, contacts, flat)
     if knees:
         _ride_on_legs(cycle, contacts, knees)
@@ -175,15 +169,15 @@ def build(
     for bone in ("DEF-spine.001", "DEF-spine.003"):
         _tilt_back(cycle, bone, upright / 2.0)
         cycle.turn(bone, mr.axis_rotation(np.broadcast_to([0.0, -1.0, 0.0], (len(cycle), 3)), back))
+    _tilt_back(cycle, "DEF-spine.006", head_up)
+    if centered:
+        for bone in ("DEF-spine.001", "DEF-spine.003", "DEF-spine.006"):
+            _center(cycle, bone)
     if arms == "ready":
         _ready_arms(rig, cycle)
     else:
         cycle.hang_shoulders()
         _relax_left_hand(rig, cycle)
-        if free_arm:
-            side = np.broadcast_to(mr.to_blender([1.0, 0.0, 0.0]), (len(cycle), 3))
-            cycle.turn("DEF-upper_arm.L", mr.axis_rotation(side, np.full(len(cycle), -np.radians(free_arm[0]))))
-            cycle.turn("DEF-forearm.L", mr.axis_rotation(side, np.full(len(cycle), -np.radians(free_arm[1]))))
         _carry_racket(cycle, *CARRY[arms])
     print("GAIT %-16s cycle_time %.3f s  travel_speed %.2f m/s" % (name, cycle_time, speed))
     return cycle
@@ -206,6 +200,14 @@ def _tilt_back(cycle, bone, angle):
     cycle.turn(bone, mr.axis_rotation(side, np.full(len(cycle), -np.radians(angle))))
 
 
+# Takes the lean to one side a bone has on average out of a cycle walking straight ahead; the sway stays.
+def _center(cycle, bone):
+    along = cycle.rotation(bone)[:-1, :, 1].mean(axis=0)
+    lean = np.arctan2(along[0], along[2])
+    ahead = np.broadcast_to([0.0, 1.0, 0.0], (len(cycle), 3))
+    cycle.turn(bone, mr.axis_rotation(ahead, np.full(len(cycle), -lean)))
+
+
 def _root_at(clip, frame):
     return clip.sampled([frame]).position(mr.ROOT)[0]
 
@@ -220,52 +222,6 @@ def _cycle(clip, first, last):
     positions[:, :2] += middle - positions[:-1, :2].mean(axis=0)
     cycle.place_root(positions, rotations)
     cycle.close()
-    return cycle
-
-
-# The cycle, in place, of the captured `step` (s) and its mirror image, the player turned to face `wanted`. The arms
-# swing evenly (one wave a cycle) as they do in the capture from `arm_swing[0]` to `arm_swing[1]` (s).
-def _cycle_of_step(clip, step, arm_swing, wanted):
-    rig, half = clip.rig, int(round(CYCLE_LENGTH * RATE)) // 2
-    share = np.linspace(0.0, 1.0, half + 1)
-    frames = (step[0] + share * (step[1] - step[0])) * RATE
-    part = clip.sampled(frames)
-    left = part.position("DEF-thigh.L").mean(axis=0) - part.position("DEF-thigh.R").mean(axis=0)
-    turn = np.arctan2(wanted[1], wanted[0]) - (np.arctan2(left[1], left[0]) - np.pi / 2.0)
-    clip.turn_around(turn)
-    part = clip.sampled(frames)
-    positions = part.position(mr.ROOT)
-    travel = np.polyfit(share, positions[:, :2], 1)[0]
-    positions[:, :2] -= positions[:, :2].mean(axis=0) + (share[:, None] - 0.5) * travel
-    positions[:, :2] += rig.rest[rig.index[mr.ROOT]][:2, 3]
-    part.place_root(positions, part.rotation(mr.ROOT))
-    # Either end meets the other end's mirror image halfway.
-    other = part.mirrored()
-    start = mr.rotation_vectors(np.swapaxes(part.basis[0], -1, -2) @ other.basis[-1]) * 0.5
-    end = mr.rotation_vectors(np.swapaxes(part.basis[-1], -1, -2) @ other.basis[0]) * 0.5
-    for vectors, weight in ((start, 1.0 - share), (end, share)):
-        angles = np.linalg.norm(vectors, axis=-1)
-        part.basis = part.basis @ mr.axis_rotation(mr.normalized(vectors)[None], angles[None] * weight[:, None])
-    gap = (other.root[-1] - part.root[0]) * 0.5, (other.root[0] - part.root[-1]) * 0.5
-    part.root = part.root + gap[0] * (1.0 - share)[:, None] + gap[1] * share[:, None]
-    other = part.mirrored()
-    cycle = mr.Clip(
-        rig, np.concatenate([part.basis, other.basis[1:]]), np.concatenate([part.root, other.root[1:]])
-    )
-    # The wave of every arm bone about its mean pose
-    period = 2.0 * (step[1] - step[0])
-    times = np.arange(arm_swing[0] * RATE, arm_swing[1] * RATE) / RATE
-    waves = [
-        np.stack([np.ones_like(phase), np.cos(phase), np.sin(phase)], axis=1)
-        for phase in (2.0 * np.pi * (times - step[0]) / period, np.linspace(0.0, 2.0 * np.pi, len(cycle)))
-    ]
-    captured = clip.sampled(times * RATE)
-    for i in _bones_under(rig, "DEF-shoulder"):
-        mean = mr.orthonormalized(captured.basis[:, i].mean(axis=0))
-        vectors = mr.rotation_vectors(mean.T @ captured.basis[:, i])
-        vectors = waves[1] @ np.linalg.lstsq(waves[0], vectors, rcond=None)[0]
-        angles = np.linalg.norm(vectors, axis=-1)
-        cycle.basis[:, i] = mean @ mr.axis_rotation(mr.normalized(vectors), angles)
     return cycle
 
 

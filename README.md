@@ -23,10 +23,14 @@ pelota-files/    this repository
 | `player/player_djokovic.blend` (NLA tracks `g_*`) | `blender -b --python tools/blender/export_player_assets.py` | `assets/models/animations/base/base_animations.glb` |
 | a filmed video | `tools/mocap/video_to_animation.sh` (GVHMR) | new action in `player/player_djokovic.blend` |
 | `player/mocap/*.npz` | `tools/blender/build_player_animations.py` | the player's strokes and gestures (`g_*_built`) in `player/player_djokovic.blend` |
-| `player/mocap/*.npz` | `tools/blender/build_footwork_animations.py` | the player's gaits (walk, jog, run, shuffle, crossover, backpedal; `g_*_built`) in `player/player_djokovic.blend` |
+| `player/mocap/*.npz` | `tools/blender/build_footwork_animations.py` | the player's gaits (jog, run, shuffle, crossover, backpedal; `g_*_built`) in `player/player_djokovic.blend` |
+| `player/mocap/*.npz` | `tools/blender/build_reaction_animations.py`, and `build_footwork_animations.py -- walk` | what the players do between the points (walk, reactions, handshake, bench, ball kids) in `player/between_points.blend`, exported to `assets/models/animations/between/` |
+| - | `blender -b --python tools/blender/make_ritual_props.py` | `assets/models/trophy/`, `assets/models/props/hand_towel.glb` |
+| MakeHuman's `teeth_base.obj` | `blender -b --python tools/blender/make_teeth.py` | `assets/models/props/teeth.glb` |
 | `racket/textures/rk_mar_*.png` | `python racket/make_racket_designs.py` | `assets/models/racket/textures/designs/` |
 | `sounds/umpire/` | kokoro TTS scripts | `assets/sounds/effects/umpire/` |
 | `sounds/commentary/commentary.txt` (what the TV commentators say) | `sounds/commentary/make_commentary.py` (Qwen3-TTS) | `assets/sounds/commentary/`, `scenes/match/commentary/commentary_library.tres` |
+| `sounds/freesound/sources/` (CC0 recordings, named by their number on freesound.org) | `sounds/freesound/make_sounds.py` | `assets/sounds/effects/ball/`, `steps/` and `crowd/` |
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
 
 The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html) with the MakeHuman
@@ -97,7 +101,7 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
    moves: toward the net at contact) and `FROM_READY` (its way out of the ready stance);
 4. export (`export_player_assets.py`; a new animation has to be listed in `player_assets.json`) and set
    the clip's source and markers in the game's `scenes/player/animations/base_animations_import.tres`. The strokes
-   of Alcaraz, Shelton, Fils, Cobolli, Tiafoe, Fritz and Jodar are sets of their own (`<player>_strokes.glb` with
+   of Alcaraz, Shelton, Fils, Cobolli, Tiafoe, Fritz, Jodar and Dimitrov are sets of their own (`<player>_strokes.glb` with
    `<player>_strokes_import.tres`): export one with `-- <player>`; all clips in one set take too much memory. A new
    clip also goes into the game's `player_animations.tres`, both stroke selects of
    `player_animation_tree.tres` and, with its stroke types, the `stroke_clips` of `model.tscn`.
@@ -112,6 +116,9 @@ The capture keeps the feet on the ground, so the serve's jump is added from its 
 the video (`SERVES`). Strokes without usable footage are derived from another captured stroke of the same player
 (`DERIVED`), with their own racket path: Djokovic's forehand drop shot, Sinner's backhand drop shot, and Zverev's
 slice and drop shots.
+The one-handed backhand (`dimitrov_backhand_one_handed`) is a stroke of its own: only the right hand swings it, and the
+left hand lets go of the racket's throat at the start of the forward swing (`ONE_HANDED_THROAT_KEYS`). Its video's frame
+rate is estimated (90 fps) from the wrist's speed.
 Left-handed players (Shelton) are captured from mirrored video, as right-handers: the game mirrors every clip of a
 left-handed player (`MirrorModifier`).
 
@@ -121,9 +128,24 @@ in (`return_*`, `WAITS`) and the bounces on the toes (`return_hop`, `rally_hop`,
 weight from foot to foot before a return (`player/mocap/medvedev_wait_1.npz`).
 Which one a player has is its `return_style` in the game (`scenes/player/resources/return_styles`).
 
-The walk is one step of Medvedev strolling back between two points (`player/mocap/medvedev_walk_1.npz`) and its mirror
-image, with the hips riding on the standing leg (`WALK` in `build_footwork_animations.py`). Captures hold the shoulders pulled
-up: `hang_shoulders()` of `motion_rig.py` lets them hang in the walk, the ball bounce and the start of a serve.
+The walk is two steps of Djokovic strolling back after a point (`player/mocap/djokovic_walk_2.npz`), with the
+hips riding on the standing leg and the constant lean to one side taken out (`WALK` in
+`build_footwork_animations.py`). Captures hold the shoulders pulled up: `hang_shoulders()` of `motion_rig.py` lets
+them hang in the walk, the reactions, the ball bounce and the start of a serve.
+
+What the players do between the points lives in a small file of its own, `player/between_points.blend`
+(started with `make_animation_file.py`): `player_djokovic.blend` takes 6 GB of memory to open. Build and export with
+
+    blender -b --factory-startup player/between_points.blend --python tools/blender/build_reaction_animations.py -- [name ...] --save
+    blender -b --factory-startup player/between_points.blend --python tools/blender/build_footwork_animations.py -- walk --save
+    blender -b --python tools/blender/export_player_assets.py -- between_points
+
+The clips are listed in the game's `between_points_import.tres`. Most reactions take only the trunk, the head and the
+arms from the capture; the legs stand or walk on by themselves. The handshake comes from the
+[CMU motion capture database](http://mocap.cs.cmu.edu) (subject 18, trial 1), converted with `tools/mocap/bvh_to_npz.py`.
+The poses of the ball kids are not captured but keyed (`POSED`).
+
+GVHMR needs 6 GB: run nothing else that is large beside it.
 
 The other straight gaits (jog, run and the backpedals) are not captured: `gait_curves.py` builds them from the
 joint angles measured in gait labs, with even, level steps and the player's own racket carry. The shuffle and the

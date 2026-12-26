@@ -127,7 +127,6 @@
 				"rally_hop_built",
 				"split_step_built",
 				"serve_bounce_built",
-				"walk_built",
 				"walk_backward_built",
 				"jog_built",
 				"run_built",
@@ -318,6 +317,42 @@
 				"jodar_backhand_return_built",
 				"jodar_backhand_return_down_built",
 				"jodar_backhand_return_up_built"
+			]
+		},
+		"dimitrov": {
+			"blend": "player/player_djokovic.blend",
+			"rig": "game-rig",
+			"prefix": "g_",
+			"output": "assets/models/animations/strokes/dimitrov_strokes.glb",
+			"animations": [
+				"dimitrov_backhand_one_handed_built",
+				"dimitrov_backhand_one_handed_down_built",
+				"dimitrov_backhand_one_handed_up_built",
+				"dimitrov_backhand_one_handed_return_built",
+				"dimitrov_backhand_one_handed_return_down_built",
+				"dimitrov_backhand_one_handed_return_up_built"
+			]
+		},
+		"between_points": {
+			"blend": "player/between_points.blend",
+			"rig": "game-rig",
+			"prefix": "g_",
+			"output": "assets/models/animations/between/between_points.glb",
+			"animations": [
+				"walk_built",
+				"fist_pump_built",
+				"roar_built",
+				"check_strings_built",
+				"hang_head_built",
+				"handshake_built",
+				"handshake_left_built",
+				"wave_built",
+				"lift_trophy_built",
+				"sit_built",
+				"sit_towel_built",
+				"kneel_built",
+				"stand_by_built",
+				"pick_up_built"
 			]
 		}
 	}
