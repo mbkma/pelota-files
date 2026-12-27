@@ -209,10 +209,17 @@ class Clip:
     text: str
 
 
-def read_script() -> dict[str, list[list[Line]]]:
+class Exchange(list):
+    """The lines of an exchange, and whether it is only said at the US Open."""
+
+    us_open = False
+
+
+def read_script() -> dict[str, list[Exchange]]:
     """The exchanges of each section of commentary.txt, by its title."""
-    sections: dict[str, list[list[Line]]] = {}
-    exchanges: list[list[Line]] = []
+    sections: dict[str, list[Exchange]] = {}
+    exchanges: list[Exchange] = []
+    us_open = False
     new_exchange = True
     for number, raw in enumerate(SCRIPT.read_text().splitlines(), 1):
         text = raw.strip()
@@ -223,14 +230,18 @@ def read_script() -> dict[str, list[list[Line]]]:
         if not text or text.startswith("== "):
             new_exchange = True
             continue
+        if text == "@us_open":
+            us_open = True
+            continue
         match = re.fullmatch(r"([LA])([.!]) (?:\{(\w+)\}|([^{}]+))", text)
         if not match or (match[3] and match[3] not in NAME_INDEX):
             raise SystemExit(f"{SCRIPT.name}:{number}: cannot read: {text}")
         if match[3] and match[1] != "L":
             raise SystemExit(f"{SCRIPT.name}:{number}: only the lead's voice says names")
         if new_exchange:
-            exchanges.append([])
-            new_exchange = False
+            exchanges.append(Exchange())
+            exchanges[-1].us_open = us_open
+            new_exchange = us_open = False
         exchanges[-1].append(Line(match[1], match[2], match[4] or "", match[3] or ""))
     return sections
 
@@ -248,7 +259,7 @@ def players() -> dict[str, tuple[str, str]]:
     return names
 
 
-def all_clips(sections: dict[str, list[list[Line]]]) -> list[Clip]:
+def all_clips(sections: dict[str, list[Exchange]]) -> list[Clip]:
     """Every clip to speak, each once."""
     clips = {
         line.path: Clip(line.path, line.speaker, line.delivery, line.text)
@@ -454,7 +465,7 @@ def check(clips: list[Clip]) -> None:
     print(f"{len(results)} clips checked")
 
 
-def write_library(sections: dict[str, list[list[Line]]]) -> None:
+def write_library(sections: dict[str, list[Exchange]]) -> None:
     """The library resource (CommentaryLibrary) referring to the clips."""
     scripts = {
         name: f'ExtResource("{name}")' for name in ("library", "set", "exchange", "line", "name")
@@ -497,7 +508,7 @@ def write_library(sections: dict[str, list[list[Line]]]) -> None:
             properties["clip"] = clip_ref(line.path)
         return resource("line", properties)
 
-    def set_resource(exchanges: list[list[Line]]) -> str:
+    def set_resource(exchanges: list[Exchange]) -> str:
         # Only what is recorded: a missing clip would keep the game from loading the library.
         exchanges = [
             lines for lines in exchanges if all(not x.text or x.path.exists() for x in lines)
@@ -505,7 +516,8 @@ def write_library(sections: dict[str, list[list[Line]]]) -> None:
         refs = [
             resource(
                 "exchange",
-                {"lines": f"Array[{scripts['line']}]([{', '.join(map(line_resource, lines))}])"},
+                {"lines": f"Array[{scripts['line']}]([{', '.join(map(line_resource, lines))}])"}
+                | ({"us_open_only": "true"} if lines.us_open else {}),
             )
             for lines in exchanges
         ]

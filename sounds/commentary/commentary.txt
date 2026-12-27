@@ -7,25 +7,40 @@
 # "== event" starts what can be said on an event, "== story" the stories for any match and
 # "== story: <Full Name>" those of a match with that player. In a story, every line should stand
 # as a sentence of a few seconds: the commentators break off for the points and go on after them.
+# An exchange beginning with a line "@us_open" is only said at the US Open (what is about New York,
+# the stadium or the tournament's history).
 # Stories are about real people: only write what is true, and stays true.
 
 == opening
+@us_open
 L. Hello everybody, and welcome to Arthur Ashe Stadium, the biggest stage in tennis.
 L. {first}
 L. against
 L. {second}
 A. I've been looking forward to this one all week.
 
+@us_open
 L. It is a beautiful day here in New York, and we've got a good one for you.
 L. {first}
 L. and
 L. {second}
 
+@us_open
 L. Flushing Meadows, New York. There is nothing quite like it.
 A. You can feel the buzz in the building already.
 L. {first}
 L. takes on
 L. {second}
+
+A. You can feel the buzz in the building already.
+L. {first}
+L. against
+L. {second}
+
+L. {first}
+L. takes on
+L. {second}
+A. I've been looking forward to this one all week.
 
 == warm_up_over
 L. The warm-up is over. We are ready to play.
@@ -123,6 +138,7 @@ L! wins an unbelievable point!
 
 A! Oh, come on! How good was that?
 
+@us_open
 L! They are on their feet here in New York!
 A. That is why you buy the ticket.
 
@@ -176,6 +192,7 @@ L! {winner}
 L! wins it! Game, set, match!
 A. What a performance. He earned every bit of that.
 
+@us_open
 L! It's over! What a finish here in New York!
 L! {winner}
 A. That was a lot of fun. That is as good as this sport gets.
@@ -236,6 +253,7 @@ A. So, as I was saying.
 L. We'll catch our breath along with the players.
 A. If you're ahead, you don't want to sit down. If you're behind, you want to stay there for an hour.
 
+@us_open
 L. A quick break here at Arthur Ashe Stadium.
 A. This is when a good coach earns his money. Keep it simple. One thing, maybe two.
 
@@ -243,28 +261,34 @@ L. So, what do you do now, if you've just dropped that set?
 A. You change something. Anything. Slow it down, change the pace, make the other guy think.
 
 == story
+@us_open
 L. You know, the man this stadium is named after, Arthur Ashe, won the very first US Open, in 1968.
 L. He was an amateur, and a lieutenant in the army. So he wasn't allowed to take the fourteen thousand dollar prize.
 A. They gave him expenses. Twenty dollars a day.
 L. Twenty dollars a day, for winning the US Open.
 
+@us_open
 L. The tiebreak came to this tournament in 1970, before any of the other majors.
 A. And the players hated it. It was sudden death. First to five points, and at four all, the next point won it for both of them.
 L. Set point for both players, at the same time.
 A. I don't think my heart could have taken it.
 
+@us_open
 L. This tournament has been played on three different surfaces. Grass, then clay, then these hard courts.
 A. And Jimmy Connors won it on all three. Nobody else will ever do that.
 
+@us_open
 L. In 1991, Jimmy Connors turned thirty-nine during this tournament.
 L. And on his birthday, he came back to beat Aaron Krickstein, in a fifth set tiebreak.
 A. He went all the way to the semifinals. This whole city stopped to watch.
 
+@us_open
 A. Do you remember when you could hear the planes over this place?
 L. Taking off from LaGuardia, right over the court. You couldn't hear yourself think.
 A. Then Mayor Dinkins had the flights moved during the tournament. He was a real tennis nut.
 L. Players everywhere should thank him.
 
+@us_open
 L. Do you know why the courts here are blue?
 L. They changed them from green in 2005. It makes the yellow ball easier to see, especially on television.
 A. I'd like to say it helped my eyesight. It did not.
@@ -278,19 +302,23 @@ L. Eleven hours and five minutes, over three days. Seventy to sixty-eight, in th
 A. The scoreboard gave up before they did. It stopped working at forty-seven all.
 L. That is a true story.
 
+@us_open
 A. I always think about Pete Sampras here, in 1996, against Alex Corretja.
 A. He was so exhausted that he got sick on the court, in the fifth set tiebreak.
 L. And he saved a match point, and won it.
 A. And then he won the whole tournament. That's a champion.
 
+@us_open
 L. Juan Martin del Potro. Twenty years old, in 2009.
 L. Roger Federer had won five of these in a row, and forty matches in a row here.
 A. And that forehand. I've never heard a ball hit like that, before or since.
 
+@us_open
 L. In 1973, this became the first of the majors to pay the women the same prize money as the men.
 A. That was Billie Jean King. She told them she wouldn't come back unless they did.
 L. And she got it done.
 
+@us_open
 A. You know what everybody is drinking out there today?
 L. The Honey Deuce. With the little melon balls, that look like tennis balls.
 A. I had one once. I called the second set wrong all night.
@@ -308,15 +336,18 @@ L. Nobody really knows why we count fifteen, thirty, forty.
 L. One theory says that they used the face of a clock, in France, hundreds of years ago.
 A. Then somebody got lazy, and forty-five became forty. I can relate to that.
 
+@us_open
 L. The first night matches at this tournament were played in 1975, over at Forest Hills.
 A. And nobody has slept properly since.
 L. New York at night. It's a different sport, isn't it?
 A. Completely different. The ball flies differently, the crowd's had dinner, anything can happen.
 
+@us_open
 A. They hold tryouts for the ball crew here every summer.
 L. Hundreds of people show up. And you don't have to be a kid, there are some grown-ups out there.
 A. I'd never make the team. Did you see how fast they are?
 
+@us_open
 A. People ask me what the best seat in the house is.
 L. And what do you tell them?
 A. Way up at the top, for one game. You see the whole city. Then come down, and see how fast they really hit it.
@@ -327,22 +358,27 @@ A. He said that in skiing, you make one mistake, and it's over. In tennis, you c
 L. So at thirteen, he left home, and moved to the coast to play tennis.
 A. You see it in the way he moves. He slides on a hard court like he's still on the mountain.
 
+@us_open
 L. Sinner's parents worked at a ski lodge in the mountains. His father was a chef there.
 L. In 2024, he became the first Italian man to win this title.
 
 == story: Carlos Alcaraz
+@us_open
 L. Carlos Alcaraz won his first major right here, in 2022. He was nineteen years old.
 L. It made him the youngest number one in the history of the men's rankings.
 A. And he was smiling the whole time. That's what I remember.
 
+@us_open
 L. There was a night here in 2022, when Alcaraz and Sinner finished at ten minutes to three in the morning.
 A. Five hours and fifteen minutes. And I'd have watched another set.
 L. Alcaraz saved a match point that night, and went on to win the tournament.
 
+@us_open
 L. Juan Carlos Ferrero, who coached Alcaraz from the age of fifteen, played the final here himself, in 2003.
 A. Lost to Andy Roddick. So he knew exactly what this court feels like.
 
 == story: Alexander Zverev
+@us_open
 L. Alexander Zverev was two sets up in the final here in 2020, and he was two points from the title.
 A. And he lost it in a fifth set tiebreak. There was nobody in the stadium that year. Not a sound.
 L. And six years later, in 2026, he came back and won it.
@@ -362,10 +398,12 @@ L. She was running a tennis camp, across from his parents' restaurant in the mou
 A. He showed up with his bag packed like a professional. A towel, a banana, wristbands. At six!
 
 == story: Daniil Medvedev
+@us_open
 A. Remember Daniil Medvedev here in 2019? The crowd booed him, night after night.
 L. And he stood on the court and thanked them. He told them their energy was why he won.
 A. And by the final, they were cheering for him. Only in New York.
 
+@us_open
 L. When Medvedev won this title in 2021, he fell on his side, with his tongue out.
 L. It's a celebration from a soccer video game. They call it the dead fish.
 A. On a hard court! He said afterwards that it hurt.
@@ -384,6 +422,7 @@ L. Frances Tiafoe's father helped to build a tennis center in Maryland, and then
 L. Frances and his twin brother used to sleep there, in a spare room, while their dad worked.
 A. And he picked up a racket. You couldn't make that up.
 
+@us_open
 A. I was thinking about the day Tiafoe beat Rafael Nadal here, in 2022.
 L. He put his head in the towel and cried.
 A. I think half the stadium did, too.
@@ -392,6 +431,7 @@ A. I think half the stadium did, too.
 L. Taylor Fritz has tennis on both sides of the family. His mother, Kathy May, was in the top ten.
 A. He's got her timing. That's a gift.
 
+@us_open
 L. In 2024, Fritz made the final here. The first American man in a major final for fifteen years.
 A. You should have heard this place.
 
@@ -419,20 +459,24 @@ L. Andrey Rublev's mother is a tennis coach. She put a racket in his hand when h
 A. And he's been hitting that forehand as hard as he can ever since.
 
 == story: Casper Ruud
+@us_open
 L. Casper Ruud's father, Christian, was a top forty player himself.
 L. In 2022, Casper played the final here, with the number one ranking on the line as well.
 A. Two dreams in one match. That is a lot to think about when you toss the ball up.
 
 == story: Karen Khachanov
+@us_open
 L. Karen Khachanov has a silver medal from the Tokyo Olympics.
 A. He's always dangerous here. He made the semifinals in 2022.
 
 == story: Grigor Dimitrov
+@us_open
 A. When Grigor Dimitrov came up, everybody called him Baby Federer.
 L. And then he beat the real one, right here, in 2019. In five sets.
 A. He still has one of the prettiest backhands I've ever seen.
 
 == story: Marin Cilic
+@us_open
 L. Marin Cilic won this title in 2014.
 L. He beat Roger Federer in the semifinal, and didn't lose a set. And he won the final in straight sets, too.
 A. For one week, nobody on earth could touch that serve.
@@ -441,8 +485,20 @@ A. For one week, nobody on earth could touch that serve.
 L. Here's something people forget. Rafael Nadal is right-handed.
 A. He writes with his right hand. He just plays tennis with his left. It's not fair, really.
 
+@us_open
 L. Nadal won this tournament four times. The 2019 final took nearly five hours.
 A. And did you notice the water bottles? The labels always face the court. Always.
+
+== story: Roger Federer
+L. As a boy, Roger Federer was a ball boy at the tournament in Basel. Later he won it ten times.
+A. And he still bought the ball kids pizza after the final. He never forgot.
+
+L. For his last match, in 2022, Federer played doubles with Rafael Nadal. His greatest rival.
+A. They sat on the bench holding hands, and both of them cried. So did I.
+
+@us_open
+L. Roger Federer won this tournament five years in a row, from 2004 to 2008.
+A. He made it look easy. Believe me, it isn't.
 
 == story: Stefanos Tsitsipas
 L. Stefanos Tsitsipas once got into trouble swimming off the coast of Crete, and his father jumped in and saved him.
@@ -455,6 +511,7 @@ A. With that one-hander, jumping off the ground. The whole of Canada fell in lov
 L. His mother taught him the game. She opened her own tennis club to do it.
 
 == story: Matteo Berrettini
+@us_open
 L. Matteo Berrettini made his big breakthrough here, with a semifinal in 2019.
 L. And two years later, he was the first Italian to play a singles final at Wimbledon.
 A. They call that forehand the hammer. I wouldn't want to stand in front of it.
@@ -470,6 +527,7 @@ L. Underarm serves. Drop shots from anywhere. He's even hit the ball with the ha
 A. On purpose! And it works! It drives people crazy.
 
 == story: Joao Fonseca
+@us_open
 L. Joao Fonseca comes from Rio de Janeiro. He won the junior title here, in 2023.
 A. And he brings the crowd with him. When he plays, it sounds like a football match.
 
@@ -515,15 +573,18 @@ L. Juan Manuel Cerundolo is the younger brother of Francisco. And he won a tour 
 A. In his very first tournament on the tour. I bet he mentions it.
 
 == story: Pablo Carreno Busta
+@us_open
 L. Pablo Carreno Busta has been to the semifinals here twice.
 L. And he has a bronze medal from Tokyo. He beat Novak Djokovic to get it.
 A. One of the most underrated players of his generation, if you ask me.
 
 == story: Botic van de Zandschulp
+@us_open
 L. It was right here in 2024, that Botic van de Zandschulp beat Carlos Alcaraz. In straight sets.
 A. And a few months before, he was thinking about retiring. This sport is crazy.
 
 == story: Lloyd Harris
+@us_open
 L. Lloyd Harris had a wonderful run here in 2021. He beat Rafael Nadal that summer, and then made the quarterfinals here.
 
 == story: Adrian Mannarino
@@ -537,10 +598,12 @@ L. They drove a thousand kilometers to Paris that same day. And the next day, he
 A. With grandma! That's the best tennis story there is.
 
 == story: Coleman Wong
+@us_open
 L. In 2025, on these courts, Coleman Wong became the first man from Hong Kong to win a Grand Slam singles match in the Open era.
 A. Somebody always has to be the first.
 
 == story: Yibing Wu
+@us_open
 L. Yibing Wu won the junior title here, in 2017.
 L. And in 2023, in Dallas, he became the first man from China to win a title on the main tour.
 A. He saved match points in that final, too.
@@ -550,6 +613,7 @@ L. Ethan Quinn was the college champion in 2023, for the University of Georgia.
 A. He was match point down in that final, four times. And he still won it.
 
 == story: Michael Zheng
+@us_open
 L. Michael Zheng was the national college champion. Twice in a row, for Columbia.
 A. That's right here in New York. He could take the subway to work.
 
@@ -562,6 +626,7 @@ L. Marcos Giron won the college title in 2014, for U C L A.
 A. And then came two hip surgeries. A lot of people would have stopped. He didn't.
 
 == story: Martin Damm
+@us_open
 L. If the name sounds familiar, Martin Damm's father, also called Martin, won the doubles here, in 2006.
 A. Six foot eight, and left-handed. Good luck returning that.
 

@@ -1,24 +1,30 @@
-# Turns a motion of the CMU motion capture database (a .bvh of its cgspeed conversion, mocap.cs.cmu.edu) into the motion
-# files the Blender scripts retarget (the same as gvhmr_to_npz.py writes).
+# Turns a motion of the CMU motion capture database (a .bvh of its cgspeed conversion, mocap.cs.cmu.edu) or of the
+# 100STYLE dataset (zenodo.org/records/8127870) into the motion files the Blender scripts retarget (the same as
+# gvhmr_to_npz.py writes).
 #
-# Usage: python bvh_to_npz.py motion.bvh motion.npz [--start s] [--end s]
+# Usage: python bvh_to_npz.py motion.bvh motion.npz [--start s] [--end s] [--fps n]
 #
-# The joints of the database's skeleton take the places of the SMPL joints. Two motions captured together (e.g.
+# The joints of the motion's skeleton take the places of the SMPL joints. Two motions captured together (e.g.
 # 18_01.bvh and 19_01.bvh, two people shaking hands) keep their places relative to each other.
 
 import argparse
 
 import numpy as np
 
-# Joint of the database for every SMPL joint
-JOINTS = (
+# Joint of the CMU database and of 100STYLE for every SMPL joint
+CMU_JOINTS = (
     "Hips", "LeftUpLeg", "RightUpLeg", "LowerBack", "LeftLeg", "RightLeg", "Spine", "LeftFoot", "RightFoot", "Spine1",
     "LeftToeBase", "RightToeBase", "Neck1", "LeftShoulder", "RightShoulder", "Head", "LeftArm", "RightArm",
     "LeftForeArm", "RightForeArm", "LeftHand", "RightHand", "LeftHandIndex1", "RightHandIndex1",
 )  # fmt: skip
+STYLE_JOINTS = (
+    "Hips", "LeftHip", "RightHip", "Chest", "LeftKnee", "RightKnee", "Chest2", "LeftAnkle", "RightAnkle", "Chest4",
+    "LeftToe", "RightToe", "Neck", "LeftCollar", "RightCollar", "Head", "LeftShoulder", "RightShoulder",
+    "LeftElbow", "RightElbow", "LeftWrist", "RightWrist", "LeftWrist", "RightWrist",
+)  # fmt: skip
 PARENTS = (-1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14, 16, 17, 18, 19, 20, 21)
-FPS = 30.0
-LEG = ("LeftUpLeg", "LeftLeg", "LeftFoot")
+# Left hip, knee and ankle
+LEG = (1, 4, 7)
 # Hip to ankle (m) of an adult: the files have a scale of their own
 LEG_LENGTH = 0.84
 # y up to z up
@@ -34,22 +40,25 @@ def main():
     parser.add_argument("npz")
     parser.add_argument("--start", type=float, default=0.0)
     parser.add_argument("--end", type=float, default=None)
+    parser.add_argument("--fps", type=float, default=30.0, help="frames per second of the motion file (steps need 60)")
     args = parser.parse_args()
     joints, channels, frame_time = read(args.bvh)
     names = [name for name, _, _, _ in joints]
     rotations, rest, root = pose(joints, channels)
-    legs = [names.index(name) for name in LEG]
+    order = [names.index(name) for name in (CMU_JOINTS if CMU_JOINTS[1] in names else STYLE_JOINTS)]
+    legs = [order[joint] for joint in LEG]
     scale = LEG_LENGTH / sum(np.linalg.norm(rest[b] - rest[a]) for a, b in zip(legs, legs[1:]))
     end = args.end or (len(channels) - 1) * frame_time
-    frames = np.round(np.arange(args.start, end, 1.0 / FPS) / frame_time).astype(int)
-    order = [names.index(name) for name in JOINTS]
+    frames = np.round(np.arange(args.start, end, 1.0 / args.fps) / frame_time).astype(int)
     turned = TO_BLENDER @ rotations[frames][:, order] @ TO_BLENDER.T
     places = rest[order] @ TO_BLENDER.T * scale
     # The lowest joint of CMU's spine lies in the hips: the segment between them needs a direction.
     places[SPINE] = (places[0] + places[SPINE + 3]) / 2.0
+    # Standing on the ground: the retargeting scales the way by how high the hips are.
+    places[:, 2] -= places[:, 2].min()
     np.savez_compressed(
         args.npz, global_rots=turned, pelvis=root[frames] @ TO_BLENDER.T * scale, rest_joints=places,
-        parents=np.array(PARENTS), fps=FPS,
+        parents=np.array(PARENTS), fps=args.fps,
     )  # fmt: skip
     print("wrote %s: %d frames" % (args.npz, len(frames)))
 

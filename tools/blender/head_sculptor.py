@@ -215,7 +215,8 @@ class Hair:
         azimuth, elevation = self.head.angles(point)
         start = self._hairline(azimuth)
         density = smoothstep(elevation, start - 3.0, start + 3.0)
-        if "fade" in self.style:
+        # Above the forehead the hairline is higher than the fade: all of it is under the hair.
+        if start < self.style.get("fade", -90.0):
             density *= 0.30 + 0.70 * smoothstep(elevation, start, self.style["fade"])
         return density
 

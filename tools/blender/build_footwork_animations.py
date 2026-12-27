@@ -1,19 +1,20 @@
-# Builds the player's footwork as actions (NLA tracks) of the game rig: the jog, the run and the steps back from
-# measured joint angles (gait_curves.py), the side shuffle and the crossover step from the motion captured from match
-# play (player/mocap/*.npz), and so is the walk.
+# Builds the player's footwork as actions (NLA tracks) of the game rig: the walk, the jog, the run and the steps back from
+# strides recorded in a motion capture studio (gait_strides.py), the side shuffle and the crossover step from the motion
+# captured from match play (player/mocap/*.npz).
 #
-# Usage (from the project root):
-#   blender -b --factory-startup player/player_djokovic.blend \
-#       --python tools/blender/build_footwork_animations.py -- [--save] [name ...]
+# Usage (from the project root; the straight gaits are in player/between_points.blend, the others in
+# player/player_djokovic.blend):
+#   blender -b --factory-startup player/between_points.blend \
+#       --python tools/blender/build_footwork_animations.py -- [--save] name ...
 #
-#   name     builds only the listed gaits (GAITS)
+#   name     the gaits to build (GAITS, STRAIGHT_GAITS)
 #   --save   saves the .blend; without it the file is left untouched (dry run)
 #
-# Then export them (export_player_assets.py). The printed cycle time and speed of a gait go into the game's
-# scenes/player/animations/base_animations_import.tres: the game plays the cycles as fast as the player runs.
+# Then export them (export_player_assets.py). The printed cycle time and speed of a gait go into the game's import
+# settings (scenes/player/animations/*_import.tres): the game plays the cycles as fast as the player runs.
 #
-# A captured gait is one cycle of a capture, from touchdown to touchdown of the left foot. The cycle is closed (the
-# difference between the last and the first pose is spread over it), brought to CYCLE_LENGTH, and the feet are
+# A gait captured from match play is one cycle of a capture, from touchdown to touchdown of the left foot. The cycle is
+# closed (the difference between the last and the first pose is spread over it), brought to CYCLE_LENGTH, and the feet are
 # put still on the ground while they carry the player. The travel is taken out.
 
 import os
@@ -23,7 +24,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gait_curves  # noqa: E402
+import gait_strides  # noqa: E402
 import import_mocap_animation as mocap  # noqa: E402
 import motion_rig as mr  # noqa: E402
 
@@ -55,41 +56,39 @@ CROSSOVER = {
     "upright": 12.0,
     "side_upright": 14.0,
 }
-# The walk between the points: Djokovic strolling back after a point, the racket hanging from his hand. The cycle is two
-# whole steps of the capture, with the sway of the trunk and the swing of the arms as they are. `flat` are the shares of
-# the cycle a foot is flat on the ground. `centered` takes out how far he leans to his right all the time. The hips ride on the standing leg, its knee bent by the keys `knees`.
-WALK = {
-    "file": "djokovic_walk_2.npz",
-    "touchdowns": (3.033, 4.150),
-    "contacts": {"L": (0.0, 0.62), "R": (0.51, 1.12)},
-    "flat": {"L": (0.09, 0.37), "R": (0.59, 0.87)},
-    "speed": 1.15,
-    "arms": "walk",
-    "head_up": 22.0,
-    "centered": True,
-    "knees": gait_curves.WALK_LEG["knee"],
-}
 GAITS = {
-    "walk": {**WALK, "heading": 0.0},
     "shuffle_left": {**SHUFFLE, "heading": -90.0},
     "shuffle_right": {**SHUFFLE, "heading": 90.0, "mirror": True},
     "crossover_left": {**CROSSOVER, "heading": -90.0},
     "crossover_right": {**CROSSOVER, "heading": 90.0, "mirror": True},
 }
 
-# The gaits straight ahead and back: what the arms do ("walk" and "run" swing them and carry the racket by CARRY,
-# "ready" holds it in front, moving along a little (READY_ARMS)), and whether the gait is played in reverse
+# The gaits straight ahead and back, of the CMU database: motion file, its strides (s, from one step of the left foot to
+# its next), what the arms do ("walk" and "run" swing them and carry the racket by CARRY, "ready" holds it in front, moving
+# along a little (READY_ARMS)), and the posture and direction (see gait_strides.build)
 STRAIGHT_GAITS = {
-    "jog": (gait_curves.JOG, "run", False),
-    "run": (gait_curves.RUN, "run", False),
-    "walk_backward": (gait_curves.BACKPEDAL, "ready", True),
-    "run_backward": (gait_curves.FAST_BACKPEDAL, "ready", True),
-}
+    "walk": ("cmu_35_01.npz", ((0.05, 1.183), (1.183, 2.300)), "walk", {
+        "lean": 2.0, "look_down": 3.0, "neck": 14.0, "apart": 0.1, "arms_out": 5.0, "arms_hang": True, "arm_swing": 2.0,
+        "elbows": 8.0, "taller": 0.022,
+    }),
+    "jog": ("cmu_16_36.npz", ((0.642, 1.442),), "run", {"lean": 6.0, "apart": 0.1, "arms_out": 12.0}),
+    "run": ("cmu_16_55.npz", ((0.842, 1.442),), "run", {"lean": 11.0, "apart": 0.095, "arms_out": 12.0}),
+    "walk_backward": (
+        "cmu_143_39.npz", ((2.400, 3.033), (3.033, 3.633)), "ready", {"lean": 9.0, "apart": 0.1, "backward": True},
+    ),
+    "run_backward": (
+        "cmu_141_31.npz", ((0.350, 0.850), (0.850, 1.342), (3.625, 4.125)), "ready",
+        {"lean": 9.0, "apart": 0.1, "backward": True},
+    ),
+}  # fmt: skip
 
 # How far a carrying foot is turned from the captured pitch, which is the least certain, to standing flat
 FOOT_FLATTENING = 0.7
-# Direction the racket points while it is carried (game space), and the share of the forearm's swing it follows
-CARRY = {"walk": ((0.10, -0.80, -0.60), 0.85), "run": ((0.25, 0.30, -0.92), 0.6)}
+# How the racket is carried: the wrist straight and the hand turned as it falls, the handle at an angle (degrees) to the
+# forearm, and to which side of the forearm the head is (game space)
+CARRY = {"walk": (26.0, (0.12, 0.0, -1.0)), "run": (52.0, (0.10, 1.0, -0.45))}
+HAND_BACK = (-0.92, 0.0, -0.38)
+HAND_CLOSED = 0.45
 # Bones of the arms, and the share of their captured movement they keep in the ready stance's pose
 ARM_BONES = ("DEF-shoulder", "DEF-upper_arm", "DEF-forearm")
 READY_ARMS = 0.35
@@ -103,13 +102,14 @@ def main():
             constraint.mute = True
     rig = mr.Rig(rig_object)
     for name, gait in GAITS.items():
-        if not wanted or name in wanted:
+        if name in wanted:
             build(rig, name, **gait).store("g_%s_built" % name, RATE)
     for name, gait in STRAIGHT_GAITS.items():
-        if not wanted or name in wanted:
-            build_straight(rig, name, *gait).store("g_%s_built" % name, RATE)
+        if name in wanted:
+            print("GAIT %s" % name)
+            build_straight(rig, *gait).store("g_%s_built" % name, RATE)
     if "--dump" in args:
-        dump(rig, args[args.index("--dump") + 1], list(wanted or GAITS))
+        dump(rig, args[args.index("--dump") + 1], wanted)
     if "--save" in args:
         bpy.ops.wm.save_mainfile(compress=True)
 
@@ -132,22 +132,25 @@ def capture(rig, file):
     return clip
 
 
-def build_straight(rig, name, gait, arms, backward):
-    print("GAIT %-16s cycle_time %.3f s  travel_speed %.2f m/s" % (name, gait.cycle_time, gait.speed))
-    cycle = gait_curves.build(rig, gait, int(round(CYCLE_LENGTH * RATE)) + 1, rig.clip_from_action(IDLE_ACTION, [1.0]))
-    if backward:
-        cycle = _starting_at(cycle, int(round(gait.duty * CYCLE_LENGTH * RATE)), -1)
+def build_straight(rig, file, strides, arms, posture):
+    strides = [(first * RATE, last * RATE) for first, last in strides]
+    cycle, cycle_frames, length = gait_strides.build(
+        capture(rig, file), strides, int(round(CYCLE_LENGTH * RATE)) + 1, **posture
+    )
+    print("  cycle_time %.3f s  travel_speed %.2f m/s" % (cycle_frames / RATE, length * RATE / cycle_frames))
     if arms == "ready":
         _ready_arms(rig, cycle)
     else:
+        _relax_left_hand(rig, cycle)
+        if arms == "walk":
+            _hang_left_hand(rig, cycle)
         _carry_racket(cycle, *CARRY[arms])
     return cycle
 
 
 def build(
-    rig, name, file, heading, contacts, speed, touchdowns, mirror=False, upright=0.0, side_upright=0.0, flat=None,
-    arms="ready", knees=None, head_up=0.0, centered=False,
-):  # fmt: skip
+    rig, name, file, heading, contacts, speed, touchdowns, mirror=False, upright=0.0, side_upright=0.0
+):
     clip = capture(rig, file)
     if mirror:
         clip = clip.mirrored()
@@ -160,25 +163,14 @@ def build(
     cycle = _cycle(clip, first, last)
     cycle_time = touchdowns[1] - touchdowns[0]
     print("  captured speed %.2f m/s" % (np.linalg.norm(travel[:2]) / cycle_time))
-    touchdown = _plant_feet(cycle, wanted * speed * cycle_time, contacts, flat)
-    if knees:
-        _ride_on_legs(cycle, contacts, knees)
-    cycle = _starting_at(cycle, touchdown)
+    touchdown = _plant_feet(cycle, wanted * speed * cycle_time, contacts)
+    cycle = gait_strides.starting_at(cycle, touchdown)
     cycle.align_knees()
     back = np.full(len(cycle), np.radians(side_upright / 2.0) * np.sign(wanted[0]))
     for bone in ("DEF-spine.001", "DEF-spine.003"):
         _tilt_back(cycle, bone, upright / 2.0)
         cycle.turn(bone, mr.axis_rotation(np.broadcast_to([0.0, -1.0, 0.0], (len(cycle), 3)), back))
-    _tilt_back(cycle, "DEF-spine.006", head_up)
-    if centered:
-        for bone in ("DEF-spine.001", "DEF-spine.003", "DEF-spine.006"):
-            _center(cycle, bone)
-    if arms == "ready":
-        _ready_arms(rig, cycle)
-    else:
-        cycle.hang_shoulders()
-        _relax_left_hand(rig, cycle)
-        _carry_racket(cycle, *CARRY[arms])
+    _ready_arms(rig, cycle)
     print("GAIT %-16s cycle_time %.3f s  travel_speed %.2f m/s" % (name, cycle_time, speed))
     return cycle
 
@@ -194,18 +186,29 @@ def _relax_left_hand(rig, cycle):
             cycle.basis[:, i] = idle.basis[:1, i]
 
 
+# The free hand hangs from the forearm, its back outward and a little ahead (HAND_BACK, game space), the fingers
+# loosely bent: the share HAND_CLOSED of the way from the idle's open hand to one closed like the hand on the racket.
+def _hang_left_hand(rig, cycle):
+    place = {name: rig.rest[rig.index["DEF-%s.L" % name]][:3, 3] for name in ("hand", "f_middle.01", "f_index.01", "f_pinky.01")}
+    fingers = mr.normalized(place["f_middle.01"] - place["hand"])
+    back = mr.normalized(np.cross(place["f_index.01"] - place["f_pinky.01"], fingers))
+    forearm = mr.normalized(cycle.position("DEF-hand.L") - cycle.position(mr.FOREARM_TWIST["DEF-hand.L"]))
+    outward = np.broadcast_to(mr.to_blender(HAND_BACK), forearm.shape)
+    outward = mr.normalized(outward - np.sum(outward * forearm, axis=1, keepdims=True) * forearm)
+    rest = rig.rest[rig.index["DEF-hand.L"]][:3, :3]
+    cycle.set_rotation("DEF-hand.L", mr.frame(forearm, outward) @ mr.frame(fingers, back).T @ rest)
+    cycle.spread_forearm_twist("DEF-hand.L")
+    closed = rig.clip_from_action(IDLE_ACTION, [1.0]).mirrored()
+    for i, name in enumerate(rig.names):
+        if name.startswith(("DEF-f_", "DEF-thumb")) and name.endswith(".L"):
+            pose = np.broadcast_to(closed.basis[:1, i], cycle.basis[:, i].shape)
+            cycle.basis[:, i] = mr.slerp(cycle.basis[:, i], pose, HAND_CLOSED)
+
+
 # Turns a bone of the trunk back by `angle` (degrees).
 def _tilt_back(cycle, bone, angle):
     side = mr.normalized(cycle.position("DEF-upper_arm.L") - cycle.position("DEF-upper_arm.R"))
     cycle.turn(bone, mr.axis_rotation(side, np.full(len(cycle), -np.radians(angle))))
-
-
-# Takes the lean to one side a bone has on average out of a cycle walking straight ahead; the sway stays.
-def _center(cycle, bone):
-    along = cycle.rotation(bone)[:-1, :, 1].mean(axis=0)
-    lean = np.arctan2(along[0], along[2])
-    ahead = np.broadcast_to([0.0, 1.0, 0.0], (len(cycle), 3))
-    cycle.turn(bone, mr.axis_rotation(ahead, np.full(len(cycle), -lean)))
 
 
 def _root_at(clip, frame):
@@ -226,11 +229,11 @@ def _cycle(clip, first, last):
 
 
 # Keeps a foot still on the ground (moving back at the player's speed, the travel being taken out) while it
-# carries the player (`contacts`), flat during `flat` (all the time without it), and off the ground otherwise.
+# carries the player (`contacts`), and off the ground otherwise.
 # `stride` is the travel (m) of a cycle. Returns the frame of the left foot's touchdown.
-def _plant_feet(cycle, stride, contacts, flat=None):
+def _plant_feet(cycle, stride, contacts):
     period = len(cycle) - 1
-    flat = flat or contacts
+    flat = contacts
     rest_height = cycle.rig.rest[cycle.rig.index["DEF-toe.L"]][2, 3]
     contacts = {side: tuple(int(round(share * period)) for share in contacts[side]) for side in FEET}
     # The capture drifts up and down: the body goes where the carrying foot stands on the ground.
@@ -266,41 +269,6 @@ def _plant_feet(cycle, stride, contacts, flat=None):
     return contacts["L"][0]
 
 
-# Carries the hips as high as the standing leg puts them with its knee bent by `knees` (keys over the cycle of a leg,
-# see gait_curves.py): put on the ground a capture bends the knees too much, and the player would creep along.
-def _ride_on_legs(cycle, contacts, knees):
-    period = len(cycle) - 1
-    share = np.arange(period + 1) / period
-    keys = np.array(knees)
-    phases = np.concatenate([keys[:, 0] - 1.0, keys[:, 0], keys[:, 0] + 1.0])
-    bends = np.tile(keys[:, 1], 3)
-    lift, load = np.zeros(period + 1), np.zeros(period + 1)
-    ankles = {}
-    for side, leg in FEET.items():
-        start, end = contacts[side]
-        phase = (share - start) % 1.0
-        carried = end - start
-        weight = mr.smoothstep(phase / 0.12) * mr.smoothstep((carried - phase) / 0.12)
-        hip, knee, ankle = (cycle.position(name) for name in leg)
-        # Only the foot on the ground stays; the other one goes along with the hips.
-        swinging = mr.smoothstep((phase - carried) / 0.12) * mr.smoothstep((1.0 - phase) / 0.12)
-        ankles[side] = ankle, swinging
-        upper, lower = np.linalg.norm(knee[0] - hip[0]), np.linalg.norm(ankle[0] - knee[0])
-        bend = np.radians(mr.curve(phases, bends, phase))
-        length = np.sqrt(upper**2 + lower**2 + 2.0 * upper * lower * np.cos(bend))
-        aside = np.linalg.norm((ankle - hip)[:, :2], axis=1)
-        height = ankle[:, 2] + np.sqrt(np.maximum(length**2 - aside**2, 0.0))
-        lift += weight * (height - hip[:, 2])
-        load += weight
-    lift = np.tile((lift / np.maximum(load, 1e-3))[:-1], 3)
-    lift = mr.smoothed(lift, 0.04 * period)[period : 2 * period + 1]
-    cycle.move_root(lift[:, None] * [0.0, 0.0, 1.0])
-    for side, leg in FEET.items():
-        ankle, swinging = ankles[side]
-        cycle.reach(leg, ankle + (lift * swinging)[:, None] * [0.0, 0.0, 1.0])
-    print("  hips raised by %.3f to %.3f m" % (lift.min(), lift.max()))
-
-
 # The bones from those named `root` + side on.
 def _bones_under(rig, root):
     indices = []
@@ -328,12 +296,6 @@ def _flatten_foot(cycle, side, weight):
     cycle.set_rotation(toe, turn @ toes)
 
 
-# The cycle beginning at `frame`, forward (`step` 1) or in reverse (-1).
-def _starting_at(cycle, frame, step=1):
-    period = len(cycle) - 1
-    return cycle.sampled((np.arange(period + 1) * step + frame) % period)
-
-
 # Holds the racket in front like in the ready stance, the arms moving along with the steps.
 def _ready_arms(rig, cycle):
     ready = rig.clip_from_action(mocap.GRIP_ACTION, [1.0])
@@ -347,9 +309,21 @@ def _ready_arms(rig, cycle):
         cycle.basis[:, i] = pose
 
 
+# Holds the racket in a straight wrist at `angle` (degrees) to the forearm, its head on the side `toward` of it (see CARRY).
+# In such a grip the strings are in one plane with the forearm.
+def _carry_racket(cycle, angle, toward):
+    forearm = mr.normalized(cycle.position("DEF-hand.R") - cycle.position(mr.FOREARM_TWIST["DEF-hand.R"]))
+    toward = np.broadcast_to(mr.to_blender(toward), forearm.shape)
+    aside = mr.normalized(toward - np.sum(toward * forearm, axis=1, keepdims=True) * forearm)
+    shaft = np.cos(np.radians(angle)) * forearm + np.sin(np.radians(angle)) * aside
+    held = mr.frame(shaft, np.cross(shaft, forearm)) @ mr.frame(mr.RACKET_SHAFT, mr.RACKET_NORMAL).T
+    cycle.set_rotation("DEF-hand.R", held)
+    cycle.spread_forearm_twist("DEF-hand.R")
+
+
 # Turns the wrist so that the racket points in `direction` on average, its face upright, and swings along with
 # `share` of the forearm's swing.
-def _carry_racket(cycle, direction, share):
+def point_racket(cycle, direction, share):
     forearm = cycle.rotation("DEF-forearm.R")
     mean = mr.orthonormalized(forearm[:-1].mean(axis=0))
     swing = mr.slerp(np.broadcast_to(np.eye(3), forearm.shape), forearm @ mean.T, share)

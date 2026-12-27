@@ -142,7 +142,10 @@ def main():
 
 # Poses ({bone name: matrix_basis}, BAKE_RATE per second) of the rig following the motion file, and the
 # clip's marker times (s): `swing` and `hit` where given, otherwise detected.
-def capture_poses(rig, motion_path, stroke_name, start=0, end=None, swing=None, hit=None, reference_name=None):
+# With `come_back` off, a stroke that would end where it started (see STROKES) keeps its travel.
+def capture_poses(
+    rig, motion_path, stroke_name, start=0, end=None, swing=None, hit=None, reference_name=None, come_back=True
+):
     motion = np.load(motion_path)
     constraints = [c for pb in rig.pose.bones for c in pb.constraints if not c.mute]
     for constraint in constraints:
@@ -162,7 +165,7 @@ def capture_poses(rig, motion_path, stroke_name, start=0, end=None, swing=None, 
     print("clip markers (s): " + "  ".join("%s %.3f" % item for item in markers.items()))
     sample_frames = np.arange(0.0, len(clip_pelvis) - 1 + 1e-6, motion_fps / BAKE_RATE)
     global_rots, pelvis = _sample(clip_rots, clip_pelvis, sample_frames)
-    if stroke["return_to_start"]:
+    if stroke["return_to_start"] and come_back:
         _return_to_start(pelvis, int(round(markers["hit"] * BAKE_RATE)))
 
     reference = bpy.data.actions[reference_name or stroke["reference"]]

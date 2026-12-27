@@ -31,6 +31,26 @@ GRIP_SLIP = 28.0
 RACKET_ATTACHMENT = "DEF-attachment.hand.R"
 # Distance (m) of the knee from the line from hip to ankle between which its direction starts to matter
 KNEE_BEND = (0.02, 0.07)
+# The body the racket has to stay clear of: capsules from bone to bone (or `up` (m) from a bone on), their radius (m), and
+# the points of the racket (m along the shaft from the wrist, m to its side) that are kept RACKET_MARGIN (m) off them
+BODY_CAPSULES = (
+    ("DEF-spine.006", (0.06, 0.20), 0.11),
+    ("DEF-spine.003", "DEF-spine.005", 0.15),
+    ("DEF-spine", "DEF-spine.003", 0.14),
+    ("DEF-upper_arm.L", "DEF-upper_arm.R", 0.07),
+    ("DEF-thigh.L", "DEF-shin.L", 0.08),
+    ("DEF-thigh.R", "DEF-shin.R", 0.08),
+)
+RACKET_POINTS = (
+    (0.22, 0.0), (0.30, 0.0), (0.38, 0.06), (0.38, -0.06), (0.45, 0.12), (0.45, -0.12), (0.53, 0.0), (0.53, 0.13),
+    (0.53, -0.13), (0.61, 0.11), (0.61, -0.11), (0.69, 0.0),
+)  # fmt: skip
+RACKET_MARGIN = 0.02
+# How reluctantly the hand turns (per rad^2) and moves (per m^2) to get the racket clear, the rounds it takes, and how
+# many frames the way around the body is spread over
+CLEAR_COSTS = (0.10, 0.35)
+CLEAR_ROUNDS = 12
+CLEAR_SMOOTHING = 2.5
 # Farthest an IK stretches a limb, as a share of its length
 MAX_STRETCH = 0.995
 
@@ -167,6 +187,7 @@ class Rig:
         # Racket attachment relative to the racket hand in the idle's grip, which RACKET_SHAFT was measured in
         idle = self.clip_from_action("g_idle-loop", [1.0])
         self.idle_attachment = idle.rotation("DEF-hand.R")[0].T @ idle.rotation(RACKET_ATTACHMENT)[0]
+        self.grip_basis = idle.basis[0, self.index[RACKET_ATTACHMENT]].copy()
 
     # Clip of {bone name: matrix_basis} poses.
     def clip_from_poses(self, poses):
@@ -245,16 +266,32 @@ class Clip:
                 rotations[:, i] = rotations[:, parent] @ rest[:3, :3] @ self.basis[:, i]
         return rotations, positions
 
+    # World rotation and position of one bone: only the bones it hangs on are looked at.
+    def _bone_world(self, index):
+        chain = [index]
+        while self.rig.parents[chain[-1]] != -1:
+            chain.append(self.rig.parents[chain[-1]])
+        rotation = position = None
+        for i in reversed(chain):
+            rest = self.rig.local_rest[i]
+            if rotation is None:
+                position = rest[:3, 3] + self.root @ rest[:3, :3].T
+                rotation = rest[:3, :3] @ self.basis[:, i]
+            else:
+                position = position + rotation @ rest[:3, 3]
+                rotation = rotation @ rest[:3, :3] @ self.basis[:, i]
+        return rotation, position
+
     def position(self, name):
-        return self.world()[1][:, self.rig.index[name]]
+        return self._bone_world(self.rig.index[name])[1]
 
     def rotation(self, name):
-        return self.world()[0][:, self.rig.index[name]]
+        return self._bone_world(self.rig.index[name])[0]
 
     # Gives a bone the world rotations, its children turning along.
     def set_rotation(self, name, rotations):
         i = self.rig.index[name]
-        parent = self.world()[0][:, self.rig.parents[i]] @ self.rig.local_rest[i][:3, :3]
+        parent = self._bone_world(self.rig.parents[i])[0] @ self.rig.local_rest[i][:3, :3]
         self.basis[:, i] = np.swapaxes(parent, -1, -2) @ rotations
 
     # Turns a bone by world space rotations.
@@ -344,11 +381,13 @@ class Clip:
         self.basis[:, i] = rest[:3, :3].T @ rotations
         self.root = (positions - rest[:3, 3]) @ rest[:3, :3]
 
-    # The motion seen in a mirror: left and right swapped.
+    # The motion seen in a mirror: left and right swapped, the racket still in the grip of the right hand.
     def mirrored(self):
         flip = np.diag([-1.0, 1.0, 1.0])
         source = [self.rig.index.get(_other_side(name), i) for i, name in enumerate(self.rig.names)]
-        return Clip(self.rig, flip @ self.basis[:, source] @ flip, self.root * np.array([-1.0, 1.0, 1.0]))
+        basis = flip @ self.basis[:, source] @ flip
+        basis[:, self.rig.index[RACKET_ATTACHMENT]] = self.rig.grip_basis
+        return Clip(self.rig, basis, self.root * np.array([-1.0, 1.0, 1.0]))
 
     # Horizontal direction the foot of `leg` points in. It is taken across the foot: a foot swinging through with
     # its toes down (or even back) still points ahead.
@@ -423,6 +462,60 @@ class Clip:
         target[last:] = forearm[last:] @ (forearm[last].T @ target[last])
         weight[last:] = 1.0 - smoothstep((times[last:] - times[last]) / release)
         self.set_rotation("DEF-hand.R", slerp(self.rotation("DEF-hand.R"), target, weight))
+
+    # Holds the racket to the forearm as `model` does at the same time from contact (s, `times` and `model_times`), by
+    # `share` (per frame): the wrist works the same way whatever way the arm goes. By `square` (per frame) the racket itself
+    # is held like in `model` instead: it has to meet the ball square.
+    def follow_wrist(self, times, model, model_times, share, square):
+        frames = np.interp(times, model_times, np.arange(len(model)))
+        model = model.sampled(frames)
+        forearm, model_forearm = (
+            clip.position("DEF-hand.R") - clip.position("DEF-forearm.R") for clip in (self, model)
+        )
+        held = model.rotation("DEF-hand.R")
+        target = slerp(rotation_between(model_forearm, forearm) @ held, held, square)
+        self.set_rotation("DEF-hand.R", slerp(self.rotation("DEF-hand.R"), target, share))
+
+    # Leads the racket around the body where it would go through it, by `share` (per frame).
+    def clear_racket(self, share):
+        turned, moved = np.zeros((2, len(self), 3))
+        along, aside = np.array(RACKET_POINTS).T
+        for _ in range(CLEAR_ROUNDS):
+            shaft, normal = (to_blender(v) for v in self.racket())
+            across = np.cross(shaft, normal)
+            hand = self.position("DEF-hand.R")
+            lever = shaft[:, None] * along[:, None] + across[:, None] * aside[:, None]
+            points = hand[:, None] + lever
+            inside, ways = [], []
+            for start, end, radius in BODY_CAPSULES:
+                a = self.position(start)
+                if isinstance(end, str):
+                    b = self.position(end)
+                else:
+                    a, b = (a + [0.0, 0.0, up] for up in end)
+                axis = b - a
+                on = np.einsum("fpk,fk->fp", points - a[:, None], axis) / np.sum(axis * axis, axis=1)[:, None]
+                away = points - a[:, None] - np.clip(on, 0.0, 1.0)[..., None] * axis[:, None]
+                inside.append(np.maximum(radius + RACKET_MARGIN - np.linalg.norm(away, axis=2), 0.0))
+                ways.append(normalized(away))
+            inside = np.concatenate(inside, axis=1) * share[:, None]
+            if inside.max() < 0.004:
+                break
+            ways = np.concatenate(ways, axis=1)
+            lever = np.concatenate([lever] * len(BODY_CAPSULES), axis=1)
+            slopes = np.concatenate([np.cross(lever, ways), ways], axis=2) * (inside > 0.0)[..., None]
+            costs = np.diag([CLEAR_COSTS[0]] * 3 + [CLEAR_COSTS[1]] * 3)
+            system = np.einsum("fpi,fpj->fij", slopes, slopes) + costs
+            step = np.linalg.solve(system, np.einsum("fpi,fp->fi", slopes, inside)[..., None])[..., 0]
+            step = smoothed(step, CLEAR_SMOOTHING) * 1.4
+            angle = np.linalg.norm(step[:, :3], axis=1)
+            self.turn("DEF-hand.R", axis_rotation(normalized(step[:, :3]), angle))
+            self.reach(RIGHT_ARM, hand + step[:, 3:])
+            turned += step[:, :3]
+            moved += step[:, 3:]
+        most = [np.linalg.norm(way, axis=1).max() for way in (turned, moved)]
+        if most[0] > 0.0:
+            print("racket led around the body: turned %.0f deg, moved %.2f m" % (np.degrees(most[0]), most[1]))
 
     # Keeps the tip of the racket, `length` (m) from the wrist, at least `clearance` (m) above the ground.
     def lift_racket(self, length, clearance):

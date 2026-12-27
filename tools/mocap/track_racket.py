@@ -46,7 +46,7 @@ WEIGHTS = "inputs/checkpoints/yolo/yolov8m-seg.pt"
 RACKET_CLASS = 38
 CROP = 640
 # Seconds before and after contact the racket is tracked, and the frames looked at per second
-WINDOW = {"serve": (1.15, 0.45), "": (0.6, 0.55)}
+WINDOW = {"serve": (1.3, 1.0), "": (0.9, 1.3)}
 RATE = 60.0
 # Direction (rad, like _yaw() of import_mocap_animation.py) the hips point to their left in at the start of a clip:
 # that of the stroke's reference there

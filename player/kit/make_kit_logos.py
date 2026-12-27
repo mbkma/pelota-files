@@ -158,6 +158,21 @@ def bar() -> None:
     p.save("bar")
 
 
+def uniqlo() -> None:
+    # A square with the name cut out in two lines
+    p = Picture(1.0)
+    p.polygon([(0.02, 0.02), (0.98, 0.02), (0.98, 0.98), (0.02, 0.98)])
+    font = ImageFont.truetype(str(FONT), int(0.50 * p.size))
+    top, bottom = font.getbbox("H")[1], font.getbbox("H")[3]
+    for text, y in (("UNI", 0.11), ("QLO", 0.54)):
+        width = font.getlength(text)
+        line = Image.new("L", (int(width), int(bottom - top + 0.06 * p.size)), 0)
+        ImageDraw.Draw(line).text((0, -top + 0.01 * p.size), text, font=font, fill=255)
+        line = line.resize((int(0.80 * p.size), int(0.36 * p.size)), Image.LANCZOS)
+        p.image.paste(0, (int(0.10 * p.size), int(y * p.size)), line)
+    p.save("uniqlo")
+
+
 def lettering(name: str, text: str, spacing: float = 0.06) -> None:
     font = ImageFont.truetype(str(FONT), 400)
     widths = [font.getlength(letter) for letter in text]
@@ -177,7 +192,7 @@ def lettering(name: str, text: str, spacing: float = 0.06) -> None:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for draw in (crocodile, swoosh, three_bars, three_stripes, crossed_stripes, balls_and_wedges, cloud, bar):
+    for draw in (crocodile, swoosh, three_bars, three_stripes, crossed_stripes, balls_and_wedges, cloud, bar, uniqlo):
         draw()
     for name, text in (("lacoste", "LACOSTE"), ("boss", "BOSS"), ("wilson", "WILSON"), ("asics", "ASICS")):
         lettering(name, text)

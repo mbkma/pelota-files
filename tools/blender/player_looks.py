@@ -184,6 +184,10 @@ DEFAULT_LOOK = {"hair": "crop", "brows": {}, "beard": None, "headwear": None}
 LOOKS = {
     "djokovic": {"hair": ("neat_short", {"hairline": {0: 40, 24: 40, 38: 38, 50: 30, 60: 18, 70: 5}}), "brows": {"thick": 0.0088, "angle": 3.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": ("stubble", {"chin": 0.7, "jaw": 0.6}), "polo": True},
     "nadal": {"hair": ("swept_back", {"top": 0.009, "hairline": {0: 46, 30: 50, 42: 46}}), "brows": {"thick": 0.0085, "angle": 11.0, "arch": 0.005, "gap": 0.012}, "beard": "shadow", "headwear": "bandana", "sleeveless": True},
+    "federer": {"hair": ("swept_back", {"top": 0.014, "part": -0.03, "comb": {"back": 1.0, "part": 0.5, "down": 0.25}, "strand": WAVY, "hairline": {0: 42, 14: 43, 30: 47, 44: 43, 60: 22}, "locks": [
+        {"count": 230, "spacing": 0.0086, "elevation": (24, 90), "length": 0.075, "width": 0.017, "lift": 0.22, "mess": 12, "gravity": 0.16, "hug": 0.3, "waves": 0.9, "wave_size": 0.006, "clearance": 0.001, "rings": 9, "frizz": 0.002},
+        {**NECK_WAVES, "length": 0.045, "waves": 0.8, "wave_size": 0.005},
+    ]}), "brows": {"thick": 0.0100, "angle": 7.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": "shadow", "headwear": "headband", "polo": True},
     "alcaraz": {"hair": "grown_waves", "brows": {"thick": 0.0105, "angle": 5.0, "arch": 0.004, "gap": 0.0095, "height": 0.0185}, "beard": ("short", {"mustache": 0.8, "jaw": 0.8, "length": 0.003, "cheek": 0.002}), "sleeveless": True},
     "sinner": {"hair": ("curly_mop", {"sides": 0.009}), "brows": {"thick": 0.0065, "angle": 5.0}, "headwear": "cap", "polo": True},
     "medvedev": {"hair": ("side_part", {"top": 0.010, "sides": 0.004, "part": -0.03, "quiff": 0.004, "strand": WAVY, "hairline": {0: 41, 14: 42, 30: 49, 44: 43, 60: 22}}), "brows": {"thick": 0.0070, "angle": 4.0, "arch": 0.003, "height": 0.017}, "beard": ("goatee", {"mustache": 0.7, "chin": 0.95, "jaw": 0.42, "length": 0.0022})},

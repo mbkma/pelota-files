@@ -16,6 +16,9 @@
 #
 # A video slowed down by repeating its frames moves in steps: with --video (the clip GVHMR worked on) only
 # one frame of every repeated picture is kept, and --fps is the rate the video was filmed at.
+#
+# Where the network loses a limb for some pictures (an arm behind the head flips to and fro), --bridge FIRST:LAST lets
+# the joints go evenly from the one of these frames to the other.
 
 import argparse
 import subprocess
@@ -23,6 +26,7 @@ import sys
 
 import numpy as np
 import torch
+from scipy.spatial.transform import Rotation, Slerp
 
 SMPL_PARENTS = np.array([-1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14, 16, 17, 18, 19])
 NUM_JOINTS = 22
@@ -77,6 +81,7 @@ def main():
     parser.add_argument("output", help="motion .npz to write")
     parser.add_argument("--fps", type=float, default=30.0, help="real-time frame rate of the motion")
     parser.add_argument("--video", help="the clip, slowed down by repeating frames: keeps one of each")
+    parser.add_argument("--bridge", action="append", default=[], help="FIRST:LAST frame the joints are lost between")
     args = parser.parse_args()
 
     params = torch.load(args.results, map_location="cpu")["smpl_params_global"]
@@ -86,6 +91,11 @@ def main():
     betas = params["betas"].numpy().astype(np.float64).mean(axis=0)
 
     local_rots = axis_angle_to_matrix(np.concatenate([global_orient[:, None], body_pose], axis=1))
+    for bridge in args.bridge:
+        first, last = map(int, bridge.split(":"))
+        for joint in range(1, NUM_JOINTS):
+            ends = Rotation.from_matrix(local_rots[[first, last], joint])
+            local_rots[first : last + 1, joint] = Slerp([first, last], ends)(np.arange(first, last + 1)).as_matrix()
     rest, sole_height = rest_joints(betas)  # y-up, T-pose
     frames = local_rots.shape[0]
 

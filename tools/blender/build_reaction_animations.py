@@ -46,6 +46,8 @@ SHOULDER_HEIGHT = 1.45
 #   apart      how far (m) the wrists are from each other, holding something between them
 #   higher     how much higher (m) the wrists get, the more the higher they are
 #   chest      turns the trunk (degrees: lean back, turn to the left)
+#   own_legs   the player stands on the legs of the capture, the feet where the idle has them
+#   sinks_in   seconds the player takes to get into it from standing at ease
 REACTIONS = {
     # De Minaur walking off with the fist up
     "fist_pump": {
@@ -57,12 +59,14 @@ REACTIONS = {
         "racket": ((0.15, -0.75, -0.65), 0.6),
         "fist": ("L",),
     },
-    # Medvedev walking away with the head down
+    # Standing dejected, slowly shaking the head (100STYLE, Depressed_ID)
     "hang_head": {
-        "file": "medvedev_dejected_1.npz",
-        "span": (1.0, 3.5),
-        "head_up": -6.0,
-        "chest": (9.0, 0.0),
+        "file": "style_depressed.npz",
+        "span": (0.40, 4.20),
+        "own_legs": True,
+        "sinks_in": 1.0,
+        "head_up": 20.0,
+        "chest": (11.0, 0.0),
         "racket": ((0.12, -0.80, -0.60), 0.7),
     },
     # Coric waving into the stands, the arm swaying a few times
@@ -101,27 +105,6 @@ REACTIONS = {
         "chest": (-3.0, 0.0),
         "racket": ((0.25, 0.85, -0.45), 0.6),
         "fist": ("L",),
-    },
-    # Nadal walking with both hands in front of him; the free hand goes over the strings
-    "check_strings": {
-        "file": "nadal_strings_1.npz",
-        "span": (0.10, 2.25),
-        "mirror": True,
-        "head_up": -6.0,
-        "racket": ((-0.40, 0.88, -0.25), 0.1),
-        "hands": {
-            "R": ((0.0, 0.19, 0.98, -0.34, 1.0), (2.15, 0.19, 0.99, -0.34, 1.0)),
-            "L": (
-                (0.0, -0.14, 1.20, -0.38, 1.0),
-                (0.35, -0.11, 1.29, -0.40, 1.0),
-                (0.70, -0.13, 1.22, -0.39, 1.0),
-                (1.05, -0.09, 1.29, -0.41, 1.0),
-                (1.45, -0.13, 1.21, -0.39, 1.0),
-                (1.80, -0.10, 1.28, -0.40, 1.0),
-                (2.15, -0.14, 1.20, -0.38, 1.0),
-            ),
-        },
-        "palms": {"L": ((0.0, (0.80, 0.50, -0.15), (0.0, 0.25, 0.95), 1.0),)},
     },
     # Two people shaking hands (CMU 18_01), over the net here: the hands meet at its middle, half a meter away
     "handshake": {
@@ -205,7 +188,7 @@ SEATED = {
         },
     },
 }
-# The ball kids, posed by keys, on the way of `seconds`; a pose without a change over time breathes and loops.
+# The ball kids and the server between two serves, posed by keys, on the way of `seconds`; a pose without a change over time breathes and loops.
 #   hips       keys (s, x, y, z) of how far the hips are from where they are in the idle (game space)
 #   trunk      keys (s, lean forward, share of it the head takes back) (degrees)
 #   feet       where a foot stands instead of its place in the idle: x, y, z of the ankle, pitch (degrees, heel up)
@@ -279,6 +262,32 @@ POSED = {
             )
         },
     },
+    # The server takes the ball for the second serve out of the pocket on the side of the tossing hand
+    "take_ball": {
+        "seconds": 1.3,
+        "hips": ((0.0, 0.0, 0.0, 0.0), (0.5, 0.0, -0.01, 0.0), (1.3, 0.0, 0.0, 0.0)),
+        "trunk": ((0.0, 0.0, 0.4), (0.45, 5.0, -1.2), (0.70, 5.0, -1.2), (1.3, 2.0, 0.0)),
+        "hands": {
+            "L": (
+                (0.0, -0.28, 0.98, -0.14, 0.0),
+                (0.28, -0.29, 1.07, 0.00, 1.0),
+                (0.46, -0.225, 0.95, -0.01, 1.0),
+                (0.64, -0.220, 0.94, -0.01, 1.0),
+                (0.84, -0.28, 1.08, -0.03, 1.0),
+                (1.3, -0.20, 1.05, -0.30, 1.0),
+            )
+        },
+        "palms": {
+            "L": (
+                (0.0, (0.0, -0.8, -0.5), (-1.0, 0.0, 0.0), 0.0),
+                (0.28, (0.15, -1.0, -0.1), (-1.0, -0.1, 0.0), 1.0),
+                (0.46, (0.12, -1.0, -0.15), (-1.0, -0.1, 0.0), 1.0),
+                (0.64, (0.12, -1.0, -0.15), (-1.0, -0.1, 0.0), 1.0),
+                (0.84, (0.05, -0.9, -0.4), (-1.0, 0.0, 0.0), 1.0),
+                (1.3, (0.3, -0.25, -0.9), (-0.3, 0.9, -0.2), 1.0),
+            )
+        },
+    },
 }
 # Clips made of another one, seen in the mirror: the left-handed play the clips mirrored, but shake hands with the right
 # hand like everybody.
@@ -313,14 +322,17 @@ def make(rig, name):
 
 def build(
     rig, file, span=None, path=None, mirror=False, smooth=0.0, head_up=0.0, racket=None, fist=(), hands=None, palms=None, chest=(0.0, 0.0),
-    sway=None, apart=None, higher=0.0,
+    sway=None, apart=None, higher=0.0, own_legs=False, sinks_in=0.0,
 ):  # fmt: skip
     captured = footwork.capture(rig, file)
     if mirror:
         captured = captured.mirrored()
     if smooth:
         captured.smooth(smooth)
-    clip = _on_standing_legs(rig, captured, path or ((0.0, span[0]), (span[1] - span[0], span[1])))
+    if own_legs:
+        clip = _on_own_legs(rig, captured, span)
+    else:
+        clip = _on_standing_legs(rig, captured, path or ((0.0, span[0]), (span[1] - span[0], span[1])))
     clip.hang_shoulders()
     footwork._relax_left_hand(rig, clip)
     footwork._tilt_back(clip, "DEF-spine.001", chest[0])
@@ -335,11 +347,15 @@ def build(
             clip.reach(limb, middle + across * apart * side)
     _place_hands(clip, hands or {}, palms or {})
     if racket:
-        footwork._carry_racket(clip, *racket)
+        footwork.point_racket(clip, *racket)
     if sway:
         _wave(clip, *sway)
     for side in fist:
         _clench(rig, clip, side)
+    if sinks_in:
+        standing = rig.clip_from_action(footwork.IDLE_ACTION, [1.0])
+        clip = clip.blended(standing, 1.0 - mr.smoothstep(np.arange(len(clip)) / RATE / sinks_in))
+        _keep_feet(clip, standing)
     return clip
 
 
@@ -416,6 +432,29 @@ def _on_standing_legs(rig, captured, path):
             clip.basis[:, i] = captured.basis[:, i]
     clip.set_rotation("DEF-spine.001", trunk)
     return clip
+
+
+# The `span` of a capture of somebody standing, on the spot, the weight shifting over the feet of the idle.
+def _on_own_legs(rig, captured, span):
+    clip = captured.sampled(np.arange(span[0] * RATE, span[1] * RATE + 1e-3))
+    left = (clip.position("DEF-thigh.L") - clip.position("DEF-thigh.R")).mean(axis=0)
+    clip.turn_around(-np.arctan2(left[1], left[0]))
+    feet = [clip.position(limb[2]).mean(axis=0) for limb in footwork.FEET.values()]
+    standing = rig.clip_from_action(footwork.IDLE_ACTION, [1.0])
+    spots = [standing.position(limb[2])[0] for limb in footwork.FEET.values()]
+    clip.move_root(np.mean(spots, axis=0) - np.mean(feet, axis=0))
+    _keep_feet(clip, standing)
+    return clip
+
+
+# Puts the feet of a clip where those of `standing` (a pose) are.
+def _keep_feet(clip, standing):
+    for limb in footwork.FEET.values():
+        clip.reach(limb, np.broadcast_to(standing.position(limb[2]), (len(clip), 3)))
+    clip.align_knees()
+    for limb in footwork.FEET.values():
+        for bone in (limb[2], limb[2].replace("foot", "toe")):
+            clip.set_rotation(bone, np.broadcast_to(standing.rotation(bone), (len(clip), 3, 3)))
 
 
 def _is_leg(rig, bone):

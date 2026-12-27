@@ -63,6 +63,21 @@
    "file": "djokovic_head_2026.png"
   }
  ],
+ "federer": [
+  {
+   "file": "federer2.jpg",
+   "use": "both",
+   "weight": 3
+  },
+  {
+   "file": "federer_head_ao20.png",
+   "use": "both"
+  },
+  {
+   "file": "federer.jpg",
+   "use": "shape"
+  }
+ ],
  "fils": [
   {
    "file": "fils_head_2025.png",

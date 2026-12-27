@@ -23,8 +23,8 @@ pelota-files/    this repository
 | `player/player_djokovic.blend` (NLA tracks `g_*`) | `blender -b --python tools/blender/export_player_assets.py` | `assets/models/animations/base/base_animations.glb` |
 | a filmed video | `tools/mocap/video_to_animation.sh` (GVHMR) | new action in `player/player_djokovic.blend` |
 | `player/mocap/*.npz` | `tools/blender/build_player_animations.py` | the player's strokes and gestures (`g_*_built`) in `player/player_djokovic.blend` |
-| `player/mocap/*.npz` | `tools/blender/build_footwork_animations.py` | the player's gaits (jog, run, shuffle, crossover, backpedal; `g_*_built`) in `player/player_djokovic.blend` |
-| `player/mocap/*.npz` | `tools/blender/build_reaction_animations.py`, and `build_footwork_animations.py -- walk` | what the players do between the points (walk, reactions, handshake, bench, ball kids) in `player/between_points.blend`, exported to `assets/models/animations/between/` |
+| `player/mocap/*.npz` | `tools/blender/build_footwork_animations.py` | the shuffles and crossovers (`g_*_built`) in `player/player_djokovic.blend`; walk, jog, run and the backpedals in `player/between_points.blend` |
+| `player/mocap/*.npz` | `tools/blender/build_reaction_animations.py`, and `build_footwork_animations.py -- walk jog run walk_backward run_backward` | the straight gaits and what the players do between the points (reactions, handshake, bench, the ball from the pocket, ball kids) in `player/between_points.blend`, exported to `assets/models/animations/between/` |
 | - | `blender -b --python tools/blender/make_ritual_props.py` | `assets/models/trophy/`, `assets/models/props/hand_towel.glb` |
 | MakeHuman's `teeth_base.obj` | `blender -b --python tools/blender/make_teeth.py` | `assets/models/props/teeth.glb` |
 | `racket/textures/rk_mar_*.png` | `python racket/make_racket_designs.py` | `assets/models/racket/textures/designs/` |
@@ -105,11 +105,11 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
    the returns, the split step, the ready stance and the ball bounce (`g_*_built`);
    A stroke of a certain player is named `<player>_<stroke>`, one in a closed stance `<stroke>_closed`; both have
    the racket swing and heights of `<stroke>`. A capture that begins with the
-   player already turned needs `TURNS` (the printed `FACING` line shows the hips, the feet and where the hand
+   player already turned needs `TURNS`, before its racket is tracked (the printed `FACING` line shows the hips, the feet and where the hand
    moves: toward the net at contact) and `FROM_READY` (its way out of the ready stance);
 4. export (`export_player_assets.py`; a new animation has to be listed in `player_assets.json`) and set
    the clip's source and markers in the game's `scenes/player/animations/base_animations_import.tres`. The strokes
-   of Alcaraz, Shelton, Fils, Cobolli, Tiafoe, Fritz, Jodar and Dimitrov are sets of their own (`<player>_strokes.glb` with
+   of every player but Djokovic, whose strokes are in the base set, are sets of their own (`<player>_strokes.glb` with
    `<player>_strokes_import.tres`): export one with `-- <player>`; all clips in one set take too much memory. A new
    clip also goes into the game's `player_animations.tres`, both stroke selects of
    `player_animation_tree.tres` and, with its stroke types, the `stroke_clips` of `model.tscn`.
@@ -118,10 +118,26 @@ Further versions of a stroke are named `<player>_<stroke>_2`, `_3` and entered i
 `VERSION_SERVES`, `VERSION_PINPOINT_STEPS`). They are built into `player/stroke_versions.blend`, a small file of its own
 (`make_animation_file.py`): run the build script with that file. It also holds all strokes of Auger-Aliassime and
 de Minaur. Its sets are `stroke_versions`, `auger` and `deminaur`. In the game, the clips of a second version have the
-`version` 1 in the player's stroke style, and the serve's bounce goes into `version_bounces`. The returns are only built
-for the first version.
+`version` 1 in the player's stroke style, and the serve's bounce goes into `version_bounces`.
 
 End a clip (`CAPTURES`) before the video cuts to the next shot, or the player jumps at the end of the stroke.
+
+**Follow-through.** Record a stroke until the player is back in the ready position, about 1.1 s after contact. Most videos of
+matches cut earlier: those strokes go on like the one in `FOLLOW_THROUGHS` of the same kind, whose video shows all of it, from
+the pose most alike. `MODEL_CAPTURES` are captures only used for that, like an older one of Federer's serve that runs on until he
+has landed. The way the player goes into the ball stays until `COME_BACK_FROM` after contact, so the weight goes
+over onto the front foot; only then is it taken back, as the game plays the strokes in place.
+
+**Slow-motion videos** show the racket best. The two-handed backhands of all players swing the racket like Djokovic's and the
+one-handed ones like Federer's (`RACKET_REFERENCES`), as match footage is too blurred around contact; `OWN_RACKETS` lists strokes
+that keep the racket of their own video. The videos repeat frames: cut the unique ones into a 60 fps clip first,
+and give `gvhmr_to_npz.py` the rate at which the wrist of a groundstroke reaches about 8 to 10 m/s.
+
+**Wrists.** A racket tracked in a blurred video turns over in the air or goes the wrong way around the body. So from
+the trophy position of a serve, and from the contact of a groundstroke, the wrist works as in the clearest video of the
+stroke, relative to the player's own forearm (`WRIST_MODELS`). `CALM_WRISTS` lists forehands that take the whole wrist from
+Djokovic's, because their own turned too much. A racket that would still cut through the body is led around it
+(`clear_racket()` of `motion_rig.py`), and `FOLLOW_CUTS` leaves a capture early whose hands end up at the neck.
 
 A server's feet stay planted until the take-off: in the platform stance both of them, in the pinpoint stance
 (`PINPOINT_STEPS`: when the back foot moves, from the video) the front one, which the back one steps up to. Every serve
@@ -139,33 +155,36 @@ left-handed player (`MirrorModifier`).
 
 A server starts upright, on nearly straight legs with the feet close together, however low and wide it was captured
 (`STAND_STRETCH`, `STAND_WIDTH`), and gets into the captured motion on its way to the toss. The loops a returner waits
-in (`return_*`, `WAITS`) and the bounces on the toes (`return_hop`, `rally_hop`, `HOPS`) are built from Medvedev shifting the
+in (`return_*`, `WAITS`) and the bounces on the toes in a rally (`rally_hop`, `HOPS`) are built from Medvedev shifting the
 weight from foot to foot before a return (`player/mocap/medvedev_wait_1.npz`).
 Which one a player has is its `return_style` in the game (`scenes/player/resources/return_styles`).
 
-The walk is two steps of Djokovic strolling back after a point (`player/mocap/djokovic_walk_2.npz`), with the
-hips riding on the standing leg and the constant lean to one side taken out (`WALK` in
-`build_footwork_animations.py`). Captures hold the shoulders pulled up: `hang_shoulders()` of `motion_rig.py` lets
+The walk, the jog, the run and the backpedals come from optical motion capture with markers, the
+[CMU motion capture database](http://mocap.cs.cmu.edu): `gait_strides.py` averages several strides of a take into one
+even cycle, mirrors half of it onto the other side, sets the posture (`STRAIGHT_GAITS` in `build_footwork_animations.py`: the lean, how
+far the feet are apart and the arms off the body), puts the shoes straight and plants the feet, whose way under the body gives the speed. Captures from video hold the shoulders pulled up: `hang_shoulders()` of `motion_rig.py` lets
 them hang in the walk, the reactions, the ball bounce and the start of a serve.
 
 What the players do between the points lives in a small file of its own, `player/between_points.blend`
 (started with `make_animation_file.py`): `player_djokovic.blend` takes 6 GB of memory to open. Build and export with
 
     blender -b --factory-startup player/between_points.blend --python tools/blender/build_reaction_animations.py -- [name ...] --save
-    blender -b --factory-startup player/between_points.blend --python tools/blender/build_footwork_animations.py -- walk --save
+    blender -b --factory-startup player/between_points.blend --python tools/blender/build_footwork_animations.py -- walk jog run walk_backward run_backward --save
     blender -b --python tools/blender/export_player_assets.py -- between_points
 
 The clips are listed in the game's `between_points_import.tres`. Most reactions take only the trunk, the head and the
 arms from the capture; the legs stand or walk on by themselves. The handshake comes from the
 [CMU motion capture database](http://mocap.cs.cmu.edu) (subject 18, trial 1), converted with `tools/mocap/bvh_to_npz.py`.
-The poses of the ball kids are not captured but keyed (`POSED`).
+`hang_head` is from the
+[100STYLE](https://doi.org/10.5281/zenodo.8127870) dataset (`Depressed_ID`; it must be credited, CC BY 4.0).
+The poses of the ball kids and `take_ball`, the server taking a ball out of the pocket, are not captured but keyed (`POSED`).
 
 GVHMR needs 6 GB: run nothing else that is large beside it.
 
-The other straight gaits (jog, run and the backpedals) are not captured: `gait_curves.py` builds them from the
-joint angles measured in gait labs, with even, level steps and the player's own racket carry. The shuffle and the
+The shuffle and the
 crossover are single step cycles of match footage (a static court-level camera), listed in `GAITS` of
-`build_footwork_animations.py`. The printed cycle time and speed go into `base_animations_import.tres`, and the
-speed is the clip's place in the blend spaces of `player_animation_tree.tres`. The ready stance, the split
-step and the returns stand in the captured stance of a returner (`STANCE` in `build_player_animations.py`),
+`build_footwork_animations.py`. The printed cycle time and speed of a gait go into the game's import list
+(`base_animations_import.tres`, `between_points_import.tres`), and the
+speed is the clip's place in the blend spaces of `player_animation_tree.tres`. The ready stance and the split
+step stand in the captured stance of a returner (`STANCE` in `build_player_animations.py`),
 the ball bounce is one bounce of Djokovic's (`BOUNCE`).
