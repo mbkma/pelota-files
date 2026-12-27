@@ -56,8 +56,11 @@ def export_animation_set(animation_set):
         track.name = track.name[len(prefix) :]
     for obj in [obj for obj in bpy.data.objects if obj != rig]:
         bpy.data.objects.remove(obj)
-    _set_export_rate(rig)
     rig.animation_data.action = None
+    # The other animations of the file take gigabytes along.
+    kept = {strip.action for track in tracks for strip in track.strips}
+    bpy.data.batch_remove([action for action in bpy.data.actions if action not in kept])
+    _set_export_rate(rig)
     for pose_bone in rig.pose.bones:
         for constraint in pose_bone.constraints:
             constraint.mute = True

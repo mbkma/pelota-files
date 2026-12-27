@@ -9,16 +9,20 @@
 #   name     builds only the listed animations (without the g_ prefix)
 #   --save   saves the .blend; without it the file is left untouched (dry run)
 #
+# With player/stroke_versions.blend it builds the further versions of the strokes (VERSION_CAPTURES) instead.
+#
 # Then export them (export_player_assets.py). Their marker times are printed, for the game's
 # scenes/player/animations/base_animations_import.tres.
 #
-# The capture shows the body and the arms, but neither the wrist nor the racket. The racket is therefore
-# swung by keys (RACKET_SWINGS): in the forward swing the wrist lays back, so that the racket head drops
+# The capture shows the body and the arms, but neither the wrist nor the racket. The racket goes the way tracked
+# in the video (player/mocap/rackets, see tools/mocap/track_racket.py). Where there is none (volleys, derived strokes)
+# it is swung by keys (RACKET_SWINGS): in the forward swing the wrist lays back, so that the racket head drops
 # below the hand and trails it (the lag), whips around to square at contact and brushes up and over
 # after it. A slice comes down on the ball instead, its face open. A serve drops the racket behind the
 # back, leads with its edge and pronates through the contact.
 
 import os
+import re
 import sys
 
 import bpy
@@ -33,8 +37,13 @@ RATE = mocap.BAKE_RATE
 IDLE = "g_idle-loop"
 # Smoothing of the captured motion (frames at RATE): takes out the tracking jitter, not the swing
 CAPTURE_SMOOTHING = 1.0
-# Distance (m) from the wrist to the racket's sweet spot, for the printed stats
+# Distance (m) from the wrist to the racket's sweet spot
 RACKET_REACH = 0.52
+# Distance (m) from the wrist to the racket's tip, and how high above the ground the tip stays
+RACKET_LENGTH = 0.68
+RACKET_CLEARANCE = 0.06
+# Seconds the wrist takes from the finish it is tracked in to the clip's own
+WRIST_RELEASE = 0.6
 
 # Captured strokes: motion file, its stroke type, first and last frame and markers (s, from the video). A clip
 # must end before the video cuts to the next shot, or the player jumps into another pose at its end.
@@ -97,6 +106,52 @@ CAPTURES = {
     "jodar_serve": ("jodar_serve_1.npz", "serve", 0, 124, 1.700, 1.792),
     "dimitrov_backhand_one_handed": ("dimitrov_backhand_1.npz", "backhand", 0, None, 0.400, 0.589),
 }
+# More versions of the strokes, each player's own: "<player>_<stroke>_2" is another capture of the same stroke. They
+# are built into and exported from a file of their own (VERSION_FILE); so are the players who only have these.
+VERSION_FILE = "stroke_versions.blend"
+VERSION_CAPTURES = {
+    "sinner_forehand_2": ("sinner_forehand_2.npz", "forehand", 0, None, 1.200, 1.338),
+    "sinner_backhand_2": ("sinner_backhand_2.npz", "backhand", 0, None, 1.227, 1.367),
+    "sinner_serve_2": ("sinner_serve_2.npz", "serve", 0, None, 0.942, 1.033),
+    "alcaraz_forehand_2": ("alcaraz_forehand_2.npz", "forehand", 0, None, 1.167, 1.328),
+    "alcaraz_backhand_2": ("alcaraz_backhand_2.npz", "backhand", 0, None, 0.750, 0.878),
+    "alcaraz_serve_2": ("alcaraz_serve_2.npz", "serve", 0, None, 1.367, 1.458),
+    "zverev_forehand_2": ("zverev_forehand_2.npz", "forehand", 0, None, 1.077, 1.217),
+    "zverev_backhand_2": ("zverev_backhand_2.npz", "backhand", 0, None, 1.560, 1.700),
+    "zverev_serve_2": ("zverev_serve_2.npz", "serve", 0, None, 1.183, 1.267),
+    "shelton_forehand_2": ("shelton_forehand_2.npz", "forehand", 0, None, 1.310, 1.450),
+    "shelton_backhand_2": ("shelton_backhand_2.npz", "backhand", 0, None, 0.907, 1.043),
+    "shelton_serve_2": ("shelton_serve_2.npz", "serve", 0, None, 1.258, 1.350),
+    "medvedev_forehand_2": ("medvedev_forehand_2.npz", "forehand", 0, None, 0.583, 0.705),
+    "medvedev_backhand_2": ("medvedev_backhand_2.npz", "backhand", 0, None, 1.077, 1.217),
+    "medvedev_serve_2": ("medvedev_serve_2.npz", "serve", 0, None, 1.083, 1.167),
+    "cobolli_forehand_2": ("cobolli_forehand_2.npz", "forehand", 0, None, 0.983, 1.117),
+    "cobolli_backhand_2": ("cobolli_backhand_2.npz", "backhand", 0, None, 0.983, 1.117),
+    "cobolli_serve_2": ("cobolli_serve_2.npz", "serve", 0, None, 1.042, 1.133),
+    "cobolli_backhand_slice": ("cobolli_slice_1.npz", "slice", 0, None, 1.100, 1.208),
+    "cobolli_backhand_slice_2": ("cobolli_slice_2.npz", "slice", 0, None, 0.933, 1.033),
+    "djokovic_forehand_2": ("djokovic_forehand_3.npz", "forehand", 0, None, 0.933, 1.073),
+    "djokovic_backhand_2": ("djokovic_backhand_2.npz", "backhand", 0, None, 0.833, 0.983),
+    "djokovic_serve_2": ("djokovic_serve_2.npz", "serve", 0, None, 1.158, 1.250),
+    "tiafoe_forehand_2": ("tiafoe_forehand_2.npz", "forehand", 0, None, 0.950, 1.078),
+    "tiafoe_backhand_2": ("tiafoe_backhand_2.npz", "backhand", 0, None, 0.767, 0.908),
+    "tiafoe_serve_2": ("tiafoe_serve_2.npz", "serve", 0, None, 1.225, 1.317),
+    "auger_forehand": ("auger_forehand_1.npz", "forehand", 0, None, 0.683, 0.845),
+    "auger_forehand_2": ("auger_forehand_2.npz", "forehand", 0, None, 0.793, 0.933),
+    "auger_backhand": ("auger_backhand_1.npz", "backhand", 0, None, 0.950, 1.108),
+    "auger_backhand_2": ("auger_backhand_2.npz", "backhand", 0, None, 0.497, 0.633),
+    "auger_backhand_slice": ("auger_slice_1.npz", "slice", 0, None, 0.733, 0.833),
+    "auger_serve": ("auger_serve_1.npz", "serve", 0, None, 1.500, 1.592),
+    "auger_serve_2": ("auger_serve_2.npz", "serve", 0, None, 1.142, 1.233),
+    "deminaur_forehand": ("deminaur_forehand_1.npz", "forehand", 0, None, 0.883, 1.042),
+    "deminaur_forehand_2": ("deminaur_forehand_2.npz", "forehand", 0, None, 1.167, 1.305),
+    "deminaur_forehand_3": ("deminaur_forehand_3.npz", "forehand", 0, None, 0.807, 0.943),
+    "deminaur_backhand": ("deminaur_backhand_1.npz", "backhand", 0, None, 0.650, 0.800),
+    "deminaur_backhand_2": ("deminaur_backhand_2.npz", "backhand", 0, None, 0.917, 1.058),
+    "deminaur_serve": ("deminaur_serve_2.npz", "serve", 0, None, 1.267, 1.358),
+    "deminaur_serve_2": ("deminaur_serve_1.npz", "serve", 0, None, 1.387, 1.512),
+    "shelton_backhand_slice_2": ("shelton_slice_1.npz", "slice", 0, None, 1.077, 1.177),
+}
 # Strokes there is no footage of: the captured stroke whose body they have, and the share of its speed they are
 # swung at. The racket goes the way of their own stroke (RACKET_SWINGS).
 DERIVED = {
@@ -118,8 +173,10 @@ DERIVED = {
 # the stroke
 PLAYERS = (
     "djokovic", "sinner", "zverev", "medvedev", "alcaraz", "shelton", "fils", "cobolli", "tiafoe", "fritz", "jodar",
-    "dimitrov",
+    "dimitrov", "auger", "deminaur",
 )
+# The end of the name of a stroke's second, third ... version
+VERSION_SUFFIX = re.compile(r"_\d$")
 # Degrees a capture is turned by (clockwise from above): by itself a clip begins facing the net, which is wrong
 # for one that begins with the player turned already. The racket hand moves toward the net at contact.
 TURNS = {
@@ -151,6 +208,44 @@ TURNS = {
     "alcaraz_serve": -20.0,
     "jodar_serve": -20.0,
     "dimitrov_backhand_one_handed": -100.0,
+    "auger_forehand_2": 22.0,
+    "auger_backhand": -4.0,
+    "auger_backhand_2": -50.0,
+    "auger_backhand_slice": 72.0,
+    "auger_serve": -18.0,
+    "deminaur_forehand": 76.0,
+    "deminaur_backhand": -36.0,
+    "deminaur_serve": 16.0,
+    "deminaur_serve_2": 22.0,
+    "sinner_forehand_2": 6.0,
+    "sinner_backhand_2": 16.0,
+    "sinner_serve_2": 2.0,
+    "alcaraz_forehand_2": 38.0,
+    "alcaraz_backhand_2": -41.0,
+    "zverev_forehand_2": 18.0,
+    "auger_forehand": 37.0,
+    "alcaraz_serve_2": -8.0,
+    "zverev_serve_2": -22.0,
+    "shelton_forehand_2": 54.0,
+    "shelton_backhand_2": 6.0,
+    "shelton_serve_2": -10.0,
+    "shelton_backhand_slice_2": 100.0,
+    "medvedev_forehand_2": 60.0,
+    "medvedev_backhand_2": -8.0,
+    "medvedev_serve_2": -14.0,
+    "cobolli_forehand_2": 40.0,
+    "cobolli_backhand_2": 21.0,
+    "cobolli_serve_2": -30.0,
+    "cobolli_backhand_slice": 46.0,
+    "cobolli_backhand_slice_2": 99.0,
+    "djokovic_forehand_2": 66.0,
+    "djokovic_backhand_2": -4.0,
+    "djokovic_serve_2": 14.0,
+    "tiafoe_forehand_2": 14.0,
+    "tiafoe_backhand_2": -10.0,
+    "tiafoe_serve_2": -25.0,
+    "deminaur_forehand_2": 76.0,
+    "deminaur_forehand_3": 44.0,
 }
 # Seconds a clip takes from the ready stance into the capture, and how many of them are put in front of it (for a
 # capture beginning in the middle of the turn)
@@ -183,6 +278,35 @@ FROM_READY = {
     "alcaraz_backhand_slice": (0.35, 0.0),
     "fils_backhand_slice": (0.35, 0.0),
     "dimitrov_backhand_one_handed": (0.45, 0.25),
+    "sinner_forehand_2": (0.35, 0.00),
+    "sinner_backhand_2": (0.35, 0.00),
+    "alcaraz_forehand_2": (0.35, 0.00),
+    "alcaraz_backhand_2": (0.35, 0.00),
+    "zverev_forehand_2": (0.35, 0.00),
+    "zverev_backhand_2": (0.35, 0.00),
+    "shelton_forehand_2": (0.35, 0.00),
+    "shelton_backhand_2": (0.35, 0.00),
+    "medvedev_forehand_2": (0.36, 0.02),
+    "medvedev_backhand_2": (0.35, 0.00),
+    "cobolli_forehand_2": (0.35, 0.00),
+    "cobolli_backhand_2": (0.35, 0.00),
+    "cobolli_backhand_slice": (0.35, 0.00),
+    "cobolli_backhand_slice_2": (0.35, 0.00),
+    "djokovic_forehand_2": (0.35, 0.00),
+    "djokovic_backhand_2": (0.35, 0.00),
+    "tiafoe_forehand_2": (0.35, 0.00),
+    "tiafoe_backhand_2": (0.35, 0.00),
+    "auger_forehand": (0.35, 0.00),
+    "auger_forehand_2": (0.35, 0.00),
+    "auger_backhand": (0.35, 0.00),
+    "auger_backhand_2": (0.38, 0.10),
+    "auger_backhand_slice": (0.35, 0.00),
+    "deminaur_forehand": (0.35, 0.00),
+    "deminaur_forehand_2": (0.35, 0.00),
+    "deminaur_forehand_3": (0.35, 0.00),
+    "deminaur_backhand": (0.35, 0.00),
+    "deminaur_backhand_2": (0.35, 0.00),
+    "shelton_backhand_slice_2": (0.35, 0.00),
 }
 # Farthest (m) the player steps from where a clip begins until contact: the game plays the clips in place, and
 # what a stroke travels has to come back in its follow-through.
@@ -203,6 +327,20 @@ SERVES = {
     "fritz_serve": (0.283, (1.058, 1.333)),
     "jodar_serve": (0.867, (1.683, 1.983)),
 }
+VERSION_SERVES = {
+    "sinner_serve_2": (0.208, (0.933, 1.200)),
+    "alcaraz_serve_2": (0.417, (1.333, 1.667)),
+    "zverev_serve_2": (0.317, (1.167, 1.467)),
+    "shelton_serve_2": (0.550, (1.250, 1.550)),
+    "medvedev_serve_2": (0.150, (1.083, 1.367)),
+    "cobolli_serve_2": (0.325, (1.050, 1.333)),
+    "djokovic_serve_2": (0.333, (1.167, 1.450)),
+    "tiafoe_serve_2": (0.367, (1.233, 1.533)),
+    "auger_serve": (0.550, (1.483, 1.750)),
+    "auger_serve_2": (0.283, (1.150, 1.433)),
+    "deminaur_serve": (0.333, (1.267, 1.600)),
+    "deminaur_serve_2": (0.562, (1.400, 1.725)),
+}
 SERVE_JUMP_POINT = 30.0
 # Servers with a pinpoint stance: the seconds in which the back foot steps up to the front one (from the video).
 # The front foot stays where it is until the take-off, and so does the back foot of everybody else.
@@ -212,6 +350,16 @@ PINPOINT_STEPS = {
     "alcaraz_serve": (0.60, 0.85),
     "shelton_serve": (0.55, 0.83),
     "fils_serve": (1.20, 1.52),
+}
+VERSION_PINPOINT_STEPS = {
+    "alcaraz_serve_2": (0.667, 0.867),
+    "zverev_serve_2": (0.550, 0.800),
+    "shelton_serve_2": (0.600, 0.850),
+    "medvedev_serve_2": (0.550, 0.750),
+    "auger_serve": (0.800, 0.950),
+    "auger_serve_2": (0.450, 0.650),
+    "deminaur_serve": (0.683, 0.967),
+    "deminaur_serve_2": (0.825, 1.175),
 }
 # A server waits at ease: standing up on nearly straight legs (STAND_STRETCH of their length), the balls of the feet at
 # most STAND_WIDTH (m) apart. The captures begin when the player already sinks into the serve: it goes over into
@@ -236,31 +384,36 @@ RACKET_SWINGS = {
     "forehand": (
         1,
         (
-            (-0.34, None, None),
-            (-0.17, (0.45, 0.10, 0.88), (0.65, -0.65, -0.30)),
-            (-0.11, (0.42, -0.38, 0.82), (0.70, -0.60, -0.40)),
-            (-0.065, (0.62, -0.52, 0.58), (0.65, -0.35, -0.68)),
-            (-0.03, (0.86, -0.40, 0.28), (0.32, -0.16, -0.93)),
-            (0.0, (0.97, -0.18, -0.10), (-0.08, -0.08, -1.0)),
-            (0.03, (0.88, 0.18, -0.42), (-0.40, -0.14, -0.90)),
-            (0.07, (0.52, 0.66, -0.52), (-0.60, -0.16, -0.78)),
-            (0.13, (-0.10, 0.90, -0.42), (-0.72, -0.35, -0.58)),
-            (0.36, None, None),
+            (-0.4, None, None),
+            (-0.24, (0.69, 0.39, 0.61), (0.51, -0.86, -0.02)),
+            (-0.17, (0.36, 0.25, 0.90), (0.45, -0.89, 0.07)),
+            (-0.11, (-0.03, 0.02, 1.00), (0.39, -0.92, 0.03)),
+            (-0.065, (0.05, -0.35, 0.94), (0.40, -0.85, -0.34)),
+            (-0.03, (0.59, -0.59, 0.55), (0.30, -0.47, -0.83)),
+            (0.0, (0.94, -0.33, 0.09), (0.02, -0.19, -0.98)),
+            (0.03, (0.95, 0.17, -0.25), (-0.21, -0.22, -0.95)),
+            (0.07, (0.30, 0.70, -0.65), (-0.33, -0.57, -0.76)),
+            (0.12, (-0.88, 0.36, -0.31), (0.03, -0.61, -0.79)),
+            (0.18, (-0.84, -0.38, 0.38), (-0.16, -0.49, -0.86)),
+            (0.26, (-0.35, -0.56, 0.75), (-0.52, -0.55, -0.65)),
+            (0.55, None, None),
         ),
     ),
     "backhand": (
         -1,
         (
-            (-0.36, None, None),
-            (-0.18, (-0.40, 0.05, 0.90), (-0.65, -0.65, -0.30)),
-            (-0.11, (-0.45, -0.38, 0.80), (-0.70, -0.55, -0.40)),
-            (-0.065, (-0.66, -0.48, 0.56), (-0.62, -0.32, -0.70)),
-            (-0.03, (-0.88, -0.36, 0.26), (-0.30, -0.14, -0.93)),
-            (0.0, (-0.97, -0.18, -0.10), (0.08, -0.06, -1.0)),
-            (0.04, (-0.82, 0.18, -0.52), (0.50, -0.12, -0.85)),
-            (0.10, (-0.32, 0.66, -0.68), (0.72, -0.15, -0.66)),
-            (0.18, (0.35, 0.82, -0.40), (0.75, -0.35, -0.50)),
-            (0.42, None, None),
+            (-0.4, None, None),
+            (-0.24, (-0.36, 0.69, 0.62), (-0.92, -0.16, -0.36)),
+            (-0.17, (-0.27, 0.32, 0.91), (-0.96, -0.12, -0.24)),
+            (-0.11, (-0.15, -0.31, 0.94), (-0.93, -0.27, -0.24)),
+            (-0.065, (-0.43, -0.48, 0.77), (-0.75, -0.29, -0.59)),
+            (-0.03, (-0.83, -0.34, 0.44), (-0.41, -0.18, -0.90)),
+            (0.0, (-1.00, -0.09, 0.00), (0.01, -0.08, -1.00)),
+            (0.03, (-0.90, 0.20, -0.40), (0.40, -0.04, -0.92)),
+            (0.07, (-0.45, 0.52, -0.72), (0.85, 0.00, -0.53)),
+            (0.12, (-0.17, 0.79, -0.59), (0.99, 0.12, -0.12)),
+            (0.18, (-0.32, 0.85, -0.41), (0.88, 0.43, 0.20)),
+            (0.45, None, None),
         ),
     ),
     # The racket head falls from above the hand to below the ball and goes up through it: the finish is high
@@ -283,13 +436,13 @@ RACKET_SWINGS = {
     "backhand_slice": (
         -1,
         (
-            (-0.30, None, None),
-            (-0.15, (0.05, 0.80, 0.58), (-0.75, 0.40, -0.50)),
-            (-0.07, (-0.48, 0.62, 0.60), (-0.62, 0.30, -0.72)),
-            (-0.03, (-0.78, 0.48, 0.25), (-0.30, 0.28, -0.90)),
-            (0.0, (-0.92, 0.32, -0.12), (-0.05, 0.26, -0.96)),
-            (0.05, (-0.82, 0.10, -0.54), (0.40, 0.45, -0.78)),
-            (0.14, (-0.42, -0.08, -0.90), (0.45, 0.80, -0.35)),
+            (-0.3, None, None),
+            (-0.15, (0.13, 0.83, 0.55), (-0.35, 0.56, -0.75)),
+            (-0.07, (-0.08, 0.52, 0.85), (-0.52, 0.70, -0.48)),
+            (-0.03, (-0.73, 0.24, 0.64), (-0.51, 0.42, -0.75)),
+            (0.0, (-0.96, -0.16, 0.22), (-0.26, 0.29, -0.92)),
+            (0.05, (-0.69, -0.69, -0.22), (-0.07, 0.36, -0.93)),
+            (0.14, (-0.23, -0.72, -0.66), (-0.08, 0.69, -0.72)),
             (0.42, None, None),
         ),
     ),
@@ -308,15 +461,15 @@ RACKET_SWINGS = {
             (-0.525, (0.80, 0.50, -0.20), (-0.15, 0.00, -0.98)),
             (-0.425, (0.50, 0.85, -0.10), (-0.05, 0.00, -0.99)),
             (-0.325, (0.05, 0.98, 0.15), (0.20, 0.10, -0.97)),
-            (-0.225, (-0.32, 0.76, 0.55), (0.65, 0.05, -0.75)),
-            (-0.175, (-0.15, 0.10, 0.97), (0.90, 0.10, 0.10)),
-            (-0.13, (0.10, -0.85, 0.48), (0.92, 0.10, -0.10)),
-            (-0.09, (0.30, -0.88, 0.36), (0.88, 0.25, -0.30)),
-            (-0.05, (0.52, -0.05, 0.84), (0.82, 0.10, -0.50)),
-            (-0.02, (0.36, 0.82, 0.42), (0.55, 0.15, -0.80)),
-            (0.0, (0.12, 0.98, -0.06), (0.05, -0.08, -1.0)),
-            (0.03, (0.05, 0.72, -0.68), (-0.45, -0.60, -0.62)),
-            (0.08, (0.05, -0.20, -0.97), (-0.88, -0.40, 0.05)),
+            (-0.225, (-0.43, 0.74, 0.52), (0.25, 0.64, -0.72)),
+            (-0.175, (-0.75, 0.06, 0.66), (-0.45, 0.69, -0.57)),
+            (-0.13, (-0.49, -0.70, 0.52), (-0.83, 0.20, -0.52)),
+            (-0.09, (-0.19, -0.81, 0.55), (-0.90, -0.08, -0.42)),
+            (-0.05, (-0.57, -0.21, 0.80), (-0.82, 0.21, -0.53)),
+            (-0.02, (-0.54, 0.79, 0.29), (-0.27, 0.16, -0.95)),
+            (0.0, (-0.07, 0.99, -0.14), (0.03, -0.14, -0.99)),
+            (0.03, (0.31, 0.67, -0.68), (-0.15, -0.67, -0.73)),
+            (0.08, (0.36, -0.41, -0.84), (-0.75, -0.66, 0.00)),
             (0.30, None, None),
         ),
     ),
@@ -391,8 +544,8 @@ RACKET_SWINGS["zverev_serve"] = (
     + tuple(key for key in RACKET_SWINGS["serve"][1] if key[0] >= -0.225),
 )
 
-# Clips of a stroke for lower and higher balls (STROKE_HEIGHTS has the strokes with heights of their own): the racket hand's height (m) at contact, over
-# HEIGHT_KEYS (marker, seconds after it, share). Of a lowering the knees take KNEES_SHARE, at most
+# Clips of a stroke for lower and higher balls (STROKE_HEIGHTS has the strokes with heights of their own): how much
+# higher (m) the racket hand is at contact, over HEIGHT_KEYS (marker, seconds after it, share). Of a lowering the knees take KNEES_SHARE, at most
 # MAX_KNEE_BEND (m).
 HEIGHTS = {"": 0.0, "_down": -0.5, "_up": 0.3}
 STROKE_HEIGHTS = {
@@ -419,7 +572,35 @@ STROKE_HEIGHTS = {
     "shelton_backhand_drop": {"": -0.7, "_down": -1.1},
     "fils_backhand_slice": {"": -0.15, "_down": -0.6},
     "jodar_backhand": {"": 0.15, "_down": -0.3, "_up": 0.45},
+    # The top ten's versions, captured on higher or lower balls
+    "auger_forehand": {"": -0.4, "_down": -1.05, "_up": 0.0},
+    "deminaur_forehand": {"": -0.25, "_down": -0.9, "_up": 0.1},
+    "cobolli_forehand_2": {"": -0.3, "_down": -0.95, "_up": 0.05},
+    "auger_backhand_slice": {"": -0.2, "_down": -0.65},
+    "shelton_backhand_slice_2": {"": 0.2, "_down": -0.25},
+    "cobolli_backhand_slice": {"": 0.1, "_down": -0.3},
+    "cobolli_backhand_slice_2": {"": 0.0, "_down": -0.4},
+    "shelton_backhand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "alcaraz_forehand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "alcaraz_backhand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "zverev_backhand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "deminaur_forehand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "deminaur_forehand_3": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "deminaur_backhand": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "tiafoe_backhand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "medvedev_forehand_2": {"": 0.0, "_down": -0.65, "_up": 0.2},
+    "medvedev_backhand_2": {"": 0.0, "_down": -0.4, "_up": 0.4},
+    "deminaur_backhand_2": {"": 0.0, "_down": -0.4, "_up": 0.4},
+    "djokovic_backhand_2": {"": 0.0, "_down": -0.4, "_up": 0.4},
+    "shelton_forehand_2": {"": 0.0, "_down": -0.4, "_up": 0.4},
 }
+# The strokes with a tracked racket (see tools/mocap/track_racket.py) are fitted to these heights (m) of the racket's
+# sweet spot at contact instead: the captured one if it lies between them, or the nearer one.
+CONTACTS = {
+    "": {"": (0.85, 1.2), "_down": (0.6, 0.6), "_up": (1.55, 1.55)},
+    "backhand_slice": {"": (0.75, 1.05), "_down": (0.45, 0.45)},
+}
+CONTACT_PASSES = 4
 HEIGHT_KEYS = (("swing", -0.4, 0.0), ("swing", 0.0, 1.0), ("hit", 0.05, 1.0), ("hit", 0.45, 0.0))
 KNEES_SHARE = 0.5
 MAX_KNEE_BEND = 0.38
@@ -526,6 +707,10 @@ BOUNCE_HAND_DROP = 0.5
 # The lowest bone of the trunk above the hips
 TRUNK = "DEF-spine.001"
 
+ALL_CAPTURES = CAPTURES | VERSION_CAPTURES
+ALL_SERVES = SERVES | VERSION_SERVES
+ALL_PINPOINT_STEPS = PINPOINT_STEPS | VERSION_PINPOINT_STEPS
+
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :]
@@ -535,33 +720,35 @@ def main():
         for constraint in bone.constraints:
             constraint.mute = True
     rig = mr.Rig(rig_object)
+    versions = os.path.basename(bpy.data.filepath) == VERSION_FILE
 
     def needs(stroke):
-        return not wanted or any(name.startswith(stroke) for name in wanted)
+        return not wanted or any(re.match(stroke + r"(?!_\d)", name) for name in wanted)
 
     clips = {}
-    for stroke in CAPTURES:
-        if stroke not in SERVES and needs(stroke):
+    for stroke in VERSION_CAPTURES if versions else CAPTURES:
+        if stroke not in ALL_SERVES and needs(stroke):
             clips.update(_stroke(rig, stroke, *_capture(rig, stroke)))
-    for stroke in DERIVED:
+    for stroke in () if versions else DERIVED:
         if needs(stroke):
             clips.update(_stroke(rig, stroke, *_derived(rig, stroke)))
-    for name in SERVES:
+    for name in VERSION_SERVES if versions else SERVES:
         if needs(name):
             clips[name] = _serve(rig, name)
             clips[name + "_bounce"] = (
                 _serve_bounce(rig, clips[name][0]),
                 {"drop": BOUNCE_DROP - BOUNCE[1], "catch": BOUNCE_CATCH - BOUNCE[1]},
             )
-    clips["idle"] = (_idle(rig), {})
-    clips["ready"] = (_ready(rig), {})
-    for name, wait in WAITS.items():
-        if needs(name):
-            clips[name] = (_wait(rig, **wait), {})
-    for name, hops in HOPS.items():
-        if needs(name):
-            clips[name] = (_hop(rig, **hops), {})
-    clips["split_step"] = (_split_step(rig), {"land": SPLIT_STEP_LAND})
+    if not versions:
+        clips["idle"] = (_idle(rig), {})
+        clips["ready"] = (_ready(rig), {})
+        for name, wait in WAITS.items():
+            if needs(name):
+                clips[name] = (_wait(rig, **wait), {})
+        for name, hops in HOPS.items():
+            if needs(name):
+                clips[name] = (_hop(rig, **hops), {})
+        clips["split_step"] = (_split_step(rig), {"land": SPLIT_STEP_LAND})
     for name, (clip, markers) in clips.items():
         if wanted and name not in wanted:
             continue
@@ -573,7 +760,7 @@ def main():
 
 # A stroke's captured motion and its markers.
 def _capture(rig, stroke):
-    file, stroke_type, start, end, swing, hit = CAPTURES[stroke]
+    file, stroke_type, start, end, swing, hit = ALL_CAPTURES[stroke]
     path = os.path.join(FILES_ROOT, "player", "mocap", file)
     poses, markers = mocap.capture_poses(rig.object, path, stroke_type, start, end, swing, hit)
     clip = rig.clip_from_poses(poses)
@@ -647,37 +834,85 @@ def _derived(rig, stroke):
 
 # The stroke whose racket swing and heights `name` has (see PLAYERS).
 def _plain_name(name):
-    player, _, stroke = name.partition("_")
-    return (stroke if player in PLAYERS else name).removesuffix("_closed")
+    player, _, stroke = VERSION_SUFFIX.sub("", name).partition("_")
+    return (stroke if player in PLAYERS else VERSION_SUFFIX.sub("", name)).removesuffix("_closed")
 
 
 # The clips of a stroke: at every contact height, and its returns.
 def _stroke(rig, name, capture, markers):
     stroke = _plain_name(name)
     motions = {"": (capture, markers)}
-    if stroke in RETURNED_STROKES and not name.endswith("_closed"):
+    own_return = not name.endswith("_closed") and not VERSION_SUFFIX.search(name)
+    if stroke in RETURNED_STROKES and own_return:
         motions["_return"] = _return(rig, capture, markers)
     clips = {}
     for kind, (motion, motion_markers) in motions.items():
-        for suffix, height in STROKE_HEIGHTS.get(name, STROKE_HEIGHTS.get(stroke, HEIGHTS)).items():
-            clip = motion.copy()
-            face, keys = RACKET_SWINGS[stroke]
-            clip.swing_racket(_times(clip) - motion_markers["hit"], keys, face)
-            two_handed = stroke == "backhand"
-            _shift_contact(clip, motion_markers, height, two_handed)
-            clip.align_knees()
-            clip.limit_wrist()
-            if two_handed:
-                _hold_with_both_hands(rig, clip)
-            clip.spread_forearm_twist("DEF-hand.R")
-            if stroke in THROAT_STROKES:
-                _hold_throat(
-                    clip,
-                    motion_markers,
-                    ONE_HANDED_THROAT_KEYS if stroke == "backhand_one_handed" else THROAT_KEYS,
-                )
+        swung = motion.copy()
+        tracked = _swing_racket(rig, swung, name, stroke, motion_markers["hit"])
+        heights = STROKE_HEIGHTS.get(name, STROKE_HEIGHTS.get(stroke, HEIGHTS))
+        if tracked:
+            heights = CONTACTS.get(stroke, CONTACTS[""])
+        for suffix, height in heights.items():
+            if tracked:
+                clip = _stroke_to(rig, swung, stroke, motion_markers, height)
+            else:
+                clip = _stroke_at(rig, swung, stroke, motion_markers, height)
             clips[name + kind + suffix] = (clip, motion_markers)
     return clips
+
+
+# The stroke with the racket hand raised by `height` (m) at contact.
+def _stroke_at(rig, swung, stroke, markers, height):
+    clip = swung.copy()
+    two_handed = stroke == "backhand"
+    _shift_contact(clip, markers, height, two_handed)
+    clip.align_knees()
+    clip.lift_racket(RACKET_LENGTH, RACKET_CLEARANCE)
+    clip.limit_wrist()
+    if two_handed:
+        _hold_with_both_hands(rig, clip)
+    clip.spread_forearm_twist("DEF-hand.R")
+    if stroke in THROAT_STROKES:
+        _hold_throat(clip, markers, ONE_HANDED_THROAT_KEYS if stroke == "backhand_one_handed" else THROAT_KEYS)
+    return clip
+
+
+# The stroke meeting the ball between the heights `contact` (see CONTACTS). The wrist's limits turn the racket when the
+# arm is raised or lowered, so the height it comes to is measured and corrected.
+def _stroke_to(rig, swung, stroke, markers, contact):
+    hit = int(round(markers["hit"] * RATE))
+    height, target = 0.0, None
+    for _ in range(CONTACT_PASSES):
+        clip = _stroke_at(rig, swung, stroke, markers, height)
+        reached = clip.position("DEF-hand.R")[hit, 2] + clip.racket()[0][hit, 1] * RACKET_REACH
+        if target is None:
+            target = np.clip(reached, *contact)
+        if abs(target - reached) < 0.02:
+            break
+        height += target - reached
+    return clip
+
+
+# Swings the racket of the stroke `name` by the keys of `stroke`, and where the video shows it like the player did.
+# Returns whether it does.
+def _swing_racket(rig, clip, name, stroke, hit):
+    face, keys = RACKET_SWINGS[stroke]
+    times = _times(clip) - hit
+    clip.swing_racket(times, keys, face)
+    if name not in ALL_CAPTURES:
+        return False
+    file, stroke_type, start = ALL_CAPTURES[name][:3]
+    folder = os.path.join(FILES_ROOT, "player", "mocap")
+    path = os.path.join(folder, "rackets", file)
+    if not os.path.exists(path):
+        return False
+    track = np.load(path)
+    turn = mocap.capture_yaw(rig.object, os.path.join(folder, file), stroke_type, start)
+    turn -= np.radians(TURNS.get(name, 0.0))
+    turn = mr.axis_rotation(np.array([[0.0, 0.0, 1.0]]), np.array([turn]))[0]
+    rackets = mr.frame(track["shaft"] @ turn.T, track["normal"] @ turn.T * face)
+    clip.follow_racket(times, track["times"], rackets, track["weights"], WRIST_RELEASE)
+    return True
 
 
 # Puts the left hand on the racket's throat until the forward swing (`keys`, see THROAT_KEYS).
@@ -893,16 +1128,15 @@ def _stand_up(clip, share):
 
 def _serve(rig, name):
     clip, markers = _capture(rig, name)
-    toss, jump = SERVES[name]
-    _plant_feet(clip, jump[0], PINPOINT_STEPS.get(name))
+    toss, jump = ALL_SERVES[name]
+    _plant_feet(clip, jump[0], ALL_PINPOINT_STEPS.get(name))
     _stand_up(clip, 1.0 - mr.smoothstep(_times(clip) / (toss + STAND_LEAVE)))
     _jump(clip, *jump)
     clip.align_knees()
     # At ease until the arms go up for the toss
     clip.hang_shoulders(1.0 - mr.smoothstep(_times(clip) / toss))
     markers = {"toss": toss, "swing": markers["swing"], "hit": markers["hit"]}
-    face, keys = RACKET_SWINGS.get(name, RACKET_SWINGS["serve"])
-    clip.swing_racket(_times(clip) - markers["hit"], keys, face)
+    _swing_racket(rig, clip, name, name if name in RACKET_SWINGS else "serve", markers["hit"])
     clip.limit_wrist()
     clip.spread_forearm_twist("DEF-hand.R")
     return clip, markers
@@ -1193,10 +1427,13 @@ def _print_stats(name, clip, markers):
     line = "BUILT %-22s %.3f s  " % (name, (len(clip) - 1) / RATE)
     line += "  ".join("%s %.4f" % item for item in markers.items())
     if "hit" in markers:
+        hit = int(round(markers["hit"] * RATE))
         shaft, _ = clip.racket()
+        forearm = mr.to_game(clip.rotation(mr.FOREARM_TWIST["DEF-hand.R"])[:, :, 1])
+        angles = np.degrees(np.arccos(np.clip(np.sum(shaft * forearm, axis=1), -1.0, 1.0)))
+        print("ANGLES %s %s" % (name, " ".join("%.0f" % angle for angle in angles[max(hit - 21, 0) : hit + 34 : 2])))
         head = mr.to_game(clip.position("DEF-hand.R")) + shaft * RACKET_REACH
         speed = np.linalg.norm(np.gradient(head, 1.0 / RATE, axis=0), axis=1)
-        hit = int(round(markers["hit"] * RATE))
         near = slice(max(hit - 9, 0), hit + 1)
         line += "  contact %.2f m, lowest before %.2f m, 0.1 s after %.2f m, top speed %.1f m/s (%+.3f s), wrist %.0f deg" % (
             head[hit, 1],

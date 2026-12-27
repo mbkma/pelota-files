@@ -17,9 +17,8 @@ SOURCE = "player/player_djokovic.blend"
 ARMATURE = "Human.rigify.002"
 ACTIONS = (
     footwork.IDLE_ACTION,
-    "g_idle-loop",
     footwork.mocap.GRIP_ACTION,
-    footwork.mocap.STROKES["footwork"]["reference"],
+    *(stroke["reference"] for stroke in footwork.mocap.STROKES.values()),
 )
 MESHES = {"base": "Body", "shoes05": "Shoes", "male_casualsuit06": "Shirt", "m_swimming_trunks_01": "Shorts"}
 # Vertices of the body that are skin: the rest helps MakeHuman to fit clothes

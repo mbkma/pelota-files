@@ -32,6 +32,8 @@ pelota-files/    this repository
 | `sounds/commentary/commentary.txt` (what the TV commentators say) | `sounds/commentary/make_commentary.py` (Qwen3-TTS) | `assets/sounds/commentary/`, `scenes/match/commentary/commentary_library.tres` |
 | `sounds/freesound/sources/` (CC0 recordings, named by their number on freesound.org) | `sounds/freesound/make_sounds.py` | `assets/sounds/effects/ball/`, `steps/` and `crowd/` |
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
+| the baked crowd, written out by the game's `crowd_refiner.gd` | `blender -b --python tools/blender/make_crowd_levels.py` (levels of detail, caps, sitting on the seat), then `crowd_refiner.gd` again | `scenes/environments/crowd/characters/` |
+| - | `python court/props/make_towel_texture.py` | `assets/textures/props/us_open_towel.png` |
 
 The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html) with the MakeHuman
 system assets. The players' hair, brows, beards, caps and headbands need no assets: they are made by
@@ -88,12 +90,18 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
    motion factor is unknown, `tools/mocap/motion_fps.py` estimates it (from airborne phases, or the
    racket wrist's top speed). A video slowed down by repeating its frames moves in steps: give the clip
    with `--video`, which keeps one frame of each repeated picture, and the rate it was filmed at as `--fps`;
+   The repeats tell that rate: a video that shows every picture `n` times runs `n` times slower than one that shows
+   it once, so 30 fps with every picture four times is a 30 fps film at a quarter of its speed, and 60 fps with every
+   picture ten times a 60 fps film at a tenth;
 3. copy the `.npz` to `player/mocap/` and enter it in the tables of
    `tools/blender/build_player_animations.py`: the clip's frames and, best taken from the video, the
    `swing` (racket farthest back) and `hit` (ball on the strings) times. Then build all animations:
    `blender -b --factory-startup player/player_djokovic.blend --python tools/blender/build_player_animations.py -- --save`.
-   The capture shows neither the wrist nor the racket: `RACKET_SWINGS` there keys the racket (the lag and
-   drop before contact, the brush up after it). The script also makes the clips for higher and lower balls,
+   The capture shows neither the wrist nor the racket. `tools/mocap/track_racket.py <stroke> --overlay <folder>` tracks
+   the racket in the video, works out how it was held in every frame and writes `player/mocap/rackets/`: with that the
+   build gives the player's wrist its own lag, whip and finish. Look at the pictures it draws (yellow: found, orange:
+   guessed). Strokes without it are keyed by `RACKET_SWINGS`. Run it before the build, and again when `TURNS`
+   or `hit` change much. The build also makes the clips for higher and lower balls,
    the returns, the split step, the ready stance and the ball bounce (`g_*_built`);
    A stroke of a certain player is named `<player>_<stroke>`, one in a closed stance `<stroke>_closed`; both have
    the racket swing and heights of `<stroke>`. A capture that begins with the
@@ -105,6 +113,13 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
    `<player>_strokes_import.tres`): export one with `-- <player>`; all clips in one set take too much memory. A new
    clip also goes into the game's `player_animations.tres`, both stroke selects of
    `player_animation_tree.tres` and, with its stroke types, the `stroke_clips` of `model.tscn`.
+
+Further versions of a stroke are named `<player>_<stroke>_2`, `_3` and entered in `VERSION_CAPTURES` (and
+`VERSION_SERVES`, `VERSION_PINPOINT_STEPS`). They are built into `player/stroke_versions.blend`, a small file of its own
+(`make_animation_file.py`): run the build script with that file. It also holds all strokes of Auger-Aliassime and
+de Minaur. Its sets are `stroke_versions`, `auger` and `deminaur`. In the game, the clips of a second version have the
+`version` 1 in the player's stroke style, and the serve's bounce goes into `version_bounces`. The returns are only built
+for the first version.
 
 End a clip (`CAPTURES`) before the video cuts to the next shot, or the player jumps at the end of the stroke.
 

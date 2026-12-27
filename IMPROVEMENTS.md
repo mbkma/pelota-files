@@ -104,6 +104,11 @@ far depends on how far the ball misses the swing (`Player._stretch_for_ball()`).
 A one-handed backhand is captured (from Dimitrov) and swung by all nine players who hit one. Everyone
 without strokes of their own swings those of a player of the same playing style
 (`RosterBuilder.STROKE_STYLES`).
+The top ten hit their forehands, backhands and serves in two or three captured versions, one picked for every ball
+(`StrokeClip.version`).
+The racket of nearly every captured forehand, backhand, slice and serve follows the one tracked in its video
+(`tools/mocap/track_racket.py`): the head trails the hand until just before contact, whips through the ball and wraps
+around the body in the finish. The other strokes swing the average of the tracked ones.
 
 - Left: sharper close-ups for the faces, and a serve and a forehand of their own for more players.
 

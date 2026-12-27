@@ -25,9 +25,9 @@ RACKET_NORMAL = np.array([-0.987, -0.105, 0.119])
 FOREARM_TWIST_SHARE = 0.6
 # The wrist bends at most about WRIST_LIMIT (degrees); beyond WRIST_FREE of it the limit sets in softly. What
 # is missing the handle turns in the grip, at most GRIP_SLIP (degrees).
-WRIST_LIMIT = 68.0
-WRIST_FREE = 0.6
-GRIP_SLIP = 24.0
+WRIST_LIMIT = 78.0
+WRIST_FREE = 0.65
+GRIP_SLIP = 28.0
 RACKET_ATTACHMENT = "DEF-attachment.hand.R"
 # Distance (m) of the knee from the line from hip to ankle between which its direction starts to matter
 KNEE_BEND = (0.02, 0.07)
@@ -408,6 +408,35 @@ class Clip:
         weight = smoothstep((times - key_times[0]) / (key_times[1] - key_times[0]))
         weight *= 1.0 - smoothstep((times - key_times[-2]) / (key_times[-1] - key_times[-2]))
         self.set_rotation("DEF-hand.R", slerp(self.rotation("DEF-hand.R"), target, weight))
+
+    # Swings the racket like the one tracked in the video: its orientations `rackets` (see frame(), armature space) at
+    # `track_times`, each with the share `weights` it is followed with. Before them the clip keeps its own; after the
+    # last one seen the wrist stays as it is and goes back to the clip's own within `release` seconds.
+    def follow_racket(self, times, track_times, rackets, weights, release):
+        index = np.clip(np.searchsorted(track_times, times) - 1, 0, len(track_times) - 2)
+        share = (times - track_times[index]) / (track_times[index + 1] - track_times[index])
+        share = np.clip(share, 0.0, 1.0)
+        target = slerp(rackets[index], rackets[index + 1], share) @ frame(RACKET_SHAFT, RACKET_NORMAL).T
+        weight = np.interp(times, track_times, weights, left=0.0, right=0.0)
+        last = np.flatnonzero((times <= track_times[weights > 0.9].max()) & (weight > 0.9)).max()
+        forearm = self.rotation(FOREARM_TWIST["DEF-hand.R"])
+        target[last:] = forearm[last:] @ (forearm[last].T @ target[last])
+        weight[last:] = 1.0 - smoothstep((times[last:] - times[last]) / release)
+        self.set_rotation("DEF-hand.R", slerp(self.rotation("DEF-hand.R"), target, weight))
+
+    # Keeps the tip of the racket, `length` (m) from the wrist, at least `clearance` (m) above the ground.
+    def lift_racket(self, length, clearance):
+        shaft = to_blender(self.racket()[0])
+        lowest = (clearance - self.position("DEF-hand.R")[:, 2]) / length
+        rise = lowest - shaft[:, 2]
+        if rise.max() <= 0.0:
+            return
+        soft = 0.06
+        rise = smoothed(soft * np.logaddexp(0.0, rise / soft) * (rise > -4.0 * soft), 1.0)
+        up = np.clip(shaft[:, 2] + rise, -0.98, 0.98)
+        flat = normalized(shaft * [1.0, 1.0, 0.0])
+        lifted = flat * np.sqrt(1.0 - up**2)[:, None] + up[:, None] * np.array([0.0, 0.0, 1.0])
+        self.turn("DEF-hand.R", rotation_between(shaft, lifted))
 
     # Keys the clip into the action `name` (replacing one of the same name) in an NLA track of that name,
     # `rate` frames per second.

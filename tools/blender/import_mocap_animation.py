@@ -310,10 +310,7 @@ def retarget(
 
     # Place and turn the clip like the reference's first frame.
     reference_world = reference_first_pose["__world__"]
-    reference_left = reference_world["DEF-thigh.L"].to_translation() - reference_world["DEF-thigh.R"].to_translation()
-    first_root = Matrix(global_rots[0, 0].tolist())
-    clip_left = first_root @ (smpl_rest[SMPL_LEFT_HIP] - smpl_rest[SMPL_RIGHT_HIP])
-    yaw = Matrix.Rotation(_yaw(reference_left) - _yaw(clip_left), 3, "Z")
+    yaw = Matrix.Rotation(_clip_yaw(rest_joints, global_rots[0, 0], reference_world), 3, "Z")
 
     hip_height_rig = rest["DEF-thigh.L"].to_translation().z
     hip_height_smpl = (smpl_rest[SMPL_LEFT_HIP].z + smpl_rest[SMPL_RIGHT_HIP].z) / 2.0
@@ -387,6 +384,21 @@ def _racket_head_in_hand(bones, rest, pose):
         point = rest[parent].inverted() @ rest[bone.name] @ pose[bone.name] @ point
         bone = bone.parent
     return point.to_3d()
+
+
+# Angle (rad) a clip beginning with the pelvis rotation `first_root` is turned by to begin like the reference.
+def _clip_yaw(rest_joints, first_root, reference_world):
+    reference_left = reference_world["DEF-thigh.L"].to_translation() - reference_world["DEF-thigh.R"].to_translation()
+    clip_left = Matrix(first_root.tolist()) @ (Vector(rest_joints[SMPL_LEFT_HIP]) - Vector(rest_joints[SMPL_RIGHT_HIP]))
+    return _yaw(reference_left) - _yaw(clip_left)
+
+
+# The same angle for a motion file captured from a stroke (see capture_poses).
+def capture_yaw(rig, motion_path, stroke_name, start=0):
+    motion = np.load(motion_path)
+    reference = bpy.data.actions[STROKES[stroke_name]["reference"]]
+    world = _evaluate(rig, reference, reference.frame_range[0])["__world__"]
+    return _clip_yaw(motion["rest_joints"], motion["global_rots"][start, 0], world)
 
 
 def _yaw(vector):
