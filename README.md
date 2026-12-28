@@ -33,7 +33,8 @@ pelota-files/    this repository
 | `sounds/freesound/sources/` (CC0 recordings, named by their number on freesound.org) | `sounds/freesound/make_sounds.py` | `assets/sounds/effects/ball/`, `steps/` and `crowd/` |
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
 | the baked crowd, written out by the game's `crowd_refiner.gd` | `blender -b --python tools/blender/make_crowd_levels.py` (levels of detail, caps, sitting on the seat), then `crowd_refiner.gd` again | `scenes/environments/crowd/characters/` |
-| - | `python court/props/make_towel_texture.py` | `assets/textures/props/us_open_towel.png` |
+| - | `python logos/make_tour_logos.py <pelota folder>` | `scenes/environments/us_open/tour_logos.png`, `scenes/environments/venues/*/boards.png` |
+| - | `python court/props/make_towel_texture.py` | `assets/textures/props/us_open_towel.png`, `scenes/environments/venues/*/towel.png` |
 
 The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html) with the MakeHuman
 system assets. The players' hair, brows, beards, caps and headbands need no assets: they are made by
