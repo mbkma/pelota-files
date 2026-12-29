@@ -355,11 +355,19 @@ FOLLOW_CUTS = {
 # Volleys and drop shots stop soon after contact: they go over into the ready stance until this many seconds after it.
 RECOVER_TIME = 0.9
 FOLLOW_BLEND = 0.25
+# Strokes that end as captured, with the racket swung by keys of their own: Medvedev finishes his forehand high over
+# the head and lets it go from there, without a follow-through around the body.
+AS_CAPTURED = {"medvedev_forehand": "forehand_high", "medvedev_forehand_2": "forehand_high"}
+# Seconds after contact a serve ends at, landed and with the racket down across the body, and the seconds before that
+# in which it comes to rest: from there the game takes the player into whatever comes next.
+SERVE_END = 0.52
+SERVE_REST = 0.2
 FOLLOW_BONES = (
     "DEF-spine", "DEF-spine.001", "DEF-spine.003", "DEF-upper_arm.R", "DEF-upper_arm.L", "DEF-forearm.R", "DEF-forearm.L",
 )
-# The game plays a stroke in place: the way the player went into the ball is taken back while they recover, from
-# this many seconds after contact on (before, the weight is still going forward).
+# The way the player went into the ball is taken back while they recover, from this many seconds after contact on
+# (before, the weight is still going forward). A serve and a stroke that ends as captured end sooner: there the game
+# lets the player go on from where they are.
 COME_BACK_FROM = 0.35
 # The serves: seconds the ball leaves the tossing hand at, and the server takes off and lands at in the video:
 # the capture keeps the feet on the ground. The time in the air gives the jump's height; the toes point down by
@@ -448,6 +456,22 @@ RACKET_SWINGS = {
             (0.18, (-0.84, -0.38, 0.38), (-0.16, -0.49, -0.86)),
             (0.26, (-0.35, -0.56, 0.75), (-0.52, -0.55, -0.65)),
             (0.55, None, None),
+        ),
+    ),
+    # Up and over the head
+    "forehand_high": (
+        1,
+        (
+            (-0.34, None, None),
+            (-0.17, (0.45, 0.10, 0.88), (0.65, -0.65, -0.30)),
+            (-0.11, (0.42, -0.38, 0.82), (0.70, -0.60, -0.40)),
+            (-0.065, (0.62, -0.52, 0.58), (0.65, -0.35, -0.68)),
+            (-0.03, (0.86, -0.40, 0.28), (0.32, -0.16, -0.93)),
+            (0.0, (0.97, -0.18, -0.10), (-0.08, -0.08, -1.0)),
+            (0.03, (0.88, 0.18, -0.42), (-0.40, -0.14, -0.90)),
+            (0.07, (0.52, 0.66, -0.52), (-0.60, -0.16, -0.78)),
+            (0.13, (-0.10, 0.90, -0.42), (-0.72, -0.35, -0.58)),
+            (0.36, None, None),
         ),
     ),
     "backhand": (
@@ -613,12 +637,14 @@ WRIST_MODELS = {
     "forehand": ("federer_forehand", (0.02, 0.17)),
     "backhand": ("backhand", (0.05, 0.18)),
     "backhand_one_handed": ("federer_backhand_one_handed", (0.05, 0.18)),
+    # Its track turns over before the trophy position
+    "zverev_serve_2": ("federer_serve_0", (-0.90, -0.60)),
 }
 # Strokes whose tracked racket makes the wrist turn far more than in the clear videos (over 270 degrees on the way to the
 # ball instead of 170 to 200): their wrist works like Djokovic's from the take-back on.
 CALM_WRIST = ("forehand", (-0.95, -0.60))
 CALM_WRISTS = (
-    "medvedev_forehand", "medvedev_forehand_2", "alcaraz_forehand", "fritz_forehand", "sinner_forehand",
+    "alcaraz_forehand", "fritz_forehand", "sinner_forehand",
     "djokovic_forehand_2", "deminaur_forehand", "deminaur_forehand_3",
 )  # fmt: skip
 WRIST_MODEL_END = (0.65, 1.0)
@@ -628,6 +654,21 @@ SQUARE_TIME = 0.08
 NOT_SQUARED = ("alcaraz_forehand",)
 # Seconds around contact the racket is not led around the body in: it goes where the ball is
 CLEAR_PAUSE = (-0.12, 0.08)
+
+# A swing is one round movement: what the captures, the racket tracks, the joins between them and the way around the body
+# leave of hooks and jerks is taken out. Seconds from contact between which the swing keeps all its quickness (SWING_CORE;
+# in a serve from the racket's drop on), the seconds it takes from there to its calm parts (before and after), and the shortest wave (s) that
+# is left in either.
+SWING_CORE = (-0.13, 0.05)
+SERVE_CORE = (-0.26, 0.06)
+SWING_FADE = (0.30, 0.18)
+SWING_WAVES = (0.10, 0.60)
+# The shortest wave (s) that is left in the pelvis' way
+PELVIS_WAVE = 0.35
+# The same once the racket was led around the body
+CORNER_WAVE = 0.30
+# Degrees the wrist may bend past its limit in a rounded swing
+WRIST_TOLERANCE = 6.0
 
 # Clips of a stroke for lower and higher balls (STROKE_HEIGHTS has the strokes with heights of their own): how much
 # higher (m) the racket hand is at contact, over HEIGHT_KEYS (marker, seconds after it, share). Of a lowering the knees take KNEES_SHARE, at most
@@ -685,9 +726,13 @@ CONTACTS = {
     "": {"": (0.85, 1.2), "_down": (0.6, 0.6), "_up": (1.55, 1.55)},
     "backhand_slice": {"": (0.75, 1.05), "_down": (0.45, 0.45)},
 }
-CONTACT_PASSES = 4
+CONTACT_PASSES = 7
 HEIGHT_KEYS = (("swing", -0.4, 0.0), ("swing", 0.0, 1.0), ("hit", 0.05, 1.0), ("hit", 0.45, 0.0))
 KNEES_SHARE = 0.5
+# How much of the forearm's lean on a higher or lower ball the racket takes part in: the first of these that keeps the
+# wrist from bending farther than TURNING_BEND (degrees), where it would have to turn over
+RACKET_LEANS = (0.0, 0.2, 0.4, 0.6)
+TURNING_BEND = 115.0
 MAX_KNEE_BEND = 0.38
 
 # One-handed backhands: the left hand holds the racket's throat (THROAT_REACH (m) from the right wrist, along
@@ -905,6 +950,8 @@ def _derived(rig, stroke):
 
 # The stroke with its whole follow-through (see FOLLOW_THROUGHS).
 def _followed_through(rig, clip, name, stroke, hit):
+    if name in AS_CAPTURED:
+        return clip
     if name in FOLLOW_CUTS:
         clip = clip.sampled(np.arange(int(round((hit + FOLLOW_CUTS[name] + FOLLOW_BLEND) * RATE))))
     after = (len(clip) - 1) / RATE - hit
@@ -954,6 +1001,7 @@ def _follow_model(rig, name):
         if name in ALL_SERVES:
             _jump(clip, *ALL_SERVES[name][1])
         _swing_racket(rig, clip, name, _plain_name(name), markers["hit"])
+        clip.limit_wrist()
         _follow_models[name] = (clip, markers["hit"])
     return _follow_models[name]
 
@@ -978,7 +1026,8 @@ def _stroke(rig, name, capture, markers):
     stroke = _plain_name(name)
     _swing_racket(rig, capture, name, stroke, markers["hit"])
     capture = _followed_through(rig, capture, name, stroke, markers["hit"])
-    _come_back(capture, markers["hit"])
+    if name not in AS_CAPTURED:
+        _come_back(capture, markers["hit"])
     swung = capture.copy()
     tracked = _swing_racket(rig, swung, name, stroke, markers["hit"])
     heights = STROKE_HEIGHTS.get(name, STROKE_HEIGHTS.get(stroke, HEIGHTS))
@@ -1002,7 +1051,7 @@ def _stroke_at(rig, swung, stroke, markers, height):
     clip.align_knees()
     clip.lift_racket(RACKET_LENGTH, RACKET_CLEARANCE)
     clip.limit_wrist()
-    _clear_racket(clip, markers["hit"])
+    _round_swing(clip, markers["hit"])
     if two_handed:
         _hold_with_both_hands(rig, clip, markers["hit"])
     clip.spread_forearm_twist("DEF-hand.R")
@@ -1012,26 +1061,44 @@ def _stroke_at(rig, swung, stroke, markers, height):
 
 
 # The stroke meeting the ball between the heights `contact` (see CONTACTS). The wrist's limits turn the racket when the
-# arm is raised or lowered, so the height it comes to is measured and corrected.
+# arm is raised or lowered, so the height it comes to is measured and corrected, between the nearest ones below and above.
 def _stroke_to(rig, swung, stroke, markers, contact):
     hit = int(round(markers["hit"] * RATE))
     height, target = 0.0, None
+    best = below = above = None
     for _ in range(CONTACT_PASSES):
         clip = _stroke_at(rig, swung, stroke, markers, height)
         reached = clip.position("DEF-hand.R")[hit, 2] + clip.racket()[0][hit, 1] * RACKET_REACH
         if target is None:
             target = np.clip(reached, *contact)
-        if abs(target - reached) < 0.02:
+        miss = target - reached
+        if best is None or abs(miss) < best[0]:
+            best = (abs(miss), clip)
+        if abs(miss) < 0.02:
             break
-        height += target - reached
-    return clip
+        if miss > 0.0:
+            below = (height, miss)
+        else:
+            above = (height, miss)
+        if below and above:
+            share = np.clip(below[1] / (below[1] - above[1]), 0.15, 0.85)
+            height = below[0] + (above[0] - below[0]) * share
+        else:
+            height += miss
+    if best[0] > 0.05:
+        print("contact misses its height by %.2f m" % best[0])
+    return best[1]
 
 
 # Swings the racket of the stroke `name` by the keys of `stroke`, and where a video shows it like the player did (or the
 # one the stroke takes its racket from, see RACKET_REFERENCES). Returns whether there is such a video.
 def _swing_racket(rig, clip, name, stroke, hit):
+    if name in AS_CAPTURED:
+        face, keys = RACKET_SWINGS[AS_CAPTURED[name]]
+        clip.swing_racket(_times(clip) - hit, keys, face)
+        return True
     tracked = _follow_track(rig, clip, name, stroke, hit)
-    model_name, begin = CALM_WRIST if name in CALM_WRISTS else WRIST_MODELS.get(stroke, (name, None))
+    model_name, begin = CALM_WRIST if name in CALM_WRISTS else WRIST_MODELS.get(name, WRIST_MODELS.get(stroke, (name, None)))
     if model_name != name:
         model, model_hit = _follow_model(rig, model_name)
         times = _times(clip) - hit
@@ -1045,9 +1112,33 @@ def _swing_racket(rig, clip, name, stroke, hit):
 
 # Leads the racket around the body before and after contact.
 def _clear_racket(clip, hit):
+    clip.clear_racket(_away_from_contact(clip, hit))
+
+
+def _away_from_contact(clip, hit):
     times = _times(clip) - hit
-    share = 1.0 - mr.smoothstep((times - CLEAR_PAUSE[0] + 0.1) / 0.1) * mr.smoothstep((CLEAR_PAUSE[1] + 0.1 - times) / 0.1)
-    clip.clear_racket(share)
+    return 1.0 - mr.smoothstep((times - CLEAR_PAUSE[0] + 0.1) / 0.1) * mr.smoothstep((CLEAR_PAUSE[1] + 0.1 - times) / 0.1)
+
+
+# Makes the swing one round movement (see SWING_CORE) that leads the racket around the body.
+def _round_swing(clip, hit, core=SWING_CORE):
+    times = _times(clip) - hit
+    away = np.maximum((core[0] - times) / SWING_FADE[0], (times - core[1]) / SWING_FADE[1])
+    quick, calm = np.log(SWING_WAVES)
+    waves = np.exp(quick + (calm - quick) * mr.smoothstep(away)) * RATE
+    clip.round_swing(waves, PELVIS_WAVE * RATE)
+    _clear_racket(clip, hit)
+    if clip.wrist_bend().max() > mr.WRIST_LIMIT + WRIST_TOLERANCE:
+        clip.limit_wrist(_away_from_contact(clip, hit))
+    # What that leaves of corners
+    clip.round_swing(np.minimum(waves, CORNER_WAVE * RATE), CORNER_WAVE * RATE)
+
+
+# The clip ending at `end` (s), slowing down to rest there over the last `rest` seconds.
+def _ended(clip, end, rest):
+    times = np.arange(int(round(end * RATE)) + 1) / RATE
+    late = np.maximum(times - (end - rest), 0.0)
+    return clip.sampled(np.minimum((times - late * late / (2.0 * rest)) * RATE, len(clip) - 1))
 
 
 # The racket of _swing_racket as keyed or tracked.
@@ -1105,7 +1196,14 @@ def _shift_contact(clip, markers, height, two_handed):
     if height < 0.0:
         _bend_knees(clip, min(MAX_KNEE_BEND, -height * KNEES_SHARE) * weight)
     for arm, hand in zip(arms, hands):
+        before = clip.position(arm[2]) - clip.position(arm[1])
         clip.reach(arm, hand)
+        lean = mr.rotation_between(before, clip.position(arm[2]) - clip.position(arm[1]))
+        held = clip.rotation(arm[2])
+        for share in RACKET_LEANS:
+            clip.set_rotation(arm[2], mr.slerp(held, lean @ held, share))
+            if clip.wrist_bend(arm[2]).max() < TURNING_BEND:
+                break
 
 
 # Lowers the pelvis by `depth` and moves it to the right by `sway` (m, per frame), the feet staying where they are.
@@ -1141,8 +1239,8 @@ def _hold_with_both_hands(rig, clip, hit):
         clip.set_rotation("DEF-hand.L", rotation @ turn)
         clip.reach(mr.LEFT_ARM, target + hold)
         target = clip.position("DEF-hand.L") - hold
-    # The hands settled closer to the body: the racket is led around it once more, and the left hand follows.
-    _clear_racket(clip, hit)
+    # The hands settled closer to the body: the swing is rounded once more, and the left hand follows.
+    _round_swing(clip, hit)
     rotation = clip.rotation("DEF-hand.R")
     hold = rotation @ offset
     clip.set_rotation("DEF-hand.L", rotation @ turn)
@@ -1267,9 +1365,9 @@ def _serve(rig, name):
     markers = {"toss": toss, "swing": markers["swing"], "hit": markers["hit"]}
     _swing_racket(rig, clip, name, name if name in RACKET_SWINGS else "serve", markers["hit"])
     clip = _followed_through(rig, clip, name, "serve", markers["hit"])
-    _come_back(clip, markers["hit"])
+    clip = _ended(clip, markers["hit"] + SERVE_END, SERVE_REST)
     clip.limit_wrist()
-    _clear_racket(clip, markers["hit"])
+    _round_swing(clip, markers["hit"], SERVE_CORE)
     clip.spread_forearm_twist("DEF-hand.R")
     return clip, markers
 

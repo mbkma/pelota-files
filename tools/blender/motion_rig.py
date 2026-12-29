@@ -6,7 +6,7 @@
 
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Quaternion
 
 RIG_NAME = "game-rig"
 ROOT = "DEF-spine"
@@ -29,6 +29,13 @@ WRIST_LIMIT = 78.0
 WRIST_FREE = 0.65
 GRIP_SLIP = 28.0
 RACKET_ATTACHMENT = "DEF-attachment.hand.R"
+# The bones that swing, from the waist to the racket, but for the hands
+SWING_BONES = (
+    "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-spine.004", "DEF-spine.005", "DEF-spine.006",
+    "DEF-shoulder.R", "DEF-upper_arm.R", "DEF-upper_arm.R.001", "DEF-forearm.R", "DEF-forearm.R.001",
+    "DEF-shoulder.L", "DEF-upper_arm.L", "DEF-upper_arm.L.001", "DEF-forearm.L", "DEF-forearm.L.001",
+    RACKET_ATTACHMENT,
+)  # fmt: skip
 # Distance (m) of the knee from the line from hip to ankle between which its direction starts to matter
 KNEE_BEND = (0.02, 0.07)
 # The body the racket has to stay clear of: capsules from bone to bone (or `up` (m) from a bone on), their radius (m), and
@@ -49,8 +56,8 @@ RACKET_MARGIN = 0.02
 # How reluctantly the hand turns (per rad^2) and moves (per m^2) to get the racket clear, the rounds it takes, and how
 # many frames the way around the body is spread over
 CLEAR_COSTS = (0.10, 0.35)
-CLEAR_ROUNDS = 12
-CLEAR_SMOOTHING = 2.5
+CLEAR_ROUNDS = 40
+CLEAR_SMOOTHING = 6.0
 # Farthest an IK stretches a limb, as a share of its length
 MAX_STRETCH = 0.995
 
@@ -151,6 +158,30 @@ def smoothed(values, sigma):
     kernel /= kernel.sum()
     padded = np.concatenate([np.repeat(values[:1], radius, 0), values, np.repeat(values[-1:], radius, 0)])
     return sum(weight * padded[i : i + len(values)] for i, weight in enumerate(kernel))
+
+
+# The matrix (frames x frames) that turns values per frame into the roundest curve through them: detail quicker than
+# `waves` frames (per frame of the curve) is taken out, without delay. Where `waves` is short the curve stays with the
+# values, and it goes over from there with neither a corner nor a jerk (least squares with a penalty on the third
+# difference).
+def rounding(waves):
+    waves = np.asarray(waves, dtype=float)
+    # Standing still before and after, or the ends would shoot on
+    still = int(np.ceil(waves.max()))
+    count = len(waves) + 2 * still
+    weights = (2.0 * np.pi / np.pad(waves, still, mode="edge")) ** 6
+    third = np.diff(np.eye(count), 3, axis=0)
+    held = np.pad(np.eye(len(waves)), ((still, still), (0, 0)), mode="edge")
+    return np.linalg.solve(third.T @ third + np.diag(weights), weights[:, None] * held)[still : count - still]
+
+
+# Rotations (frames x 3 x 3) going the roundest way: `rounder` is of rounding().
+def rounded_rotations(matrices, rounder):
+    quaternions = np.array([Matrix(matrix.tolist()).to_quaternion() for matrix in matrices])
+    turned = np.sign(np.sum(quaternions[1:] * quaternions[:-1], axis=1))
+    quaternions[1:] *= np.cumprod(np.where(turned == 0.0, 1.0, turned))[:, None]
+    quaternions = normalized(rounder @ quaternions)
+    return np.array([Quaternion(quaternion).to_matrix() for quaternion in quaternions])
 
 
 # Name of the bone on the other side of the body.
@@ -353,14 +384,14 @@ class Clip:
         cosine = np.sum(self.rotation(hand)[:, :, 1] * self.rotation(FOREARM_TWIST[hand])[:, :, 1], axis=1)
         return np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0)))
 
-    # Keeps the racket wrist within its range (see WRIST_LIMIT).
-    def limit_wrist(self):
+    # Keeps the racket wrist within its range (see WRIST_LIMIT), by `share` (per frame).
+    def limit_wrist(self, share=1.0):
         hand, forearm = self.rotation("DEF-hand.R"), self.rotation(FOREARM_TWIST["DEF-hand.R"])
         bend = np.radians(self.wrist_bend())
         limit = np.radians(WRIST_LIMIT)
         free = limit * WRIST_FREE
         limited = np.where(bend > free, free + (limit - free) * np.tanh((bend - free) / (limit - free)), bend)
-        excess = smoothed(bend - limited, 1.0)
+        excess = smoothed(bend - limited, 1.0) * share
         axis = normalized(np.cross(hand[:, :, 1], forearm[:, :, 1]))
         racket = self.rotation(RACKET_ATTACHMENT)
         slip = np.radians(GRIP_SLIP) * np.tanh(excess / np.radians(GRIP_SLIP))
@@ -476,6 +507,27 @@ class Clip:
         target = slerp(rotation_between(model_forearm, forearm) @ held, held, square)
         self.set_rotation("DEF-hand.R", slerp(self.rotation("DEF-hand.R"), target, share))
 
+    # Makes the body, the arms and the racket go in one round movement (see rounding(), `waves` per frame; the pelvis keeps
+    # what is slower than `pelvis_wave` frames). The feet stay where they are.
+    def round_swing(self, waves, pelvis_wave):
+        legs = (LEFT_LEG, RIGHT_LEG)
+        feet = [(self.position(leg[2]), self.rotation(leg[2])) for leg in legs]
+        i = self.rig.index[ROOT]
+        rounder, pelvis_rounder = rounding(waves), rounding(np.minimum(waves, pelvis_wave))
+        self.basis[:, i] = rounded_rotations(self.basis[:, i], pelvis_rounder)
+        self.root = pelvis_rounder @ self.root
+        for leg, (position, rotation) in zip(legs, feet):
+            self.set_rotation(leg[2], rotation)
+            self.reach(leg, position)
+        # The hands against the forearm: its second half only takes part of their turn, and may jump with them
+        arms = (RIGHT_ARM, LEFT_ARM)
+        held = [np.swapaxes(self.rotation(arm[1]), -1, -2) @ self.rotation(arm[2]) for arm in arms]
+        for name in SWING_BONES:
+            i = self.rig.index[name]
+            self.basis[:, i] = rounded_rotations(self.basis[:, i], rounder)
+        for arm, hand in zip(arms, held):
+            self.set_rotation(arm[2], self.rotation(arm[1]) @ rounded_rotations(hand, rounder))
+
     # Leads the racket around the body where it would go through it, by `share` (per frame).
     def clear_racket(self, share):
         turned, moved = np.zeros((2, len(self), 3))
@@ -507,7 +559,7 @@ class Clip:
             costs = np.diag([CLEAR_COSTS[0]] * 3 + [CLEAR_COSTS[1]] * 3)
             system = np.einsum("fpi,fpj->fij", slopes, slopes) + costs
             step = np.linalg.solve(system, np.einsum("fpi,fp->fi", slopes, inside)[..., None])[..., 0]
-            step = smoothed(step, CLEAR_SMOOTHING) * 1.4
+            step = smoothed(step, CLEAR_SMOOTHING) * share[:, None] * 1.4
             angle = np.linalg.norm(step[:, :3], axis=1)
             self.turn("DEF-hand.R", axis_rotation(normalized(step[:, :3]), angle))
             self.reach(RIGHT_ARM, hand + step[:, 3:])

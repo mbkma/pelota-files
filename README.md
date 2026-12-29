@@ -127,7 +127,11 @@ End a clip (`CAPTURES`) before the video cuts to the next shot, or the player ju
 matches cut earlier: those strokes go on like the one in `FOLLOW_THROUGHS` of the same kind, whose video shows all of it, from
 the pose most alike. `MODEL_CAPTURES` are captures only used for that, like an older one of Federer's serve that runs on until he
 has landed. The way the player goes into the ball stays until `COME_BACK_FROM` after contact, so the weight goes
-over onto the front foot; only then is it taken back, as the game plays the strokes in place.
+over onto the front foot; only then is it taken back.
+
+Two kinds end sooner, and where the player is by then; the game lets them go on from there. Strokes in `AS_CAPTURED` stay the way
+they were captured, without another player's follow-through, like Medvedev's forehand, which ends high over the head. Serves end
+`SERVE_END` after contact, landed and with the racket down across the body, and come to rest over `SERVE_REST`.
 
 **Slow-motion videos** show the racket best. The two-handed backhands of all players swing the racket like Djokovic's and the
 one-handed ones like Federer's (`RACKET_REFERENCES`), as match footage is too blurred around contact; `OWN_RACKETS` lists strokes
@@ -139,6 +143,12 @@ the trophy position of a serve, and from the contact of a groundstroke, the wris
 stroke, relative to the player's own forearm (`WRIST_MODELS`). `CALM_WRISTS` lists forehands that take the whole wrist from
 Djokovic's, because their own turned too much. A racket that would still cut through the body is led around it
 (`clear_racket()` of `motion_rig.py`), and `FOLLOW_CUTS` leaves a capture early whose hands end up at the neck.
+
+**One round movement.** What is left of hooks and jerks (from the tracks, the joins and the way around the body) is taken out
+at the end (`_round_swing`): away from contact only slow waves stay in the swing, at contact it keeps all its quickness
+(`SWING_CORE`, `SWING_WAVES`). Clips for high and low balls let the racket lean with the forearm where the wrist would have to
+turn over otherwise (`RACKET_LEANS`). After a change, look at the swing path in the animation viewer: it has to be one round
+curve at all three heights.
 
 A server's feet stay planted until the take-off: in the platform stance both of them, in the pinpoint stance
 (`PINPOINT_STEPS`: when the back foot moves, from the video) the front one, which the back one steps up to. Every serve
@@ -160,7 +170,7 @@ in (`return_*`, `WAITS`) and the bounces on the toes in a rally (`rally_hop`, `H
 weight from foot to foot before a return (`player/mocap/medvedev_wait_1.npz`).
 Which one a player has is its `return_style` in the game (`scenes/player/resources/return_styles`).
 
-The walk, the jog, the run and the backpedals come from optical motion capture with markers, the
+The backpedals come from optical motion capture with markers, the
 [CMU motion capture database](http://mocap.cs.cmu.edu): `gait_strides.py` averages several strides of a take into one
 even cycle, mirrors half of it onto the other side, sets the posture (`STRAIGHT_GAITS` in `build_footwork_animations.py`: the lean, how
 far the feet are apart and the arms off the body), puts the shoes straight and plants the feet, whose way under the body gives the speed. Captures from video hold the shoulders pulled up: `hang_shoulders()` of `motion_rig.py` lets
@@ -170,7 +180,7 @@ What the players do between the points lives in a small file of its own, `player
 (started with `make_animation_file.py`): `player_djokovic.blend` takes 6 GB of memory to open. Build and export with
 
     blender -b --factory-startup player/between_points.blend --python tools/blender/build_reaction_animations.py -- [name ...] --save
-    blender -b --factory-startup player/between_points.blend --python tools/blender/build_footwork_animations.py -- walk jog run walk_backward run_backward --save
+    blender -b --factory-startup player/between_points.blend --python tools/blender/build_footwork_animations.py -- walk jog run walk_backward run_backward shuffle_left shuffle_right crossover_left crossover_right --save
     blender -b --python tools/blender/export_player_assets.py -- between_points
 
 The clips are listed in the game's `between_points_import.tres`. Most reactions take only the trunk, the head and the
@@ -182,10 +192,11 @@ The poses of the ball kids and `take_ball`, the server taking a ball out of the 
 
 GVHMR needs 6 GB: run nothing else that is large beside it.
 
-The shuffle and the
-crossover are single step cycles of match footage (a static court-level camera), listed in `GAITS` of
-`build_footwork_animations.py`. The printed cycle time and speed of a gait go into the game's import list
-(`base_animations_import.tres`, `between_points_import.tres`), and the
+The walk, the jog, the run, the shuffle and the crossover (a run sideways, the hips turned) are loops from
+[Mixamo](https://www.mixamo.com) (FBX, 30 fps, not "In Place"), converted with `tools/blender/mixamo_to_npz.py`; the last two
+are listed in `GAITS` of `build_footwork_animations.py`. The crossover's cycle time is entered longer and its speed lower than
+recorded (the same stride), so that it takes over from the shuffle at 3.6 m/s. The printed cycle time and speed of a gait go into the game's import list
+(`between_points_import.tres`), and the
 speed is the clip's place in the blend spaces of `player_animation_tree.tres`. The ready stance and the split
 step stand in the captured stance of a returner (`STANCE` in `build_player_animations.py`),
 the ball bounce is one bounce of Djokovic's (`BOUNCE`).

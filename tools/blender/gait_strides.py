@@ -40,9 +40,12 @@ CORRECTION_SMOOTHING = 0.02
 # Further: `neck` is how far (degrees) the neck leans ahead, `arms_hang` whether the arms keep hanging as captured however
 # the trunk is straightened, `arm_swing` how many times farther than captured they swing, `elbows` how far (degrees) the
 # elbows are straightened, and `taller` how much (m) higher the hips are carried, which straightens the legs.
+# `contact_height` is the height (m) a foot is on the ground below: a walk rolls over the tip of the shoe, which dips lower than
+# the standing sole.
 def build(
     clip, strides, frames, backward=False, lean=5.0, look_down=0.0, apart=0.06, arms_out=0.0, neck=None,
     arms_hang=False, arm_swing=1.0, elbows=0.0, taller=0.0,
+    contact_height=CONTACT_HEIGHT,
 ):  # fmt: skip
     wanted = np.array([0.0, 1.0 if backward else -1.0, 0.0])
     share = np.linspace(0.0, 1.0, frames)
@@ -75,7 +78,7 @@ def build(
     _swing_arms(cycle, arm_swing, elbows)
     _hold_arms_out(cycle, arms_out)
     _place_apart(cycle, apart)
-    contacts, length = _plant_feet(cycle, wanted, np.mean(lengths), taller)
+    contacts, length = _plant_feet(cycle, wanted, np.mean(lengths), taller, contact_height)
     return starting_at(cycle, _touchdown(contacts["L"])), np.mean(times), length
 
 
@@ -177,13 +180,13 @@ def _pitch_foot(cycle, side, angles):
 
 
 # Which frames a foot is on the ground in, and the speed (m a frame) its lowest point slides over it with.
-def _contact(points, stride):
+def _contact(points, stride, contact_height=CONTACT_HEIGHT):
     period = len(points) - 1
     slide = (np.roll(points[:-1], -1, axis=0) - np.roll(points[:-1], 1, axis=0)) / 2.0
     slide = np.concatenate([slide, slide[:1]]) + stride / period
     height = points[..., 2] - points[..., 2].min()
     slow = np.linalg.norm(slide[..., :2], axis=2) < CONTACT_SLIDE * np.linalg.norm(stride) / period
-    contact = ((height < CONTACT_HEIGHT) & slow).any(axis=1)
+    contact = ((height < contact_height) & slow).any(axis=1)
     # One stance: the longest run of frames, small gaps closed
     ring = np.concatenate([contact[:-1]] * 3)
     for gap in range(1, 5):
@@ -205,19 +208,19 @@ def _around(values, sigma):
 
 # Plants the feet of a cycle traveling in the direction `wanted`, about `length` (m) far. Returns when each foot is on the
 # ground, and how far the cycle travels.
-def _plant_feet(cycle, wanted, length, taller=0.0):
+def _plant_feet(cycle, wanted, length, taller=0.0, contact_height=CONTACT_HEIGHT):
     period = len(cycle) - 1
     contacts = {}
     for _ in range(6):
         slides = []
         for side in FEET:
-            contact, slide = _contact(_sole(cycle, side)[0], wanted * length)
+            contact, slide = _contact(_sole(cycle, side)[0], wanted * length, contact_height)
             slides.append((slide[contact] @ wanted).mean() * period)
         length -= np.mean(slides)
     stride = wanted * length
     for side in FEET:
         points, pitch = _sole(cycle, side)
-        contact, _ = _contact(points, stride)
+        contact, _ = _contact(points, stride, contact_height)
         order = (np.arange(period) + _touchdown(contact)) % period
         stance = order[: contact[:-1].sum()]
         middle = stance[len(stance) * 3 // 10 : len(stance) * 6 // 10 + 1]
@@ -228,7 +231,7 @@ def _plant_feet(cycle, wanted, length, taller=0.0):
     cycle.move_root(np.array([0.0, 0.0, taller - ground]))
     for side, leg in FEET.items():
         points, _ = _sole(cycle, side)
-        contact, slide = _contact(points, stride)
+        contact, slide = _contact(points, stride, contact_height)
         contacts[side] = contact
         start, count = _touchdown(contact), contact[:-1].sum()
         order = (np.arange(period) + start) % period

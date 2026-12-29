@@ -41,11 +41,7 @@
 				"return_tall_built",
 				"rally_hop_built",
 				"split_step_built",
-				"serve_bounce_built",
-				"shuffle_left_built",
-				"shuffle_right_built",
-				"crossover_left_built",
-				"crossover_right_built"
+				"serve_bounce_built"
 			]
 		},
 		"sinner": {
@@ -443,6 +439,10 @@
 				"run_built",
 				"walk_backward_built",
 				"run_backward_built",
+				"shuffle_left_built",
+				"shuffle_right_built",
+				"crossover_left_built",
+				"crossover_right_built",
 				"fist_pump_built",
 				"roar_built",
 				"hang_head_built",

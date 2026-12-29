@@ -1,9 +1,8 @@
 # Builds the player's footwork as actions (NLA tracks) of the game rig: the walk, the jog, the run and the steps back from
-# strides recorded in a motion capture studio (gait_strides.py), the side shuffle and the crossover step from the motion
-# captured from match play (player/mocap/*.npz).
+# strides recorded in a motion capture studio or loops from Mixamo (gait_strides.py), the side shuffle and the crossover (a
+# run sideways) from loops from Mixamo (mixamo_to_npz.py).
 #
-# Usage (from the project root; the straight gaits are in player/between_points.blend, the others in
-# player/player_djokovic.blend):
+# Usage (from the project root):
 #   blender -b --factory-startup player/between_points.blend \
 #       --python tools/blender/build_footwork_animations.py -- [--save] name ...
 #
@@ -13,7 +12,7 @@
 # Then export them (export_player_assets.py). The printed cycle time and speed of a gait go into the game's import
 # settings (scenes/player/animations/*_import.tres): the game plays the cycles as fast as the player runs.
 #
-# A gait captured from match play is one cycle of a capture, from touchdown to touchdown of the left foot. The cycle is
+# A gait to the side is one cycle of its motion, from touchdown to touchdown of the left foot. The cycle is
 # closed (the difference between the last and the first pose is spread over it), brought to CYCLE_LENGTH, and the feet are
 # put still on the ground while they carry the player. The travel is taken out.
 
@@ -40,21 +39,19 @@ FEET = {"L": mr.LEFT_LEG, "R": mr.RIGHT_LEG}
 # The captured gaits: motion file, whether it is mirrored, the touchdowns of the left foot (s in the motion) that
 # begin and end the cycle, the direction it travels in relative to where the player faces (degrees clockwise from
 # the net), its speed (m/s), and the shares of the cycle each foot is on the ground at (`contacts`), read from the
-# video. "upright" straightens the trunk, "side_upright" takes out some of its lean to where it goes (degrees).
+# motion. "upright" straightens the trunk, "side_upright" takes out some of its lean to where it goes (degrees).
 SHUFFLE = {
-    "file": "djokovic_rally_1.npz",
-    "touchdowns": (1.817, 2.157),
-    "contacts": {"L": (0.0, 0.45), "R": (0.68, 1.10)},
-    "speed": 2.3,
-    "upright": 10.0,
+    "file": "mixamo_sidestep.npz",
+    "touchdowns": (0.5333, 1.0667),
+    "contacts": {"L": (-0.02, 0.50), "R": (0.63, 1.05)},
+    "speed": 2.46,
+    "upright": 26.0,
 }
 CROSSOVER = {
-    "file": "djokovic_rally_1.npz",
-    "touchdowns": (1.433, 1.817),
-    "contacts": {"L": (0.0, 0.56), "R": (0.63, 1.10)},
-    "speed": 3.2,
-    "upright": 12.0,
-    "side_upright": 14.0,
+    "file": "mixamo_strafe.npz",
+    "touchdowns": (0.6667, 1.3333),
+    "contacts": {"L": (0.38, 0.70), "R": (0.85, 1.25)},
+    "speed": 4.7,
 }
 GAITS = {
     "shuffle_left": {**SHUFFLE, "heading": -90.0},
@@ -63,16 +60,17 @@ GAITS = {
     "crossover_right": {**CROSSOVER, "heading": 90.0, "mirror": True},
 }
 
-# The gaits straight ahead and back, of the CMU database: motion file, its strides (s, from one step of the left foot to
+# The gaits straight ahead and back, of the CMU database and Mixamo: motion file, its strides (s, from one step of the left foot to
 # its next), what the arms do ("walk" and "run" swing them and carry the racket by CARRY, "ready" holds it in front, moving
 # along a little (READY_ARMS)), and the posture and direction (see gait_strides.build)
 STRAIGHT_GAITS = {
-    "walk": ("cmu_35_01.npz", ((0.05, 1.183), (1.183, 2.300)), "walk", {
-        "lean": 2.0, "look_down": 3.0, "neck": 14.0, "apart": 0.1, "arms_out": 5.0, "arms_hang": True, "arm_swing": 2.0,
-        "elbows": 8.0, "taller": 0.022,
+    "walk": ("mixamo_walk.npz", ((1.0333, 2.0667),), "walk", {
+        "lean": 2.0, "look_down": 3.0, "neck": 14.0, "apart": 0.08, "arms_out": 1.0, "arms_hang": True, "arm_swing": 0.65,
+        "elbows": 12.0,
+        "contact_height": 0.065,
     }),
-    "jog": ("cmu_16_36.npz", ((0.642, 1.442),), "run", {"lean": 6.0, "apart": 0.1, "arms_out": 12.0}),
-    "run": ("cmu_16_55.npz", ((0.842, 1.442),), "run", {"lean": 11.0, "apart": 0.095, "arms_out": 12.0}),
+    "jog": ("mixamo_jog.npz", ((0.8333, 1.6667),), "run", {"lean": 6.0, "apart": 0.1, "arms_out": 1.0, "arm_swing": 0.85}),
+    "run": ("mixamo_run.npz", ((0.7, 1.4),), "run", {"lean": 11.0, "apart": 0.095, "arms_out": 1.0, "arm_swing": 0.8}),
     "walk_backward": (
         "cmu_143_39.npz", ((2.400, 3.033), (3.033, 3.633)), "ready", {"lean": 9.0, "apart": 0.1, "backward": True},
     ),
