@@ -39,7 +39,22 @@
  ],
  "auger-aliassime": [
   {
-   "file": "auger-aliassime_head_2026.png"
+   "file": "auger-aliassime_head_2026.png",
+   "use": "shape"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    187,
+    21,
+    1716,
+    1778
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:F%C3%A9lix_Auger-Aliassime_(2023_DC_Open)_01_(cropped).jpg",
+   "title": "1920-Félix Auger-Aliassime (2023 DC Open) 01 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/F%C3%A9lix_Auger-Aliassime_%282023_DC_Open%29_01_%28cropped%29.jpg/1920px-F%C3%A9lix_Auger-Aliassime_%282023_DC_Open%29_01_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
   }
  ],
  "cobolli": [
@@ -60,7 +75,36 @@
  ],
  "djokovic": [
   {
-   "file": "djokovic_head_2026.png"
+   "file": "djokovic_head_2026.png",
+   "use": "shape"
+  },
+  {
+   "author": "James Boyes from UK",
+   "box": [
+    0,
+    33,
+    960,
+    1411
+   ],
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Novak_Djokovic_Eastbourne_tennis_2017-12-2_(35456277672)_(cropped)_2.jpg",
+   "title": "960-Novak Djokovic Eastbourne tennis 2017-12-2 (35456277672) (cropped) 2.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Novak_Djokovic_Eastbourne_tennis_2017-12-2_%2835456277672%29_%28cropped%29_2.jpg/960px-Novak_Djokovic_Eastbourne_tennis_2017-12-2_%2835456277672%29_%28cropped%29_2.jpg",
+   "use": "paint"
+  },
+  {
+   "author": "François GOGLINS",
+   "box": [
+    227,
+    788,
+    1339,
+    2026
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-open_de_tennis-31-5-17-Roland_Garros-Novak_Djokovic-03.jpg",
+   "title": "1920-Paris-FR-75-open de tennis-31-5-17-Roland Garros-Novak Djokovic-03.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Paris-FR-75-open_de_tennis-31-5-17-Roland_Garros-Novak_Djokovic-03.jpg/1920px-Paris-FR-75-open_de_tennis-31-5-17-Roland_Garros-Novak_Djokovic-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
   }
  ],
  "federer": [
@@ -87,7 +131,8 @@
  ],
  "francisco-cerundolo": [
   {
-   "file": "cerundolo_head_2025.png"
+   "file": "cerundolo_head_2025.png",
+   "use": "both"
   }
  ],
  "fritz": [
@@ -146,7 +191,22 @@
  ],
  "lehecka": [
   {
-   "file": "lehecka_head_2026.png"
+   "file": "lehecka_head_2026.png",
+   "use": "shape"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    1576,
+    619,
+    2432,
+    1669
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ji%C5%99%C3%AD_Lehe%C4%8Dka_(2023_US_Open)_05.jpg",
+   "title": "3840-Jiří Lehečka (2023 US Open) 05.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Ji%C5%99%C3%AD_Lehe%C4%8Dka_%282023_US_Open%29_05.jpg/3840px-Ji%C5%99%C3%AD_Lehe%C4%8Dka_%282023_US_Open%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
   }
  ],
  "medvedev": [
@@ -185,12 +245,56 @@
  ],
  "mensik": [
   {
-   "file": "mensik_head_2026_uso.png"
+   "file": "mensik_head_2026_uso.png",
+   "use": "shape"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    1581,
+    619,
+    2940,
+    2095
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jakub_Men%C5%A1%C3%ADk_(2023_US_Open)_22.jpg",
+   "title": "3840-Jakub Menšík (2023 US Open) 22.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_22.jpg/3840px-Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    1055,
+    426,
+    2286,
+    1798
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jakub_Men%C5%A1%C3%ADk_(2023_US_Open)_21.jpg",
+   "title": "3840-Jakub Menšík (2023 US Open) 21.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_21.jpg/3840px-Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
   }
  ],
  "nakashima": [
   {
-   "file": "nakashima_head_2026_uso.png"
+   "file": "nakashima_head_2026_uso.png",
+   "use": "shape"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    0,
+    0,
+    1280,
+    1645
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brandon_Nakashima_(2024_DC_Open)_01_(cropped).jpg",
+   "title": "1280-Brandon Nakashima (2024 DC Open) 01 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Brandon_Nakashima_%282024_DC_Open%29_01_%28cropped%29.jpg/1280px-Brandon_Nakashima_%282024_DC_Open%29_01_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
   }
  ],
  "paul": [
@@ -269,6 +373,21 @@
    "title": "3840-Frances Tiafoe (2025 DC Open) 04.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Frances_Tiafoe_%282025_DC_Open%29_04.jpg/3840px-Frances_Tiafoe_%282025_DC_Open%29_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "use": "paint"
+  }
+ ],
+ "tien": [
+  {
+   "author": "Hameltion",
+   "box": [
+    1074,
+    318,
+    2008,
+    1342
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Learner_Tien_(2025_DC_Open)_01.jpg",
+   "title": "3840-Learner Tien (2025 DC Open) 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Learner_Tien_%282025_DC_Open%29_01.jpg/3840px-Learner_Tien_%282025_DC_Open%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   }
  ],
  "zverev": [

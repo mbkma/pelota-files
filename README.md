@@ -121,6 +121,15 @@ Further versions of a stroke are named `<player>_<stroke>_2`, `_3` and entered i
 de Minaur. Its sets are `stroke_versions`, `auger` and `deminaur`. In the game, the clips of a second version have the
 `version` 1 in the player's stroke style, and the serve's bounce goes into `version_bounces`.
 
+Newer captures are entered in `SECOND_VERSION_CAPTURES` (and `SECOND_VERSION_SERVES`) and are built into
+`player/stroke_versions_2.blend`, which only holds the rig and these strokes: a build or an export takes seconds. Name the strokes
+after `--save` to build just those. `DERIVED` strokes are built in the file of the stroke they come from.
+
+**Running strokes** (`RUNNING`, the player `running`) are hit without stopping. The camera follows such a player, so convert them with
+`gvhmr_to_npz.py --level <seconds>`, which keeps the feet at the height of the ground; the build then lets the player run on the
+spot, as the game moves them. In the game they are clips with the stance `RUNNING` in `model.tscn`, swung by everyone; players
+with `one_handed_backhand` in their stroke style leave out the two-handed one.
+
 End a clip (`CAPTURES`) before the video cuts to the next shot, or the player jumps at the end of the stroke.
 
 **Follow-through.** Record a stroke until the player is back in the ready position, about 1.1 s after contact. Most videos of

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Draws the boards of the tournaments that are not the US Open: atlases laid out like
-sponsor_logos.png (see UsOpenLogos.RECTS), without sponsors: one with the game's own name, and one
-for each stadium in scenes/environments/venues with the tournament's name in plain lettering and an
-emblem drawn here (not the tournaments' own logos, which are protected).
+sponsor_logos.png (see UsOpenLogos.RECTS), without real sponsors: one with the game's own name (on
+the training courts), one for each Grand Slam stadium in scenes/environments/venues with the
+tournament's name in plain lettering and an emblem drawn here (not the tournaments' own logos, which
+are protected), and one for each smaller tournament with its name, its emblem and the sponsors made
+up for the career mode.
 
     python make_tour_logos.py <pelota folder>
 
-Needs Pillow. Writes scenes/environments/us_open/tour_logos.png and
-scenes/environments/venues/*/boards.png into the game.
+Needs Pillow. Writes scenes/environments/us_open/tour_logos.png,
+scenes/environments/venues/*/boards.png, and venues/tour/boards/*.png and venues/tour/towel.png into
+the game.
 """
 import math
 import re
@@ -48,16 +51,58 @@ VENUES = {
     "roland_garros": ("ROLAND-GARROS", "1891", "PARIS", "COURT PHILIPPE-CHATRIER", "clay"),
     "australian_open": ("AUSTRALIAN OPEN", "1905", "MELBOURNE", "ROD LAVER ARENA", "sun"),
 }
+# The smaller tournaments: name, place, and the emblem
+TOUR = {
+    "adelaide_trophy": ("ADELAIDE TROPHY", "ADELAIDE", "sun"),
+    "atlanta_trophy": ("ATLANTA TROPHY", "ATLANTA", "star"),
+    "barcelona_cup": ("BARCELONA CUP", "BARCELONA", "wave"),
+    "berlin_cup": ("BERLIN CUP", "BERLIN", "grass"),
+    "bratislava_challenger": ("BRATISLAVA CHALLENGER", "BRATISLAVA", "tower"),
+    "buenos_aires_cup": ("BUENOS AIRES CUP", "BUENOS AIRES", "sun"),
+    "canberra_challenger": ("CANBERRA CHALLENGER", "CANBERRA", "star"),
+    "chengdu_trophy": ("CHENGDU TROPHY", "CHENGDU", "leaf"),
+    "concepcion_challenger": ("CONCEPCI\u00d3N CHALLENGER", "CONCEPCI\u00d3N", "wave"),
+    "dallas_trophy": ("DALLAS TROPHY", "DALLAS", "star"),
+    "estoril_trophy": ("ESTORIL TROPHY", "ESTORIL", "wave"),
+    "geneva_trophy": ("GENEVA TROPHY", "GENEVA", "wave"),
+    "gstaad_trophy": ("GSTAAD TROPHY", "GSTAAD", "peaks"),
+    "lyon_challenger": ("LYON CHALLENGER", "LYON", "tower"),
+    "madrid_masters": ("MADRID MASTERS", "MADRID", "clay"),
+    "mallorca_trophy": ("MALLORCA TROPHY", "MALLORCA", "sun"),
+    "miami_masters": ("MIAMI MASTERS", "MIAMI", "sun"),
+    "montpellier_trophy": ("MONTPELLIER TROPHY", "MONTPELLIER", "tower"),
+    "munich_challenger": ("MUNICH CHALLENGER", "MUNICH", "peaks"),
+    "nottingham_challenger": ("NOTTINGHAM CHALLENGER", "NOTTINGHAM", "leaf"),
+    "phoenix_challenger": ("PHOENIX CHALLENGER", "PHOENIX", "sun"),
+    "prague_challenger": ("PRAGUE CHALLENGER", "PRAGUE", "tower"),
+    "rotterdam_cup": ("ROTTERDAM CUP", "ROTTERDAM", "wave"),
+    "season_finals": ("SEASON FINALS", "TURIN", "star"),
+    "shanghai_masters": ("SHANGHAI MASTERS", "SHANGHAI", "tower"),
+    "split_challenger": ("SPLIT CHALLENGER", "SPLIT", "wave"),
+    "tokyo_cup": ("TOKYO CUP", "TOKYO", "peaks"),
+    "toronto_masters": ("TORONTO MASTERS", "TORONTO", "leaf"),
+    "vienna_trophy": ("VIENNA TROPHY", "VIENNA", "tower"),
+    "winnipeg_challenger": ("WINNIPEG CHALLENGER", "WINNIPEG", "leaf"),
+    "olympic_tournament": ("OLYMPIC TOURNAMENT", "OLYMPIC PARK", "leaf"),
+    "nations_cup": ("NATIONS CUP", "VALENCIA", "star"),
+}
+# The sponsors of the career mode (see career_rules.tres), in turn on the boards for sponsors
+SPONSORS = ["KESTREL", "MERIDIAN", "ZEST", "VOLTADE", "AURUM & FINCH", "OSTARA"]
+SPONSOR_BOARDS = [
+    "chase", "emirates", "american_express", "wilson", "evian", "chubb", "deloitte", "argenx",
+    "fage", "ihg", "ticketmaster", "cadillac", "polo", "espn",
+]
 EMBLEMS = {"us_open", "us_open_finals", "cadillac_crest", "polo_pony"}
 
 
 def venue_texts(name, year, place, court):
     """What is written instead of each logo; the others say the tournament's name."""
+    full_name = name if name.startswith(place) else f"{name}  {place}"
     return {
         "arthur_ashe_stadium": court,
         "breaking_barriers": court,
-        "usopen_org": name if len(name) > 12 else f"{name}  {place}",
-        "polo_ralph_lauren": f"{name}  {place}",
+        "usopen_org": name if len(name) > 12 else full_name,
+        "polo_ralph_lauren": full_name,
         "american_express": place if len(place) < 7 else year,
         "usta": place,
         "ibm": year,
@@ -70,9 +115,28 @@ def venue_texts(name, year, place, court):
     }
 
 
+def tour_texts(index, name, place):
+    """The same for a smaller tournament, with the sponsors in another order at each."""
+    texts = venue_texts(name, "TENNIS", place, name)
+    for i, board in enumerate(SPONSOR_BOARDS):
+        texts[board] = SPONSORS[(i + index) % len(SPONSORS)]
+    return texts
+
+
+def towel(size=(512, 1024)):
+    """A white towel with stripes across both ends."""
+    picture = Image.new("RGB", size, (244, 243, 238))
+    draw = ImageDraw.Draw(picture)
+    for start, height, color in [(60, 46, (28, 62, 108)), (118, 12, (214, 160, 52))]:
+        for y in (start, size[1] - start - height):
+            draw.rectangle((0, y, size[0], y + height), fill=color)
+    return picture
+
+
 def emblem(atlas, box, kind):
-    """A tennis ball in the tournament's element: on blades of grass, sliding over clay, or as the
-    sun over the sea. Drawn four times as large, for smooth edges."""
+    """A tennis ball in the tournament's element: on blades of grass, sliding over clay, as the sun
+    over the sea, over waves or peaks, on a tower, in a star or on a twig. Drawn four times as large,
+    for smooth edges."""
     x, y, w, h = box
     scale = 4
     picture = Image.new("RGBA", (int(w) * scale, int(h) * scale), WHITE + (0,))
@@ -93,6 +157,61 @@ def emblem(atlas, box, kind):
             draw.rounded_rectangle(
                 (right - length * r, line, right, line + width * r), radius=width * r / 2, fill=solid
             )
+    elif kind == "wave":
+        ball_at(draw, cx, base * 0.32, r * 0.3, solid, clear)
+        for row in range(3):
+            points = [
+                (cx + (x / 40 - 1) * r * (0.62 - row * 0.12),
+                 base * (0.72 + row * 0.11) + math.sin(x / 80 * math.tau * 2) * r * 0.04)
+                for x in range(81)
+            ]
+            draw.line(points, fill=solid, width=int(r * 0.055), joint="curve")
+    elif kind == "peaks":
+        ball_at(draw, cx + r * 0.3, base * 0.27, r * 0.22, solid, clear)
+        for left, top, right in [(-0.62, 0.3, 0.2), (-0.1, 0.52, 0.62)]:
+            draw.polygon(
+                [(cx + left * r, base * 0.95), (cx + (left + right) / 2 * r, base * top),
+                 (cx + right * r, base * 0.95)], fill=solid)
+            tip = (left + right) / 2
+            draw.line(
+                [(cx + (tip - 0.13) * r, base * (top + 0.22)), (cx + (tip - 0.03) * r, base * (top + 0.15)),
+                 (cx + (tip + 0.05) * r, base * (top + 0.24)), (cx + (tip + 0.14) * r, base * (top + 0.17))],
+                fill=clear, width=int(r * 0.04))
+    elif kind == "tower":
+        ball_at(draw, cx, base * 0.24, r * 0.22, solid, clear)
+        draw.polygon(
+            [(cx - r * 0.2, base * 0.95), (cx - r * 0.09, base * 0.5), (cx + r * 0.09, base * 0.5),
+             (cx + r * 0.2, base * 0.95)], fill=solid)
+        for side in (-1, 1):
+            for i in range(3):
+                house = cx + side * r * (0.3 + i * 0.13)
+                draw.rectangle(
+                    (house - r * 0.045, base * (0.66 + i * 0.09), house + r * 0.045, base * 0.95),
+                    fill=solid)
+    elif kind == "star":
+        points = []
+        for i in range(10):
+            out = r * (0.52 if i % 2 == 0 else 0.3)
+            angle = math.pi * (i / 5 - 0.5)
+            points.append((cx + out * math.cos(angle), base * 0.52 + out * math.sin(angle)))
+        draw.polygon(points, fill=solid)
+        draw.ellipse((cx - r * 0.26, base * 0.52 - r * 0.26, cx + r * 0.26, base * 0.52 + r * 0.26), fill=clear)
+        ball_at(draw, cx, base * 0.52, r * 0.21, solid, clear)
+    elif kind == "leaf":
+        ball_at(draw, cx, base * 0.28, r * 0.25, solid, clear)
+        draw.line((cx, base * 0.52, cx, base * 0.97), fill=solid, width=int(r * 0.05))
+        for side in (-1, 1):
+            for i in range(2):
+                y, out = base * (0.88 - i * 0.17), r * (0.5 - i * 0.12)
+                points = [(cx, y)]
+                for step in range(1, 12):
+                    t = step / 12
+                    points.append((cx + side * out * t, y - r * (0.22 * t + 0.16 * math.sin(math.pi * t))))
+                points.append((cx + side * out, y - r * 0.24))
+                for step in range(11, 0, -1):
+                    t = step / 12
+                    points.append((cx + side * out * t, y - r * (0.24 * t - 0.08 * math.sin(math.pi * t))))
+                draw.polygon(points, fill=solid)
     else:
         ball_at(draw, cx, base * 0.52, r * 0.3, solid, clear)
         for i in range(7):
@@ -167,6 +286,13 @@ def main():
         texts = venue_texts(name, year, place, court)
         draw_atlas(rects, font_path, texts, name, kind).save(
             environments / "venues" / folder / "boards.png", optimize=True
+        )
+    tour = environments / "venues/tour"
+    (tour / "boards").mkdir(parents=True, exist_ok=True)
+    towel().save(tour / "towel.png", optimize=True)
+    for index, (event, (name, place, kind)) in enumerate(TOUR.items()):
+        draw_atlas(rects, font_path, tour_texts(index, name, place), name, kind).save(
+            tour / "boards" / f"{event}.png", optimize=True
         )
 
 

@@ -228,6 +228,10 @@ LOOKS = {
     "tabilo": {"hair": "thick_short", "brows": {"thick": 0.009, "angle": 6.0}, "beard": "light_stubble", "headwear": "cap_backward", "polo": True},
     "francisco-cerundolo": {"hair": ("tousled", {"top": 0.014, "sides": 0.005})},
     "jodar": {"hair": "thick_short", "headwear": "cap"},
+    "vacherot": {"hair": ("swept_back", {"top": 0.012, "sides": 0.006, "strand": WAVY, "locks": [
+        {"count": 230, "spacing": 0.0086, "elevation": (24, 90), "length": 0.060, "width": 0.016, "lift": 0.22, "mess": 14, "gravity": 0.16, "hug": 0.3, "waves": 1.0, "wave_size": 0.006, "clearance": 0.001, "rings": 9, "frizz": 0.002},
+        {**NECK_WAVES, "length": 0.050, "waves": 1.3, "wave_size": 0.006},
+    ]}), "brows": {"thick": 0.0095, "angle": 5.0, "height": 0.0175}, "beard": ("stubble", {"mustache": 0.8, "chin": 0.9, "jaw": 0.8}), "headwear": "cap"},
     "default": {"hair": "crop"},
     "generic_a": {"hair": "thick_short", "brows": {"thick": 0.008}},
     "generic_b": {"hair": "crop", "brows": {"thick": 0.0085, "angle": 4.0}, "beard": "short"},

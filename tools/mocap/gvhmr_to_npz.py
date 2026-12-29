@@ -19,6 +19,9 @@
 #
 # Where the network loses a limb for some pictures (an arm behind the head flips to and fro), --bridge FIRST:LAST lets
 # the joints go evenly from the one of these frames to the other.
+#
+# A camera following a runner makes the captured player rise or sink: --level SECONDS puts the lowest joint within
+# that time around every frame on the ground.
 
 import argparse
 import subprocess
@@ -26,6 +29,7 @@ import sys
 
 import numpy as np
 import torch
+from scipy.ndimage import gaussian_filter1d, minimum_filter1d
 from scipy.spatial.transform import Rotation, Slerp
 
 SMPL_PARENTS = np.array([-1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14, 16, 17, 18, 19])
@@ -82,6 +86,7 @@ def main():
     parser.add_argument("--fps", type=float, default=30.0, help="real-time frame rate of the motion")
     parser.add_argument("--video", help="the clip, slowed down by repeating frames: keeps one of each")
     parser.add_argument("--bridge", action="append", default=[], help="FIRST:LAST frame the joints are lost between")
+    parser.add_argument("--level", type=float, default=0.0, help="seconds within which a foot touches the ground")
     args = parser.parse_args()
 
     params = torch.load(args.results, map_location="cpu")["smpl_params_global"]
@@ -120,6 +125,10 @@ def main():
     # Floor: the lowest joint of the clip is as high above the floor as the lowest joint of the T-pose
     # is above its soles (the joints sit inside the feet).
     joint_above_sole = rest[:, 2].min() - sole_height
+    if args.level > 0.0:
+        window = max(int(round(args.level * args.fps)), 1)
+        ground = minimum_filter1d(positions[:, :, 2].min(axis=1), window, mode="nearest")
+        positions[:, :, 2] -= gaussian_filter1d(ground, window / 4.0, mode="nearest")[:, None]
     positions[:, :, 2] -= positions[:, :, 2].min() - joint_above_sole
     rest[:, 2] -= sole_height
     # Start above the origin.

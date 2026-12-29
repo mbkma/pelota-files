@@ -3,7 +3,7 @@
 # nor the racket.
 #
 # Run it with GVHMR's Python environment, from the GVHMR checkout, after gvhmr_to_npz.py and after entering the
-# stroke in CAPTURES (or VERSION_CAPTURES) and TURNS of build_player_animations.py:
+# stroke in CAPTURES (or one of the VERSION_CAPTURES) and TURNS of build_player_animations.py:
 #   cd ~/opt/GVHMR && .venv/bin/python <pelota-files>/tools/mocap/track_racket.py sinner_forehand ...
 #
 #   --clip NAME      GVHMR's output of the clip (outputs/demo/<NAME>), if it is not named like the motion file
@@ -41,7 +41,7 @@ sys.path.insert(0, ".")
 from gvhmr_to_npz import NUM_JOINTS, SMPL_PARENTS, Y_UP_TO_Z_UP, axis_angle_to_matrix, rest_joints  # noqa: E402
 
 FILES_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES")
+TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES", "SECOND_VERSION_CAPTURES")
 WEIGHTS = "inputs/checkpoints/yolo/yolov8m-seg.pt"
 RACKET_CLASS = 38
 CROP = 640
@@ -193,7 +193,8 @@ def detect(model, video, frames, keypoints):
 class Tracker:
     def __init__(self, name, clip, tables, model):
         self.name = name
-        file, self.stroke_type, start, _, _, hit = {**tables["CAPTURES"], **tables["VERSION_CAPTURES"]}[name]
+        captures = {**tables["CAPTURES"], **tables["VERSION_CAPTURES"], **tables["SECOND_VERSION_CAPTURES"]}
+        file, self.stroke_type, start, _, _, hit = captures[name]
         self.file, folder = file, os.path.join("outputs", "demo", clip or file[:-4])
         self.video = os.path.join(folder, "0_input_video.mp4")
         motion = np.load(os.path.join(FILES_ROOT, "player", "mocap", file))
