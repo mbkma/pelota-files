@@ -33,15 +33,22 @@ STRAIGHT, WAVY, FRIZZY, SOLID = (0, 1, 1, 2, 3), (4, 4, 5, 2), (5, 6, 6), 7
 ## The headband: elevation of its middle at the face and at the back of the head, its width and thickness (m)
 BAND = {"front": 30.0, "back": -14.0, "width": 0.050, "thickness": 0.0035}
 ## The cap: elevation of its rim at the face and at the back, how far it stands off the hair (m)
-CAP = {"front": 30.0, "back": -8.0, "offset": 0.006}
-BRIM_LENGTH = 0.075
+CAP = {"front": 30.0, "back": -8.0, "offset": 0.005}
+## Points around the crown of the cap and up to its top, and the room (m) between its top and the hair
+CROWN_GRID = (180, 30)
+CROWN_ROOM = 0.023
+## The brim: how far it reaches out (m), how far it goes down on the way (m per m) and at its sides (m), and the
+## angle from its middle to where it ends at the crown (degrees)
+BRIM_LENGTH = 0.079
+BRIM_SLOPE = 0.20
+BRIM_CURVE = 0.034
+BRIM_HALF_ANGLE = 62.0
 ## Beard cards per square meter of skin fully covered by the beard, and brow cards per brow
 BEARD_CARDS = 130000
 BROW_CARDS = 210
-BRIM_HALF_ANGLE = 58.0
 ## The opening above the strap at the back of the cap: half its width (degrees), where it starts and its
 ## height (shares of the way from the rim to the top)
-CAP_OPENING = {"half_angle": 30.0, "start": 0.16, "height": 0.36}
+CAP_OPENING = {"half_angle": 27.0, "start": 0.17, "height": 0.34}
 
 
 def smoothstep(value, low, high):
@@ -200,6 +207,8 @@ class Hair:
             self._locks(layer)
         if "bun" in self.style:
             self._bun(self.style["bun"])
+        if "hoop" in self.style:
+            self._hoop(self.style["hoop"])
         return self.shape
 
     def line(self, azimuth):
@@ -305,8 +314,13 @@ class Hair:
             limit = max(low, self.line(azimuth) + layer.get("inset", 3.0))
             if not (limit <= elevation <= high and near <= abs(azimuth) <= far):
                 continue
-            if self.cap and elevation > rim(self.cap, azimuth) - 4.0:
+            if "hoop" in layer and (self._tilt(azimuth, elevation) > self.style["hoop"]["elevation"]) != (layer["hoop"] == "behind"):
                 continue
+            if self.cap:
+                # Under the brim more room, as it lies close to the head
+                aside = abs((azimuth + self.cap["turn"] + 180.0) % 360.0 - 180.0)
+                if elevation > rim(self.cap, azimuth) - (12.0 if aside < BRIM_HALF_ANGLE + 8.0 else 5.0):
+                    continue
             if self.band:
                 # At the face the hair above the band must not fall over it
                 above = elevation - rim(self.band, azimuth)
@@ -392,6 +406,29 @@ class Hair:
             "half": rng.uniform(0.32, 0.55) * width, "tilt": rng.gauss(0.0, layer.get("tilt", 0.35)),
             "wave": rng.uniform(0.7, 1.25), "turn": rng.uniform(0.0, 6.28), "shade": rng.uniform(0.85, 1.12),
         }
+
+    def _tilt(self, azimuth, elevation):
+        """How far (degrees) a place on the head is turned back from the face, over the top of it."""
+        out = self.head.direction(azimuth, elevation)
+        return math.degrees(math.atan2(out.z, -out.y)) % 360.0
+
+    def _hoop(self, spec):
+        """A thin band over the top of the head from ear to ear, that holds the hair back."""
+        front, half = self.head.direction(0.0, spec["elevation"]), spec["width"] * 0.5 * self.head.scale
+        rows = []
+        for step in range(41):
+            angle = math.radians(spec["ends"] + (180.0 - 2.0 * spec["ends"]) * step / 40.0)
+            out = Vector((math.cos(angle), 0.0, 0.0)) + front * math.sin(angle)
+            azimuth, elevation = self.head.angles(self.head.center + out)
+            middle = self.head.surface(azimuth, elevation) + out * (self.thickness(azimuth, elevation) + spec["height"] * self.head.scale)
+            along = Vector((-math.sin(angle), 0.0, 0.0)) + front * math.cos(angle)
+            across = along.cross(out).normalized()
+            uv = ((SOLID + 0.5) / STRAND_COLUMNS, 0.3)
+            rows.append([self.shape.add(middle + across * side * half + out * rise, (spec["shade"], 1.0, 0.5), uv)
+                for side, rise in ((-1.0, -0.004), (-0.8, 0.0006), (0.8, 0.0006), (1.0, -0.004))])
+        for a, b in zip(rows, rows[1:]):
+            for i in range(3):
+                self.shape.faces.append((a[i], a[i + 1], b[i + 1], b[i]))
 
     def _bun(self, spec):
         """Long hair tied together at the back of the head: strands wound around a knot."""
@@ -490,71 +527,147 @@ def _ribbon(shape, start, heading, length, width, side):
 
 
 def cap(head, hair, spec):
-    """A baseball cap: the crown over the hair with the opening at its back, and the brim, on the side the cap
-    is turned to."""
-    shape, around, rows = Shape(), 120, 26
-    offset = spec["offset"] * head.scale
+    """A cap of six panels: a round crown over the hair with the opening and the strap at its back, and a curved brim on
+    the side the cap is turned to."""
+    shape = Shape()
+    dome = _crown(head, hair, spec)
+    around, rows = len(dome[0]), len(dome)
     opening = {}
     rings = []
+    # The edge of the cloth is turned in
     for row in range(-1, rows):
-        share = max(row, 0) / (rows - 1)
-        radii, directions = [], []
+        ring = []
         for i in range(around):
-            azimuth, height = i * 360.0 / around, share
+            share, azimuth = max(row, 0) / (rows - 1), i * 360.0 / around
             # Points near the edge of the opening are moved onto it
             behind = (azimuth + spec.get("turn", 0.0)) % 360.0 - 180.0
             x = behind / CAP_OPENING["half_angle"]
             y = (share - CAP_OPENING["start"]) / CAP_OPENING["height"]
             distance = math.hypot(x, y)
             if -0.08 < y < 0.08 and abs(x) < 1.0:
-                height, distance = CAP_OPENING["start"], 1.0
+                share, distance = CAP_OPENING["start"], 1.0
             elif y > 0.0 and 0.88 < distance < 1.12:
                 azimuth += behind / distance - behind
-                height, distance = CAP_OPENING["start"] + y / distance * CAP_OPENING["height"], 1.0
+                share, distance = CAP_OPENING["start"] + y / distance * CAP_OPENING["height"], 1.0
             opening[(row + 1, i)] = y > -0.08 and distance <= 1.0
-            low = rim(spec, azimuth)
-            elevation = low + (88.0 - low) * height
-            directions.append(head.direction(azimuth, elevation))
-            # The crown stands taller than the skull, highest at its front
-            toward = 0.5 + 0.5 * math.cos(math.radians(azimuth + spec.get("turn", 0.0)))
-            crown = (0.004 + 0.012 * toward) * math.sin(math.pi * share) ** 1.5 + 0.006 * share
-            radii.append((head.surface(azimuth, elevation) - head.center).length + offset * (0.55 if row < 0 else 1.0) + crown * head.scale)
-        radii = _smooth(radii, 8)
-        # The seams between the panels of the crown
-        seams = [0.0011 * (1.0 - smoothstep(abs((i * 360.0 / around + 30.0) % 60.0 - 30.0), 0.0, 3.5)) * head.scale for i in range(around)]
-        rings.append([shape.add(head.center + d * (r - g), 1.0, _cloth_uv(i, around, max(row, 0) * 0.006)) for i, (d, r, g) in enumerate(zip(directions, radii, seams))])
-    for row, (a, b) in enumerate(zip(rings, rings[1:])):
+            point = _on_crown(dome, azimuth, share)
+            out = (point - head.center).normalized()
+            # The seams between the panels: a groove between two rows of stitches that pull the cloth in
+            beside = abs((azimuth + 30.0) % 60.0 - 30.0) * math.cos(share * math.pi / 2.0) * 0.0017
+            seam = 0.0009 * math.exp(-((beside / 0.0011) ** 2)) - 0.0004 * math.exp(-(((beside - 0.0035) / 0.0018) ** 2))
+            point -= out * (seam * head.scale if share < 0.97 else 0.0)
+            if row < 0:
+                point -= out * 0.004 * head.scale
+            ring.append(shape.add(point, 1.0, _crown_uv(azimuth, share, head.scale)))
+        rings.append(ring)
+    for row, (low, high) in enumerate(zip(rings, rings[1:])):
         for i in range(around):
             n = (i + 1) % around
             if not all(opening[corner] for corner in ((row, i), (row, n), (row + 1, i), (row + 1, n))):
-                shape.faces.append((a[i], a[n], b[n], b[i]))
-    shape.faces.append(tuple(rings[-1]))
-    top = head.center + UP * ((shape.vertices[rings[-1][0]] - head.center).length + 0.001)
-    _ellipsoid(shape, top, (0.007, 0.007, 0.004))
-    front = -spec.get("turn", 0.0)
-    columns, lengths = 25, 7
-    upper, lower = [], []
+                shape.faces.append((low[i], low[n], high[n], high[i]))
+    top = sum((shape.vertices[v] for v in rings[-1]), Vector()) / around
+    tip = shape.add(top, 1.0, _crown_uv(0.0, 1.0, head.scale))
+    for i in range(around):
+        shape.faces.append((rings[-1][i], rings[-1][(i + 1) % around], tip))
+    _ellipsoid(shape, top, (0.0065 * head.scale, 0.0065 * head.scale, 0.0028 * head.scale))
+    _brim(shape, head, spec, dome)
+    return shape
+
+
+def _crown(head, hair, spec):
+    """The points of the crown, in rings from its rim up to its top: a dome that goes up steeply over the forehead and
+    falls off roundly behind, nowhere nearer to the hair than spec["offset"]."""
+    around, rows = CROWN_GRID
+    k = head.scale
+    turn = spec.get("turn", 0.0)
+    clear = spec["offset"] * k
+
+    def off_head(azimuth, elevation):
+        under = hair.thickness(azimuth, elevation) if hair and elevation > hair.line(azimuth) else 0.0
+        return (head.surface(azimuth, elevation) - head.center).length + under + clear
+
+    azimuths = [i * 360.0 / around for i in range(around)]
+    radii = _smooth([off_head(a, rim(spec, a)) for a in azimuths], 10)
+    rims = [head.center + head.direction(a, rim(spec, a)) * r for a, r in zip(azimuths, radii)]
+    height = max(off_head(a, 88.0) for a in (0.0, 90.0, 180.0, 270.0)) + CROWN_ROOM * k
+    ahead = head.direction(-turn, 0.0)
+    top = head.center + UP * height + ahead * 0.008 * k
+    rings = []
+    for row in range(rows):
+        up = row / (rows - 1) * math.pi / 2.0
+        ring = []
+        for azimuth, low in zip(azimuths, rims):
+            toward = 0.5 + 0.5 * math.cos(math.radians(azimuth + turn))
+            # The larger the power, the squarer: the front panels stand up
+            power = 2.0 / (2.15 + 0.35 * toward)
+            flat, high = max(math.cos(up), 0.0) ** power, math.sin(up) ** power
+            ring.append(Vector((top.x + (low.x - top.x) * flat, top.y + (low.y - top.y) * flat, low.z + (top.z - low.z) * high)))
+        rings.append(ring)
+    # Out over the head where it is wider than the dome
+    lift = []
+    for ring in rings[:-1]:
+        row = []
+        for point in ring:
+            azimuth, elevation = head.angles(point)
+            row.append(max(0.0, off_head(azimuth, min(elevation, 88.0)) - (point - head.center).length))
+        lift.append(row)
+    for _ in range(6):
+        lift = [[
+            max(value, (row[i - 1] + row[(i + 1) % around] + lift[max(j - 1, 0)][i] + lift[min(j + 1, len(lift) - 1)][i]) * 0.25)
+            for i, value in enumerate(row)
+        ] for j, row in enumerate(lift)]
+    for ring, row in zip(rings, lift):
+        for i, value in enumerate(row):
+            ring[i] += (ring[i] - head.center).normalized() * value
+    return rings
+
+
+def _on_crown(dome, azimuth, share):
+    """The point of the crown at `azimuth`, at the `share` of its way from the rim to the top."""
+    around, rows = len(dome[0]), len(dome)
+    column, row = azimuth % 360.0 / 360.0 * around, share * (rows - 1)
+    i, j = int(column) % around, min(int(row), rows - 2)
+    across, up = column - int(column), row - j
+    low = dome[j][i].lerp(dome[j][(i + 1) % around], across)
+    return low.lerp(dome[j + 1][i].lerp(dome[j + 1][(i + 1) % around], across), up)
+
+
+def _crown_uv(azimuth, share, scale):
+    """UV of the crown as seen from above, unrolled to about the size the cloth has on the shirt: the weave runs on across
+    the top instead of closing up in it."""
+    away = (1.0 - share) * 0.15 * scale + 0.004 * scale
+    return 0.5 + math.sin(math.radians(azimuth)) * away, 0.5 + math.cos(math.radians(azimuth)) * away
+
+
+def _brim(shape, head, spec, dome):
+    """The brim: it follows the rim of the crown, reaches out in a round line and curves down at its sides."""
+    k, front = head.scale, -spec.get("turn", 0.0)
+    columns, rows = 49, 22
     outward = head.direction(front, 0.0)
-    for row in range(lengths):
-        share = row / (lengths - 1)
-        line = []
+    side = head.direction(front + 90.0, 0.0)
+    upper, lower = [], []
+    for row in range(rows):
+        share = row / (rows - 1)
+        above, under = [], []
         for column in range(columns):
             t = column / (columns - 1) * 2.0 - 1.0
-            azimuth = front + t * BRIM_HALF_ANGLE
-            low = rim(spec, azimuth)
-            radius = (head.surface(azimuth, low) - head.center).length + offset
-            base = head.center + head.direction(azimuth, low) * radius
-            reach = BRIM_LENGTH * head.scale * math.sqrt(max(1.0 - abs(t) ** 2.6, 0.0))
-            # Curved down at its sides, sloping down a little
-            drop = Vector((0.0, 0.0, -0.20 * reach * share - 0.016 * t * t * share))
-            line.append(base + outward * reach * share + drop)
-        upper.append([shape.add(p + UP * 0.0015) for p in line])
-        lower.append([shape.add(p - UP * 0.0015, 0.7) for p in line])
+            base = _on_crown(dome, front + t * BRIM_HALF_ANGLE, 0.012)
+            reach = BRIM_LENGTH * k * max(1.0 - abs(t) ** 2.4, 0.0) ** 0.62
+            # It starts under the cloth of the crown
+            point = base + outward * (reach * share - 0.003 * k)
+            point -= UP * (BRIM_SLOPE * reach * share + BRIM_CURVE * k * t * t * math.sin(share * math.pi / 2.0) * (1.0 - t * t * 0.45))
+            uv = (0.2 + (point - head.center).dot(side), 0.8 + reach * share)
+            # Rows of stitches around it, and the edge bound with cloth
+            stitched = 0.0005 if row % 3 == 2 and row < rows - 2 else 0.0
+            thick = 0.0016 * (0.55 if row == rows - 1 else 1.0)
+            above.append(shape.add(point + UP * (thick - stitched) * k, 1.0, uv))
+            under.append(shape.add(point - UP * thick * k, 0.7, uv))
+        upper.append(above)
+        lower.append(under)
     for sheet in (upper, lower):
         for a, b in zip(sheet, sheet[1:]):
             shape.bridge(a, b, closed=False)
     shape.bridge(upper[-1], lower[-1], closed=False)
-    return shape
 
 
 # Face ----------------------------------------------------------------------------------------------

@@ -404,9 +404,6 @@
 			"prefix": "g_",
 			"output": "assets/models/animations/strokes/stroke_versions_2.glb",
 			"animations": [
-				"medvedev_forehand_3_built",
-				"medvedev_forehand_3_down_built",
-				"medvedev_forehand_3_up_built",
 				"fils_forehand_2_built",
 				"fils_forehand_2_down_built",
 				"fils_forehand_2_up_built",

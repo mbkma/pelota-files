@@ -1,7 +1,8 @@
 # Lets the shirt and the shorts of a player lie on the body as cloth (see generate_players.py): they get the weights of
 # the skin under them, evened out as cloth evens out what it covers, and bones of their own along the loose hems, which
-# the game swings and lays on the legs and the arms (see cloth_bones.gd). The skin under the cloth is taken away, and
-# drawn in toward the hems, so that it never shows through.
+# the game swings and lays on the body (see cloth_bones.gd). The body under them is whole: its vertex colors say how deep
+# it lies under each garment, and the skin's shader hides it while the garment is worn. The vertex colors of the garments
+# say where the skin is under them, for wet cloth to stick to it.
 #
 # A cloth bone is named cloth_<part>_<chain>_<joint>.<side>: the chains run down to the hem side by side around the limb,
 # their last joint lies on the hem.
@@ -15,12 +16,16 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-## Chains per side, and how far (m) above the hem their joints lie
-SHIRT = {"part": "shirt", "chains": 6, "joints": (0.20, 0.13, 0.065, 0.0), "fade": 0.05}
-SHORTS = {"part": "shorts", "chains": 8, "joints": (0.15, 0.075, 0.0), "fade": 0.05}
-SLEEVE = {"part": "sleeve", "chains": 5, "joints": (0.08, 0.0), "fade": 0.04}
+## Chains per side, how far (m) above the hem their joints lie, how far (m) the cloth takes to bend from one to the next
+## and to go over from moving with the skin
+SHIRT = {"part": "shirt", "chains": 6, "joints": (0.24, 0.16, 0.08, 0.0), "fade": 0.06, "begins_over": 0.15}
+SHORTS = {"part": "shorts", "chains": 8, "joints": (0.12, 0.06, 0.0), "fade": 0.05, "begins_over": 0.05}
+SLEEVE = {"part": "sleeve", "chains": 5, "joints": (0.08, 0.0), "fade": 0.04, "begins_over": 0.04}
 ## The bones the chains hang from
-HIPS, THIGH, SHIN, SHOULDER, ELBOW = "root", "upperleg01.", "lowerleg01.", "upperarm01.", "lowerarm01."
+HIPS, RIBS, THIGH, SHIN, SHOULDER, ELBOW = "root", "spine03", "upperleg01.", "lowerleg01.", "upperarm01.", "lowerarm01."
+## The chains of the shirt hang from these, from the middle of the front to that of the back: leaning forward the front
+## hangs down from the waist, instead of folding up between chest and hips, and the back stays on the seat
+SHIRT_PARENTS = ("spine05", "spine05", HIPS, HIPS, HIPS, HIPS)
 ## Directions around a limb the course of a hem is kept in
 HEM_STEPS = 48
 ## Passes the weights of the cloth are evened out in (over the edges of its mesh, about 1 cm long): fully where it hangs
@@ -32,25 +37,73 @@ BODY_BONES = 4
 CLOTH_BONES = 4
 ## Distance (m) kept from the skin and, by the shirt, from the shorts
 CLEAR_OF_SKIN = 0.005
-CLEAR_OF_SHORTS = 0.006
-## Skin farther (m) under the cloth than this is taken away; nearer to a hem it is drawn in by up to so much
-SKIN_KEPT = 0.085
-SKIN_DRAWN_IN = 0.015
+CLEAR_OF_SHORTS = 0.009
+## Passes the directions the cloth lies off the body in are evened out in, for it to span the hollows, as between the two
+## sides of the seat
+EVENED = 12
+## How far (m) over the skin its cloth may lie, and the depth under a garment (m, from its nearest edge) that is a full
+## vertex color
 SKIN_REACH = 0.09
-## How far (m) under the hem the skin is drawn in all the way
-DRAWN_IN_OVER = 0.025
-## How far (m) the shorts are drawn in under the shirt
-SHORTS_DRAWN_IN = 0.014
+FULL_DEPTH = 0.1
+## Skin this deep (m) under a garment is surely covered by it
+DEEP = 0.03
+## The distance (m) between cloth and skin that is a full vertex color, and how near wet cloth comes to the skin and, as
+## a shirt, to the shorts
+FULL_GAP = 0.03
+STUCK_TO_SKIN = 0.003
+STUCK_TO_SHORTS = 0.006
+## Wet cloth does not move farther (m) than about this: it bridges the hollows of the body
+STUCK_WAY = 0.018
+## The shorts are tucked in under the shirt from this far (m) below its hem on, all the way so far above it
+TUCKED_FROM = 0.03
+TUCKED_AT = 0.01
+## So far (m) above its hem the creases of the shirt are ironed out
+EVEN_HEM = 0.12
+## The shirt hangs straight from this far (m) over the bone of the lower ribs, so far (m) off the hips
+HANGS_FROM = 0.10
+## This share of its way to the skin is left when the shirt is taken in to the body
+SHIRT_EASE = 0.4
+OFF_THE_HIPS = 0.012
+
+## The legs of the shorts begin this far (m) below the hip joints, end at this share of the thigh and are so much (m)
+## wider than it
+CROTCH_BELOW = 0.07
+LEG_LENGTH = 0.56
+LEG_EASE = 0.018
+## Between the legs, this near (m, fully and at all) to the middle of the body, the cloth goes along with both of them
+## alike: with the nearer one, the sides would cross when the legs part
+GUSSET = (0.025, 0.07)
+GUSSET_PASSES = 60
+## The shorts rest on the seat from this far (m) below the hip joints to this far above
+SEAT_REACH = (0.20, 0.12)
 
 
 def fit(rig, body, skin, shirt, shorts, sleeveless):
     """Fits the baked `shirt` and `shorts` to the baked `body` of `rig`. `skin`: the whole skin of the body, with its
-    weights."""
+    weights. Returns how deep (m) the vertices of the body lie under the shirt and under the shorts."""
     tree = cloth_drape.bvh(skin)
     # Where MPFB laid the cloth into this body, unlike the default one, it goes back out
-    cloth_drape.pushed_out(shorts, tree, CLEAR_OF_SKIN)
-    cloth_drape.pushed_out(shirt, tree, CLEAR_OF_SKIN)
-    cloth_drape.pushed_out(shirt, cloth_drape.bvh(shorts), CLEAR_OF_SHORTS, 0.03)
+    cloth_drape.pushed_out(shorts, tree, CLEAR_OF_SKIN, evened=EVENED)
+    hip = _bone(rig, THIGH + "L").z
+    for side in ("L", "R"):
+        cloth_drape.leg_cut(
+            shorts, tree, _bone(rig, THIGH + side), _bone(rig, SHIN + side), hip - CROTCH_BELOW, LEG_LENGTH, LEG_EASE, 0.2
+        )
+    cloth_drape.rested_on_seat(
+        shorts, tree, hip - SEAT_REACH[0], hip - CROTCH_BELOW - 0.015, hip + SEAT_REACH[1], CLEAR_OF_SKIN, 0.15
+    )
+    cloth_drape.pushed_out(shorts, tree, CLEAR_OF_SKIN, evened=EVENED)
+    # Cut and pushed around, the cloth between the legs lies in crossing folds
+    cloth_drape.stretched(shorts, lambda co: _between_legs(co, hip), GUSSET_PASSES * 5)
+    cloth_drape.pushed_out(shorts, tree, CLEAR_OF_SKIN, evened=EVENED)
+    cloth_drape.hung_straight(shirt, [tree, cloth_drape.bvh(shorts)], _bone(rig, RIBS).z + HANGS_FROM, OFF_THE_HIPS, 0.2)
+    hem = min(cloth_drape.open_edges(shirt), key=lambda loop: cloth_drape.height_of(shirt, loop))
+    cloth_drape.unfolded(shirt, _bone(rig, RIBS).z)
+    cloth_drape.tailored(shirt, tree, SHIRT_EASE, CLEAR_OF_SKIN)
+    cloth_drape.evened(shirt, hem, EVEN_HEM, 24)
+    cloth_drape.pushed_out(shirt, tree, CLEAR_OF_SKIN, evened=EVENED)
+    cloth_drape.pushed_out(shirt, cloth_drape.bvh(shorts), CLEAR_OF_SHORTS, 0.03, EVENED)
+    cloth_drape.evened(shirt, hem, EVEN_HEM, 6)
     depths = {}
     for garment in (shirt, shorts):
         depths[garment] = cloth_drape.edge_distances(garment, cloth_drape.open_edges(garment), 1.0)
@@ -60,8 +113,9 @@ def fit(rig, body, skin, shirt, shorts, sleeveless):
     add_bones(rig, chains[shirt] + chains[shorts])
     for garment in (shirt, shorts):
         weigh(rig, garment, skin, chains[garment], sleeveless and garment is shirt)
-    draw_in(shorts, [(shirt, depths[shirt])], SHORTS_DRAWN_IN, 0.010, None)
-    draw_in(body, [(shirt, depths[shirt]), (shorts, depths[shorts])], SKIN_DRAWN_IN, DRAWN_IN_OVER, SKIN_KEPT)
+    note_skin_under(shorts, [(tree, STUCK_TO_SKIN)], tucked_under(shorts, shirt, hem, depths[shirt]))
+    note_skin_under(shirt, [(tree, STUCK_TO_SKIN), (cloth_drape.bvh(shorts), STUCK_TO_SHORTS)], {})
+    return depths_under(body, shirt, depths[shirt]), depths_under(body, shorts, depths[shorts])
 
 
 class Limb:
@@ -122,6 +176,13 @@ def _bone(rig, name):
     return rig.data.bones[name].head_local.copy()
 
 
+def _between_legs(point, hip):
+    """How much (0 to 1) the cloth at `point` spans from leg to leg, around the crotch. `hip`: height of the hip joints."""
+    aside = _ease((abs(point.x) - GUSSET[0]) / (GUSSET[1] - GUSSET[0]))
+    crotch = hip - CROTCH_BELOW
+    return (1.0 - aside) * _ease((hip + 0.03 - point.z) / 0.05) * _ease((point.z - crotch + 0.10) / 0.05)
+
+
 def _hem_near(garment, point):
     loops = cloth_drape.open_edges(garment)
     vertices = garment.data.vertices
@@ -131,13 +192,13 @@ def _hem_near(garment, point):
 def _chains(limb, angles, garment, reach):
     tree = cloth_drape.bvh(garment)
     return [
-        {"limb": limb, "angle": angle, "index": index, "points": limb.chain_points(tree, angle, reach)}
+        {"limb": limb, "angle": angle, "index": index, "parent": limb.parent, "points": limb.chain_points(tree, angle, reach)}
         for index, angle in enumerate(angles)
     ]
 
 
 def hem_chains(rig, shirt):
-    """Around the lower edge of the shirt, hanging from the hips."""
+    """Around the lower part of the shirt (see SHIRT_PARENTS)."""
     hem = min(cloth_drape.open_edges(shirt), key=lambda loop: cloth_drape.height_of(shirt, loop))
     vertices = shirt.data.vertices
     center = sum((vertices[v].co for v in hem), Vector()) / len(hem)
@@ -146,6 +207,8 @@ def hem_chains(rig, shirt):
     for side in ("L", "R"):
         limb = Limb(SHIRT, side, HIPS, center + Vector((0.0, 0.0, 0.5)), center, shirt, hem)
         chains += _chains(limb, [math.pi * ((i + 0.5) / count - 0.5) for i in range(count)], shirt, 0.4)
+    for chain in chains:
+        chain["parent"] = SHIRT_PARENTS[chain["index"]]
     return chains
 
 
@@ -179,7 +242,7 @@ def add_bones(rig, chains):
     bones = rig.data.edit_bones
     for chain in chains:
         points = chain["points"]
-        parent = bones[chain["limb"].parent]
+        parent = bones[chain["parent"]]
         for joint, point in enumerate(points):
             bone = bones.new(bone_name(chain, joint))
             bone.head = point
@@ -228,6 +291,15 @@ def weigh(rig, garment, skin, chains, sleeveless):
         numpy.add.at(total, a, weights[b])
         numpy.add.at(total, b, weights[a])
         weights = under * (1.0 - loose) + total / beside[:, None] * loose
+    if garment.name.startswith("Shorts"):
+        hip = _bone(rig, THIGH + "L").z
+        shared = numpy.array([[_between_legs(v.co, hip)] for v in vertices])
+        under = weights
+        for _ in range(GUSSET_PASSES):
+            total = numpy.zeros_like(weights)
+            numpy.add.at(total, a, weights[b])
+            numpy.add.at(total, b, weights[a])
+            weights = under * (1.0 - shared) + total / beside[:, None] * shared
     if garment.name.startswith("Shirt"):
         # The shirt hangs over the hips: it does not go along with the thighs, they push it (see cloth_bones.gd)
         hips = bones.index(HIPS)
@@ -288,7 +360,7 @@ def _chain_weights(point, chains, part):
     top = joints[0]
     if above > top:
         return {}
-    reached = _ease((top - above) / limb.spec["fade"])
+    reached = _ease((top - above) / limb.spec["begins_over"])
     if reached <= 0.0:
         return {}
     # Angles all around: those of the right side of the shirt are mirrored
@@ -319,34 +391,76 @@ def _ease(value):
     return value * value * (3.0 - 2.0 * value)
 
 
-def draw_in(obj, garments, amount, over, kept):
-    """Draws `obj` in where it lies under the `garments` (with how far their cloth is from its open edges), by
-    `amount` (m) from `over` (m) under them on, and removes it farther than `kept` (m) under them."""
-    trees = []
-    for garment, depths in garments:
-        mesh = garment.data
-        faces = [tuple(p.vertices) for p in mesh.polygons]
-        trees.append((BVHTree.FromPolygons([v.co for v in mesh.vertices], faces), faces, depths))
-    depth = {}
-    normals = [v.normal.copy() for v in obj.data.vertices]
+def depths_under(obj, garment, depths):
+    """How far (m) under `garment` the vertices of `obj` lie that it covers: the way to its nearest open edge (`depths`, by
+    the vertices of the garment)."""
+    mesh = garment.data
+    faces = [tuple(p.vertices) for p in mesh.polygons]
+    tree = BVHTree.FromPolygons([v.co for v in mesh.vertices], faces)
+    under = {}
     for vertex in obj.data.vertices:
-        deepest = 0.0
-        for tree, faces, depths in trees:
-            _hit, _normal, face, _distance = tree.ray_cast(vertex.co - normals[vertex.index] * 0.008, normals[vertex.index], SKIN_REACH)
-            if face is not None:
-                deepest = max(deepest, min(depths.get(v, 1.0) for v in faces[face]))
-        if deepest > 0.0:
-            depth[vertex.index] = deepest
-    for index, under in depth.items():
-        obj.data.vertices[index].co -= normals[index] * amount * _ease(under / over)
-    if kept is None:
-        return
-    hidden = {v for v, under in depth.items() if under > kept}
-    import bmesh
+        normal = vertex.normal
+        _hit, _normal, face, _distance = tree.ray_cast(vertex.co - normal * 0.008, normal, SKIN_REACH)
+        if face is not None:
+            under[vertex.index] = min(depths.get(v, 1.0) for v in faces[face])
+    # Where a fold of the skin looks past the cloth, it is as deep under it as the skin around it
+    beside = cloth_drape.neighbors(obj)
+    for _ in range(4):
+        missed = {}
+        for v, others in beside.items():
+            around = [under[o] for o in others if o in under]
+            if v not in under and len(around) * 2 >= len(others) and min(around) > DEEP:
+                missed[v] = min(around)
+        under.update(missed)
+    return under
 
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in hidden for v in f.verts)], context="FACES")
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-    bm.to_mesh(obj.data)
-    bm.free()
+
+def tucked_under(shorts, shirt, hem, depths):
+    """How far (0 to 1) the vertices of the shorts are tucked in under the shirt, whose lower edge is `hem`."""
+    tucked = {v: _ease((under + TUCKED_FROM) / (TUCKED_FROM + TUCKED_AT)) for v, under in depths_under(shorts, shirt, depths).items()}
+    edge = KDTree(len(hem))
+    for v in hem:
+        edge.insert(shirt.data.vertices[v].co, v)
+    edge.balance()
+    for vertex in shorts.data.vertices:
+        if vertex.index not in tucked:
+            away = edge.find(vertex.co)[2]
+            tucked[vertex.index] = _ease((TUCKED_FROM - away) / (TUCKED_FROM + TUCKED_AT))
+    return tucked
+
+
+def note_skin_under(garment, surfaces, tucked):
+    """Colors the vertices of `garment` with the way to the nearest of the `surfaces` (BVHTrees, and how near wet cloth
+    comes to each): red and green its direction (an octahedral map, away from the surface), blue its length. Alpha: how
+    far (0 to 1) it is `tucked` in under another garment."""
+    colors = garment.data.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+    garment.data.color_attributes.active_color = colors
+    gaps, directions = {}, {}
+    for vertex in garment.data.vertices:
+        gap, away = 1.0, vertex.normal
+        for tree, kept in surfaces:
+            point, normal, _face, _distance = tree.find_nearest(vertex.co)
+            height = (vertex.co - point).length - kept
+            if height < gap:
+                gap = height
+                away = normal if (vertex.co - point).dot(normal) <= 0.002 else (vertex.co - point).normalized()
+        gap = max(0.0, gap)
+        # Where the skin nearby faces elsewhere, as in the armpits, the cloth stays off it
+        gaps[vertex.index] = STUCK_WAY * math.tanh(gap / STUCK_WAY) * _ease((away.dot(vertex.normal) - 0.55) / 0.35)
+        directions[vertex.index] = away
+    beside = cloth_drape.neighbors(garment)
+    directions = cloth_drape.evened_directions(directions, beside, EVENED)
+    for _ in range(6):
+        gaps = {v: min(gap, (gap + sum(gaps[o] for o in beside[v])) / (1 + len(beside[v]))) for v, gap in gaps.items()}
+    for index, gap in gaps.items():
+        colors.data[index].color = (*octahedral(directions[index]), min(1.0, gap / FULL_GAP), tucked.get(index, 0.0))
+
+
+def octahedral(direction):
+    """`direction` as two numbers from 0 to 1, in the axes of the game (y up, z to the front)."""
+    x, y, z = direction.x, direction.z, -direction.y
+    size = abs(x) + abs(y) + abs(z)
+    x, y = x / size, y / size
+    if z < 0.0:
+        x, y = (1.0 - abs(y)) * math.copysign(1.0, x), (1.0 - abs(x)) * math.copysign(1.0, y)
+    return x * 0.5 + 0.5, y * 0.5 + 0.5

@@ -40,16 +40,17 @@ AUTHOR_MACROS = {
 ## Garments sewn from the patterns in PATTERNS_DIR (cut out of MakeHuman's clothes, see their mhclo files) and draped
 ## over the body with what is `under` them (see cloth_drape.py): how much wider the cloth is than the pattern (share),
 ## how stiff it is against stretching and bending, its weight (kg per vertex), how it sticks to the skin, how wide its
-## hems are (m) and how long it falls (frames). `waistband`: height (m) of the elastic held in place. `hem`: height (m)
+## hems are (m) and how long it falls (frames). `waistband`: height (m) of the elastic held in place. `raised`: how much
+## higher (m) it sits than in the pattern. `hem`: height (m)
 ## of its lower edge on the default body.
 DRAPED = {
     "shorts": {
         "under": [], "extra": 0.07, "stiffness": 8, "bending": 0.02, "mass": 0.15, "friction": 5, "hem": 0.035,
-        "frames": 30, "waistband": 0.035,
+        "frames": 30, "waistband": 0.035, "raised": 0.045,
     },
     "shirt": {
         "under": ["shorts"], "extra": 0.07, "stiffness": 8, "bending": 0.02, "mass": 0.12, "friction": 5, "hem": 0.025,
-        "frames": 35, "hem_height": 0.875,
+        "frames": 35, "hem_height": 0.975,
     },
 }
 PATTERNS_DIR = os.path.join(os.path.dirname(mpfb_setup.KIT_DIR), "kit_patterns")
@@ -69,9 +70,12 @@ SOCK_TOP = 0.70
 SOCK_HEEL = 0.45
 ## How far (m) out and in from the cloth the skin is looked for (see CutGarment.keep_outside)
 PUSH_REACH = 0.05
-## Under this height (m, on the default body) the shirt hangs clear of the hips; so much (m) of its pattern above the hem
-## is ironed flat before it is draped
+## Heights (m, on the default body) from which the shirt hangs straight down, off the ribs, and from which its pattern is
+## stretched to reach its hem; so much (m) of it above the hem is ironed flat before it is draped
+HANGS_FROM = 1.30
 WAIST = 1.10
+## Above this height (m, on the default body) the shorts are lengthened to sit higher
+RAISED_FROM = 0.96
 HEM_IRONED = 0.16
 ## Segments around the ring garments, rings across them
 RING_SEGMENTS = 32
@@ -433,6 +437,8 @@ def draped_garment(name, spec, basemesh, skin, worn):
     bpy.data.objects.remove(fitted)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
+    if "raised" in spec:
+        cloth_drape.raised(obj, cloth_drape.bvh(skin), RAISED_FROM, spec["raised"], spec["waistband"])
     if "hem_height" in spec:
         hem = min(cloth_drape.open_edges(obj), key=lambda loop: cloth_drape.height_of(obj, loop))
         cloth_drape.straightened(obj, hem, HEM_IRONED, spec["hem_height"], WAIST)
@@ -440,12 +446,14 @@ def draped_garment(name, spec, basemesh, skin, worn):
     trees = [cloth_drape.bvh(o) for o in [skin] + worn]
     cloth_drape.pushed_out(obj, trees[0], 0.005)
     if worn:
-        cloth_drape.widened(obj, trees, WAIST, 0.010)
+        cloth_drape.hung_straight(obj, trees, HANGS_FROM, 0.010, 0.2)
     pinned = {}
     if "waistband" in spec:
         top = max(v.co.z for v in obj.data.vertices)
         pinned = {v.index: 1.0 for v in obj.data.vertices if v.co.z > top - spec["waistband"]}
     cloth_drape.drape(obj, [skin] + worn, pinned, spec)
+    if worn:
+        cloth_drape.unfolded(obj, WAIST)
     credits = {"author": pattern.author, "license": pattern.license, "description": "Pelota tennis kit: %s, draped from its pattern in kit_patterns" % name}
     return obj, credits, list(pattern.delverts)
 

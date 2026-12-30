@@ -21,11 +21,13 @@
 #   root         how dark the hair underneath is
 #   even         0 to 1, how little the locks stand out from each other (short, neatly cut hair)
 #   fade         sides cut to the skin, fading in up to this elevation
+#   hoop         a thin band over the top of the head that holds the hair back: its elevation above the forehead,
+#                width and height above the hair (m), where its ends are (degrees above the ears) and its shade
 #   bun          hair tied at the back: its elevation, size (m) and cards
 #   locks        layers of locks: how many (count, spacing in m), from where (azimuth, elevation), how long and
 #                wide (m), lift (0 lying to 1 standing), mess (degrees), gravity, curl, hug (0 to 1, pulled to the
 #                head), clearance (m, above the hair underneath), waves and wave_size (m), cards per lock, gather
-#                (0 to 1, how much a lock narrows to its tip), frizz (m)
+#                (0 to 1, how much a lock narrows to its tip), frizz (m), hoop ("before" or "behind" the hoop only)
 
 from head_sculptor import FRIZZY, STRAIGHT, WAVY
 
@@ -171,6 +173,20 @@ HAIR_STYLES = {
             {"count": 270, "spacing": 0.0082, "azimuth": (50, 180), "elevation": (-38, 42), "length": 0.090, "width": 0.019, "comb": {"down": 1.0, "back": 0.8}, "lift": 0.24, "mess": 14, "gravity": 0.50, "waves": 1.7, "wave_size": 0.009, "rings": 12, "clearance": 0.003, "frizz": 0.003, "gather": 0.3},
         ],
     },
+    # Long waves held back by a thin hoop: sleek from the forehead to the hoop, loose and full behind it and down the nape
+    "held_back_waves": {
+        "top": 0.0065, "sides": 0.004, "comb": {"back": 1.0, "up": 0.1}, "strand": WAVY, "edge": 34.0, "root": 0.85, "strand_depth": 0.4,
+        "hairline": {0: 47, 10: 47.5, 20: 48, 30: 47, 38: 42, 46: 33, 54: 20, 62: 6, 69: -10, 79: -14, 85: 4},
+        "hoop": {"elevation": 72.0, "width": 0.006, "height": 0.0065, "ends": 28.0, "shade": 0.25},
+        "locks": [
+            {"count": 190, "spacing": 0.0062, "azimuth": (0, 62), "elevation": (22, 90), "hoop": "before", "length": 0.052, "width": 0.012, "comb": {"back": 1.0, "up": 0.25}, "lift": 0.03, "mess": 5, "hug": 0.95, "waves": 0.4, "wave_size": 0.0015, "rings": 8, "clearance": 0.0003, "frizz": 0.001, "inset": 0.0, "gather": 0.15, "tilt": 0.12},
+            {"count": 130, "spacing": 0.0065, "azimuth": (50, 112), "elevation": (12, 52), "length": 0.070, "width": 0.015, "comb": {"back": 1.0, "down": 0.18}, "lift": 0.08, "mess": 6, "hug": 0.7, "waves": 0.8, "wave_size": 0.003, "rings": 9, "clearance": 0.001, "frizz": 0.002, "gather": 0.2, "tilt": 0.15},
+            {"count": 210, "spacing": 0.0088, "elevation": (28, 90), "hoop": "behind", "length": 0.100, "width": 0.018, "comb": {"back": 1.0, "down": 0.25}, "lift": 0.36, "mess": 13, "gravity": 0.34, "hug": 0.05, "waves": 1.2, "wave_size": 0.009, "rings": 13, "clearance": 0.006, "frizz": 0.0025, "gather": 0.5},
+            {"count": 210, "spacing": 0.0088, "azimuth": (108, 180), "elevation": (-36, 34), "length": 0.095, "width": 0.018, "comb": {"down": 1.0, "back": 0.9}, "lift": 0.30, "mess": 10, "gravity": 0.36, "waves": 1.7, "wave_size": 0.009, "rings": 12, "clearance": 0.004, "frizz": 0.0025, "gather": 0.5},
+            # Short hair in front of the ears
+            {"count": 170, "spacing": 0.0028, "azimuth": (44, 92), "elevation": (-14, 34), "length": 0.020, "width": 0.009, "comb": {"down": 1.0, "back": 0.5}, "lift": 0.03, "mess": 6, "hug": 0.95, "rings": 4, "clearance": 0.0003, "inset": 0.5, "tilt": 0.1},
+        ],
+    },
     # Long waves down to the neck
     "long_waves": {
         "top": 0.015, "sides": 0.011, "comb": {"back": 0.9, "down": 0.5, "part": 0.4}, "strand": WAVY,
@@ -191,6 +207,15 @@ BUILDS = {
     # Strong thighs, calves like the athletic ones
     "powerful": {"upperleg-muscle-incr": 0.55, "upperleg-scale-depth-incr": 0.08, "lowerleg-muscle-incr": 0.12, "lowerleg-fat-decr": 0.20, "lowerarm-muscle-incr": 0.35, "upperarm-muscle-incr": 0.28, "upperarm-shoulder-muscle-incr": 0.18},
 }
+## The trunk of an athlete, seen when the shirt is off or sticks to it
+TRUNK = [{"target": "torso-muscle-dorsi-incr", "value": 0.3}, {"target": "torso-muscle-pectoral-incr", "value": 0.25}, {"target": "stomach-tone-incr", "value": 0.4}]
+## The seat of each build, and of players whose own is bigger or smaller: -1 flat, 0 as in the preset, 1 full, 2 full and
+## strong. It looks bigger in play than on a body that stands straight: players bend forward from the hips.
+SEATS = {"lean": -0.6, "slim": -0.75, "athletic": -0.35, "powerful": 0.1}
+PLAYER_SEATS = {
+    "nadal": 0.7, "alcaraz": 0.3, "shelton": 0.3, "tiafoe": 0.3, "fils": 0.3, "berrettini": 0.2, "ruud": 0.1, "sinner": -0.2,
+    "musetti": -0.2, "djokovic": -0.5, "zverev": -0.5, "de-minaur": -0.6, "bublik": -0.9, "medvedev": -1.0,
+}
 PLAYER_BUILDS = {
     "lean": "djokovic de-minaur nakashima dimitrov tsitsipas auger-aliassime mensik fritz hurkacz paul francisco-cerundolo humbert norrie van-assche tirante etcheverry carreno-busta fery generic_d generic_g",
     "slim": "cilic damm droguet zheng wong de-jong sinner medvedev zverev bublik korda michelsen jodar buse blockx landaluce quinn merida bellucci mannarino generic_l",
@@ -201,7 +226,18 @@ PLAYER_BUILDS = {
 def build_of(name):
     """The shapes of the build of player `name`, as targets of a preset."""
     build = next((b for b, names in PLAYER_BUILDS.items() if name in names.split()), "athletic")
-    return [{"target": side + shape, "value": value} for shape, value in BUILDS[build].items() for side in ("l-", "r-")]
+    return [{"target": side + shape, "value": value} for shape, value in BUILDS[build].items() for side in ("l-", "r-")] + seat_of(
+        PLAYER_SEATS.get(name, SEATS[build])
+    ) + TRUNK
+
+
+def seat_of(size):
+    shapes = {
+        "buttocks-volume-decr": -size,
+        "buttocks-volume-incr": min(size, 1.0),
+        "pelvis-tone-incr": size - 1.0,
+    }
+    return [{"target": shape, "value": value} for shape, value in shapes.items() if value > 0.0]
 
 
 DEFAULT_LOOK = {"hair": "crop", "brows": {}, "beard": None, "headwear": None}
@@ -213,8 +249,11 @@ LOOKS = {
         {"count": 230, "spacing": 0.0086, "elevation": (24, 90), "length": 0.075, "width": 0.017, "lift": 0.22, "mess": 12, "gravity": 0.16, "hug": 0.3, "waves": 0.9, "wave_size": 0.006, "clearance": 0.001, "rings": 9, "frizz": 0.002},
         {**NECK_WAVES, "length": 0.045, "waves": 0.8, "wave_size": 0.005},
     ]}), "brows": {"thick": 0.0100, "angle": 7.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": "shadow", "headwear": "headband", "polo": True},
-    "alcaraz": {"hair": "grown_waves", "brows": {"thick": 0.0105, "angle": 5.0, "arch": 0.004, "gap": 0.0095, "height": 0.0185}, "beard": ("short", {"mustache": 0.8, "jaw": 0.8, "length": 0.003, "cheek": 0.002}), "sleeveless": True},
-    "sinner": {"hair": ("curly_mop", {"sides": 0.009}), "brows": {"thick": 0.0065, "angle": 5.0}, "headwear": "cap", "polo": True},
+    "alcaraz": {"hair": "held_back_waves", "brows": {"thick": 0.0105, "angle": 5.0, "arch": 0.004, "gap": 0.0095, "height": 0.0185}, "beard": ("short", {"mustache": 0.8, "jaw": 0.8, "length": 0.003, "cheek": 0.002})},
+    "sinner": {"hair": ("curly_mop", {"sides": 0.005, "locks": [
+        {"count": 230, "spacing": 0.0088, "elevation": (26, 90), "length": 0.050, "width": 0.016, "lift": 0.36, "mess": 34, "gravity": 0.25, "hug": 0.15, "waves": 1.2, "wave_size": 0.006, "rings": 9, "clearance": 0.001, "frizz": 0.004},
+        {**SHORT_SIDES, "length": 0.020, "mess": 16},
+    ]}), "brows": {"thick": 0.0065, "angle": 5.0}, "headwear": "cap", "polo": True},
     "medvedev": {"hair": ("side_part", {"top": 0.010, "sides": 0.004, "part": -0.03, "quiff": 0.004, "strand": WAVY, "hairline": {0: 41, 14: 42, 30: 49, 44: 43, 60: 22}}), "brows": {"thick": 0.0070, "angle": 4.0, "arch": 0.003, "height": 0.017}, "beard": ("goatee", {"mustache": 0.7, "chin": 0.95, "jaw": 0.42, "length": 0.0022})},
     "zverev": {"hair": ("bun", {"hairline": {0: 44, 30: 46}}), "brows": {"thick": 0.0075, "angle": 4.0, "arch": 0.003, "height": 0.0175}, "beard": ("goatee", {"jaw": 0.45}), "headwear": "headband", "necklace": True},
     "tsitsipas": {"hair": "long_waves", "brows": {"thick": 0.0085, "angle": 6.0, "height": 0.018}, "beard": "short", "headwear": "headband"},

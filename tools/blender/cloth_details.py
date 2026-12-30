@@ -4,14 +4,17 @@
 # A fold is a soft ridge of a height field over the cloth, in meters: where the cloth is pulled (from the armpits, the
 # crotch), where it hangs (down the back and the sides) and where it gathers (above the hem). The panels are the
 # islands of the UV layout: they meet in the seams.
+#
+# The kit is thin polyester: it lies smooth and creases in many short, narrow and shallow lines. Few broad and deep folds
+# make it look like felt.
 
 import numpy
 
 SIZE = 2048
 ## How strongly the folds of the source asset show, and how high those here are: the large folds are in the mesh, which
 ## is draped like cloth (see cloth_drape.py), these are the fine ones between them
-SOURCE_SHARE = 0.3
-FOLD_SHARE = 0.75
+SOURCE_SHARE = 0.08
+FOLD_SHARE = 1.0
 ## Stitching: distance (m) of its rows from the edge, half width, length and gap of a stitch
 STITCH_ROWS = {"hem": (0.017, 0.021), "sleeves": (0.015, 0.019), "collar": (0.013,), "legs": (0.020, 0.024), "waist": (0.034,)}
 STITCH_WIDTH = 0.0007
@@ -42,6 +45,15 @@ def ridges(value, sharpness=1.6):
     return (1.0 - numpy.clip(numpy.abs(value) * 1.7, 0.0, 1.0)) ** sharpness
 
 
+def creases(points, stretch, narrow, seed):
+    """Short creases, `narrow` (1/m) across, that begin and end by themselves: they run along the axes that `stretch`
+    (x, y, z) makes small. They are the crests of a noise, not its zero lines, as those close to rings."""
+    warp = numpy.stack([noise(points * 6.0, seed + 1 + axis) for axis in range(3)], axis=-1) * 0.5
+    scaled = points * numpy.array(stretch) * narrow
+    crests = noise(scaled + warp, seed) + noise(scaled * 1.9 + warp, seed + 4) * 0.45
+    return numpy.clip((crests - 0.05) / 0.95, 0.0, 1.0) ** 1.4 * ease(noise(points * 10.0, seed + 7), -0.5, 0.5)
+
+
 def ease(value, low, high):
     share = numpy.clip((value - low) / (high - low), 0.0, 1.0)
     return share * share * (3.0 - 2.0 * share)
@@ -70,25 +82,24 @@ def shirt_folds(s, points):
     height = numpy.zeros_like(x)
     armpit = (abs(shoulder.x) - 0.015, shoulder.z - 0.115)
     for side in (-1.0, 1.0):
-        height += 0.0034 * pulled(points, (side * armpit[0], armpit[1]), (-side * 0.62, -0.78), 0.95, 0.34, 2.0, 5)
-        height += 0.0022 * pulled(points, (side * armpit[0], armpit[1]), (-side * 0.9, 0.35), 0.6, 0.24, 1.3, 6)
-    # Hanging from the chest and the shoulder blades
+        height += 0.0013 * pulled(points, (side * armpit[0], armpit[1]), (-side * 0.62, -0.78), 0.95, 0.30, 4.0, 5)
+        height += 0.0010 * pulled(points, (side * armpit[0], armpit[1]), (-side * 0.9, 0.35), 0.6, 0.22, 2.6, 6)
     warp = numpy.stack([noise(points * 5.0, 11 + axis) for axis in range(3)], axis=-1) * 0.45
-    hanging = ridges(noise(points * numpy.array([15.0, 15.0, 2.6]) + warp, 21))
+    # Hanging from the chest and the shoulder blades
     low = 1.0 - ease(z, pelvis.z + 0.16, shoulder.z - 0.16)
-    height += hanging * (0.0030 + 0.0018 * back) * (0.15 + 0.85 * low)
-    # Gathered above the hem, where the shirt rests on the hips
-    gathered = ridges(noise(points * numpy.array([5.0, 5.0, 24.0]) + warp * 1.6, 31))
-    waist = numpy.exp(-(((z - (pelvis.z + 0.12)) / 0.055) ** 2))
-    height += gathered * 0.0032 * waist
+    height += creases(points, (1.0, 1.0, 0.14), 40.0, 21) * (0.0016 + 0.0008 * back) * (0.25 + 0.75 * low)
+    # Sagging across the small of the back and gathered above the hem, where the shirt rests on the hips
+    waist = numpy.exp(-(((z - (pelvis.z + 0.10)) / 0.075) ** 2))
+    height += creases(points, (0.13, 0.13, 1.0), 60.0, 31) * 0.0026 * waist
+    height += creases(points, (0.3, 0.3, 1.0), 34.0, 36) * 0.0010
     # Around the sleeves
     sleeve = ease(numpy.abs(x), abs(shoulder.x) + 0.02, abs(shoulder.x) + 0.07)
     elbow = s.joints["l-elbow"]
     along = (numpy.abs(x) - abs(shoulder.x)) * (abs(elbow.x) - abs(shoulder.x)) + (z - shoulder.z) * (elbow.z - shoulder.z)
     along /= numpy.hypot(abs(elbow.x) - abs(shoulder.x), elbow.z - shoulder.z)
     around = numpy.stack([along * 22.0, points[..., 1] * 7.0, (z + numpy.abs(x)) * 7.0], axis=-1)
-    height = height * (1.0 - sleeve) + ridges(noise(around + warp * 1.4, 41)) * 0.0028 * sleeve
-    return height + noise(points * 26.0, 51) * 0.0004
+    height = height * (1.0 - sleeve) + ridges(noise(around * 1.7 + warp * 1.4, 41), 2.2) * 0.0010 * sleeve
+    return height + noise(points * 26.0, 51) * 0.0002
 
 
 def shorts_folds(s, points):
@@ -97,15 +108,15 @@ def shorts_folds(s, points):
     height = numpy.zeros_like(x)
     crotch = hip.z - 0.075
     for side in (-1.0, 1.0):
-        height += 0.0036 * pulled(points, (side * 0.015, crotch), (side * 0.75, 0.55), 0.9, 0.26, 2.0, 7)
-        height += 0.0026 * pulled(points, (side * 0.03, crotch), (side * 0.8, -0.45), 0.7, 0.24, 1.5, 8)
-    warp = numpy.stack([noise(points * 6.0, 13 + axis) for axis in range(3)], axis=-1) * 0.5
-    hanging = ridges(noise(points * numpy.array([16.0, 16.0, 3.2]) + warp, 23))
-    height += hanging * 0.0040 * (1.0 - ease(z, knee.z + 0.22, pelvis.z + 0.02))
+        height += 0.0015 * pulled(points, (side * 0.015, crotch), (side * 0.75, 0.55), 0.9, 0.24, 4.5, 7)
+        height += 0.0012 * pulled(points, (side * 0.03, crotch), (side * 0.8, -0.45), 0.7, 0.22, 3.0, 8)
+    # Hanging off the seat and the thighs
+    height += creases(points, (1.0, 1.0, 0.16), 45.0, 23) * 0.0022 * (1.0 - ease(z, knee.z + 0.26, pelvis.z + 0.02))
+    height += creases(points, (0.3, 0.3, 1.0), 38.0, 26) * 0.0011
     # Gathered by the elastic of the waistband
     gathered = ridges(noise(points * numpy.array([75.0, 75.0, 6.0]), 33), 1.0)
-    height += gathered * 0.0014 * ease(z, pelvis.z + 0.03, pelvis.z + 0.075)
-    return height + noise(points * 26.0, 53) * 0.0004
+    height += gathered * 0.0018 * ease(z, pelvis.z + 0.02, pelvis.z + 0.09)
+    return height + noise(points * 26.0, 53) * 0.0002
 
 
 FOLDS = {"shirt": shirt_folds, "shorts": shorts_folds}
@@ -146,7 +157,7 @@ def make(garment, s, covered, source):
     normal /= numpy.linalg.norm(normal, axis=2, keepdims=True)
     # Valleys get less light than ridges
     hollow = blurred(height, covered, 14) - height
-    shade = 0.5 - numpy.clip(hollow / 0.0028, -0.35, 1.0) * 0.17
+    shade = 0.5 - numpy.clip(hollow / 0.0022, -0.35, 1.0) * 0.17
     shade -= groove * 0.16 + topstitch * 0.05 + stitches * 0.07 + line(open_edge, 0.0012) * 0.10
     shade[~covered] = 0.5
     ones = numpy.ones(covered.shape, dtype=numpy.float32)

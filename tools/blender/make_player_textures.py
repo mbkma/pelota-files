@@ -315,6 +315,22 @@ def shirt_trims(s):
     return numpy.maximum(s.near("collar"), s.near("sleeves"))
 
 
+def side_seams(s, width):
+    """1 within `width` (m) of the seams down the sides of the shorts: the outer edges of their front and back panels in
+    the UV layout. Measured along the cloth, so the folds do not tear it."""
+    covered = ~numpy.isnan(s.x)
+    steps = numpy.zeros_like(s.x)
+    for axis in (s.x, s.y, s.z):
+        steps[:, 1:] += numpy.nan_to_num(numpy.diff(axis, axis=1)) ** 2
+    steps = numpy.sqrt(steps)
+    # Texels on either side of a gap lie on different parts of the cloth
+    steps[steps > 0.01] = 0.0
+    from_left = numpy.cumsum(steps, axis=1)
+    away = numpy.minimum(from_left, from_left[:, -1:] - from_left)
+    # Not where a slanting hem ends a row on the inside of the leg
+    return smoothed(soft(width - numpy.where(covered, away, numpy.nan)) * soft(numpy.abs(s.x) - 0.10), 3)
+
+
 def segment_distance(s, a, b):
     """Distance (m) of every texel from the bone segment between joints `a` and `b`."""
     a, b = numpy.array(s.joints[a]), numpy.array(s.joints[b])
@@ -410,9 +426,9 @@ PATTERNS = {
         "collar": lambda s: (s.zeros(), s.near("collar", 0.012)),
     },
     "shorts": {
-        "side_stripe": lambda s: (s.zeros(), smoothed(soft(s.normal[:, :, 0] * numpy.sign(numpy.nan_to_num(s.x)) - 0.93, 0.02))),
+        "side_stripe": lambda s: (s.zeros(), side_seams(s, 0.016)),
         "waistband": lambda s: (s.near("waist", 0.035), s.near("legs")),
-        "side_panels": lambda s: (smoothed(soft(s.normal[:, :, 0] * numpy.sign(numpy.nan_to_num(s.x)) - 0.7, 0.05)), s.near("legs")),
+        "side_panels": lambda s: (side_seams(s, 0.045), s.near("legs")),
     },
     "socks": {
         "stripes": lambda s: (s.zeros(), numpy.maximum(s.band(s.edges["cuffs"], 0.018, 0.026), s.band(s.edges["cuffs"], 0.034, 0.042))),

@@ -226,7 +226,7 @@ def dress(name, rig, meshes):
         if texture:
             texture.scale(LASH_TEXTURE_SIZE, LASH_TEXTURE_SIZE)
             baked[slot].data.materials.append(_textured_material(slot, texture))
-    cloth_fit.fit(rig, baked["Body"], skin, baked["Shirt"], baked["Shorts"], look.get("sleeveless", False))
+    under_shirt, under_shorts = cloth_fit.fit(rig, baked["Body"], skin, baked["Shirt"], baked["Shorts"], look.get("sleeveless", False))
     bpy.data.objects.remove(skin)
     headwear = look["headwear"]
     fit = photo_fit(name)
@@ -260,7 +260,7 @@ def dress(name, rig, meshes):
             baked[slot] = shape.to_object(slot, rig, "neck01" if slot == "Necklace" else "head")
     if "Collar" in baked:
         copy_weights(baked["Shirt"], baked["Collar"])
-    paint_face(baked["Body"], head, beard, hair)
+    paint_body(baked["Body"], head, beard, hair, under_shirt, under_shorts)
     return baked
 
 
@@ -300,9 +300,9 @@ def _beard_hairs(head, beard, body):
     return beard.hairs(faces, {i: n.normalized() for i, n in normals.items()})
 
 
-def paint_face(body, head, beard, hair):
+def paint_body(body, head, beard, hair, under_shirt, under_shorts):
     """Colors the vertices of the body for the skin shader: red the density of the beard and of hair cut to
-    the skin, green the lips."""
+    the skin, green the lips, blue and alpha how deep it lies under the shirt and the shorts."""
     tree = KDTree(len(head.points))
     for index, point in enumerate(head.points):
         tree.insert(point, index)
@@ -316,7 +316,7 @@ def paint_face(body, head, beard, hair):
             index = tree.find(point)[1]
             density = max(beard.density(point, index), hair.stubble(point) if index not in head.members["ears"] else 0.0)
             lips = 1.0 if index in head.members["lips"] else 0.0
-        colors.data[vertex.index].color = (density, lips, 0.0, 1.0)
+        colors.data[vertex.index].color = (density, lips, *(min(1.0, under.get(vertex.index, 0.0) / cloth_fit.FULL_DEPTH) for under in (under_shirt, under_shorts)))
 
 
 def whole_skin(body, rig):

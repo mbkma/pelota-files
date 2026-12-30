@@ -50,10 +50,16 @@ need Python with numpy and Pillow, `make_rackets.py` and `make_bags.py` also Ope
 
 The shirt and the shorts are cloth. `make_player_kit.py` drapes their patterns over the default body with Blender's cloth
 solver (`cloth_drape.py`; how wide, stiff and heavy the cloth is stands in `DRAPED`), which takes about two minutes. MPFB
-then fits them to every body, where `cloth_fit.py` gives them the weights of the skin under them, chains of cloth bones along
-the hems and the sleeves, and takes the skin away under them. The game hangs those chains with a `SpringBoneSimulator3D`
-(`ClothBones` in `scenes/player/model.tscn`), whose capsules are the hips, the thighs and the arms. After a change to a
-garment run `make_player_kit.py`, `make_player_textures.py -- --kit` and `generate_players.py`, in this order.
+then fits them to every body, where `cloth_fit.py` cuts the legs of the shorts (`LEG_LENGTH`, `LEG_EASE`), lays their back
+on the seat (`rested_on_seat`), pulls the cloth between the legs taut (`stretched`), takes the shirt in to the body
+(`SHIRT_EASE`), and gives both the weights of the skin under them and chains of cloth bones along the hems and the
+sleeves. The front of the shirt hangs from the waist and the back from the hips (`SHIRT_PARENTS`). The body stays whole: its vertex colors say how deep it lies under the shirt (blue) and the shorts (alpha), and the
+skin's shader draws it behind them while they are worn (`wears_shirt` of the player model). The vertex colors of the
+garments say where the skin is under them, for soaked cloth to stick to it. The game hangs the chains with a
+`SpringBoneSimulator3D` (`ClothBones` in `scenes/player/model.tscn`), whose capsules it measures on the skin of every body it
+imports (`scenes/player/rig/body_capsule.gd`): the hips, the belly, the seat, the thighs and the arms. How big the seat of a
+player is stands in `PLAYER_SEATS` of `player_looks.py`. After a change to a garment run `make_player_kit.py`,
+`make_player_textures.py -- --kit` and `generate_players.py`, in this order.
 
 `archive/pelota-leftovers/` (not versioned) holds files moved out of the game's `assets/` that the
 game does not load.
