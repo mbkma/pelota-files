@@ -58,7 +58,9 @@ def main():
             for element in vertex.groups:
                 if element.weight > 0.5:
                     groups.setdefault(body.vertex_groups[element.group].name, []).append(vertex.index)
-        kept = {"group_" + g: np.array(groups[g]) for g in ("body", "ears", "lips", "helper-l-eye", "helper-r-eye", "joint-neck")}
+        # The joints are for tools/skin/make_body_details.py
+        wanted = ["body", "ears", "lips", "helper-l-eye", "helper-r-eye"] + [g for g in groups if g.startswith("joint-")]
+        kept = {"group_" + g: np.array(groups[g]) for g in wanted}
         np.savez(os.path.join(folder, name + ".npz"), **mesh_arrays(body, "body"), **mesh_arrays(eyes, "eyes"), **kept)
         print("DUMPED", name)
 

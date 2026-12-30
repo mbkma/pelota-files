@@ -27,6 +27,7 @@ from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(__file__))
+import cloth_fit  # noqa: E402
 import head_sculptor as sculptor  # noqa: E402
 import mpfb_setup  # noqa: E402
 import player_looks  # noqa: E402
@@ -50,8 +51,8 @@ LASH_TEXTURE_SIZE = 512
 ## A beard shorter than this (m) needs no hairs of its own on a face painted from photos
 PAINTED_BEARD_LENGTH = 0.003
 ## A sleeveless shirt ends this far (m) outside the shoulder joint, and that much further out per meter down
-ARMHOLE_OUT = -0.012
-ARMHOLE_SLOPE = 0.28
+ARMHOLE_OUT = -0.016
+ARMHOLE_SLOPE = 0.10
 ## The racket grip bone: a child of the right palm (metacarpal2.R), placed in the frame the hand spans (x from
 ## the wrist to the middle knuckle, z the back of the hand, y toward the thumb side; offsets in
 ## hand lengths) as the racket in scenes/player/model.tscn expects it.
@@ -93,6 +94,7 @@ def build(name):
     for part in ("teeth", "tongue", "proxy", "hair", "eyebrows"):
         preset[part] = ""
     preset["clothes"] = []
+    preset["targets"] = preset["targets"] + player_looks.build_of(name)
     preset["eyes"] = preset.get("eyes") or "high-poly/high-poly.mhclo"
     settings = HumanService.get_default_deserialization_settings()
     settings["subdiv_levels"] = 0
@@ -211,7 +213,12 @@ def dress(name, rig, meshes):
     body = meshes["Body"]
     head = sculptor.Head(body)
     if look.get("sleeveless"):
-        cut_sleeves(rig, body, meshes["Shirt"])
+        cut_sleeves(rig, meshes["Shirt"])
+    skin = whole_skin(body, rig)
+    # What the clothes hide of the skin is worked out on how they lie on this body (see cloth_fit.py)
+    for garment in ("shirt", "shorts"):
+        for modifier in [m for m in body.modifiers if m.type == "MASK" and m.vertex_group == "Delete." + garment]:
+            body.modifiers.remove(modifier)
     baked = {}
     for slot, obj in meshes.items():
         texture = _texture(obj) if slot in TEXTURED_SLOTS else None
@@ -219,6 +226,8 @@ def dress(name, rig, meshes):
         if texture:
             texture.scale(LASH_TEXTURE_SIZE, LASH_TEXTURE_SIZE)
             baked[slot].data.materials.append(_textured_material(slot, texture))
+    cloth_fit.fit(rig, baked["Body"], skin, baked["Shirt"], baked["Shorts"], look.get("sleeveless", False))
+    bpy.data.objects.remove(skin)
     headwear = look["headwear"]
     fit = photo_fit(name)
     if fit is not None:
@@ -310,18 +319,23 @@ def paint_face(body, head, beard, hair):
         colors.data[vertex.index].color = (density, lips, 0.0, 1.0)
 
 
-def cut_sleeves(rig, body, shirt):
-    """Cuts the sleeves off the shirt at the shoulders and shows the skin they hid."""
+def whole_skin(body, rig):
+    """The skin of `body` with nothing hidden, as a plain mesh with its weights."""
+    skin = _baked(body, "Skin", rig, [m for m in body.modifiers if m.type == "MASK" and m.vertex_group.startswith("Delete.")])
+    body.hide_set(False)
+    skin.modifiers.clear()
+    skin.parent = None
+    return skin
+
+
+def cut_sleeves(rig, shirt):
+    """Cuts the sleeves off the shirt at the shoulders."""
     planes = []
     for side in ("L", "R"):
         shoulder = rig.data.bones["upperarm01." + side].head_local
         # The armhole runs down a little outward, clear of the chest's side
         normal = Vector((math.copysign(1.0, shoulder.x), 0.0, ARMHOLE_SLOPE)).normalized()
         planes.append((shoulder * 1.0 + Vector((math.copysign(ARMHOLE_OUT, shoulder.x), 0.0, 0.0)), normal))
-    group = body.vertex_groups["Delete.shirt"]
-    mask = sculptor.Head(body).points
-    for point, normal in planes:
-        group.remove([i for i, p in enumerate(mask) if (p - point).dot(normal) > -0.040])
     # The shirt follows the body through its shape, so it is cut as it lies on it
     depsgraph = bpy.context.evaluated_depsgraph_get()
     for modifier in shirt.modifiers:
@@ -340,6 +354,9 @@ def cut_sleeves(rig, body, shirt):
 
 def export(name, rig, exported):
     """Exports the rig and the meshes (named by slot) in the rest pose."""
+    for slot, obj in exported.items():
+        if slot not in ("Shirt", "Shorts") and len(obj.vertex_groups) > 4:
+            limit_bones(obj, rig, 4)
     exported = list(exported.values())
     rig.name = "Rig"
     rig.data.pose_position = "REST"
@@ -362,12 +379,26 @@ def export(name, rig, exported):
         export_image_format="AUTO",
         export_morph=False,
         export_skins=True,
-        export_all_influences=False,
+        export_all_influences=True,
         export_def_bones=False,
         export_extras=False,
     )
     copy_import_settings(name)
     print("EXPORTED", name, {o.name: len(o.data.polygons) for o in exported})
+
+
+def limit_bones(obj, rig, count):
+    """Leaves every vertex the `count` bones it moves with most; only the cloth has more."""
+    for group in [g for g in obj.vertex_groups if g.name not in rig.data.bones]:
+        obj.vertex_groups.remove(group)
+    for vertex in obj.data.vertices:
+        elements = sorted(((g.weight, g.group) for g in vertex.groups), reverse=True)
+        total = sum(weight for weight, _group in elements[:count])
+        for rank, (weight, group) in enumerate(elements):
+            if rank < count:
+                obj.vertex_groups[group].add([vertex.index], weight / total if total else 0.0, "REPLACE")
+            else:
+                obj.vertex_groups[group].remove([vertex.index])
 
 
 def copy_import_settings(name):
@@ -409,11 +440,11 @@ def _textured_material(name, image):
     return material
 
 
-def _baked(obj, slot, rig):
+def _baked(obj, slot, rig, left_out=()):
     """`obj` as a plain mesh named `slot`: its shape (shape keys) and the parts hidden under the
-    clothes (mask modifiers) applied, skinned to `rig`."""
+    clothes (mask modifiers) applied, but for the modifiers `left_out`, skinned to `rig`."""
     for modifier in obj.modifiers:
-        modifier.show_viewport = modifier.type != "ARMATURE"
+        modifier.show_viewport = modifier.type != "ARMATURE" and modifier not in left_out
     depsgraph = bpy.context.evaluated_depsgraph_get()
     mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
     mesh.materials.clear()

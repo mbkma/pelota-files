@@ -8,8 +8,10 @@
 import numpy
 
 SIZE = 2048
-## How strongly the folds of the source asset show next to these
-SOURCE_SHARE = 0.8
+## How strongly the folds of the source asset show, and how high those here are: the large folds are in the mesh, which
+## is draped like cloth (see cloth_drape.py), these are the fine ones between them
+SOURCE_SHARE = 0.3
+FOLD_SHARE = 0.75
 ## Stitching: distance (m) of its rows from the edge, half width, length and gap of a stitch
 STITCH_ROWS = {"hem": (0.017, 0.021), "sleeves": (0.015, 0.019), "collar": (0.013,), "legs": (0.020, 0.024), "waist": (0.034,)}
 STITCH_WIDTH = 0.0007
@@ -114,7 +116,7 @@ def make(garment, s, covered, source):
     points = numpy.nan_to_num(numpy.dstack((s.x, s.y, s.z))).astype(numpy.float32)
     # Most of the sheet is not covered by the garment
     height = numpy.zeros(covered.shape, dtype=numpy.float32)
-    height[covered] = FOLDS[garment](s, points[covered])
+    height[covered] = FOLDS[garment](s, points[covered]) * FOLD_SHARE
     inside = distance_inside(covered, 14)
     open_edge = numpy.full(covered.shape, 1.0, dtype=numpy.float32)
     stitches = numpy.zeros(covered.shape, dtype=numpy.float32)

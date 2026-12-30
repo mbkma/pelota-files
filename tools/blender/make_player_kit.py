@@ -3,10 +3,10 @@
 # where MPFB fits it onto any body (see generate_players.py).
 #
 # The shoes are built around the feet (see shoe_builder.py).
-# Shirt and shorts are adopted from MakeHuman community assets (see ADOPTED; install their
-# asset packs in MPFB first): fitted to the default body, reworked (cut, subdivided or decimated)
-# and saved under the kit's name, keeping their author and license. Their UV layout stays, so kit
-# designs paint them on the source asset's texture layout.
+# Shirt and shorts start as the patterns in player/kit_patterns (cut out of MakeHuman community assets, whose
+# author and license they keep) and are draped over the default body by a cloth simulation (see DRAPED and
+# cloth_drape.py), the shirt over the shorts. Their UV layout stays, so kit designs paint them on the
+# source asset's texture layout.
 # Socks are cut out of the body (the faces of the lower shins and the ankles), lifted off the skin
 # with a straight, turned-in cuff. Wristbands and the headband are rings cast around the limb or
 # the head, their UVs running around (u) and across (v) the band.
@@ -27,6 +27,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(__file__))
+import cloth_drape  # noqa: E402
 import mpfb_setup  # noqa: E402
 import shoe_builder  # noqa: E402
 
@@ -36,14 +37,22 @@ AUTHOR_MACROS = {
     "cupsize": 0.5, "firmness": 0.5, "race": {"asian": 0.33, "caucasian": 0.33, "african": 0.33},
 }
 
-## Garments adopted from MakeHuman assets: the source asset (MPFB clothes), how often its mesh
-## is subdivided, what share of its faces is kept (decimated, as triangles), the part of its UV
-## layout cut off (u_min, u_max, v_min, v_max; e.g. the jeans of a suit) and which body
-## vertices it hides (the source's own, or those of them it still covers after the cut).
-ADOPTED = {
-    "shirt": {"from": "male_casualsuit06", "subdivide": 0, "keep": 1.0, "cut_uv": (0.0, 1.0, 0.0, 0.57), "hides": "covered"},
-    "shorts": {"from": "mindfront_male_swimming_trunks_01", "subdivide": 1, "keep": 1.0, "cut_uv": None, "hides": "source"},
+## Garments sewn from the patterns in PATTERNS_DIR (cut out of MakeHuman's clothes, see their mhclo files) and draped
+## over the body with what is `under` them (see cloth_drape.py): how much wider the cloth is than the pattern (share),
+## how stiff it is against stretching and bending, its weight (kg per vertex), how it sticks to the skin, how wide its
+## hems are (m) and how long it falls (frames). `waistband`: height (m) of the elastic held in place. `hem`: height (m)
+## of its lower edge on the default body.
+DRAPED = {
+    "shorts": {
+        "under": [], "extra": 0.07, "stiffness": 8, "bending": 0.02, "mass": 0.15, "friction": 5, "hem": 0.035,
+        "frames": 30, "waistband": 0.035,
+    },
+    "shirt": {
+        "under": ["shorts"], "extra": 0.07, "stiffness": 8, "bending": 0.02, "mass": 0.12, "friction": 5, "hem": 0.025,
+        "frames": 35, "hem_height": 0.875,
+    },
 }
+PATTERNS_DIR = os.path.join(os.path.dirname(mpfb_setup.KIT_DIR), "kit_patterns")
 ## Garments cut out of the body: how far (m) they stand off the skin, how much they are smoothed
 ## (iterations) and how deep (m) their cuff is turned in.
 CUT = {"socks": {"offset": 0.002, "smooth": 2, "turn_in": 0.012}}
@@ -54,12 +63,16 @@ RINGS = {
     "wristband_right": {"ring": ("r-elbow", "r-hand"), "span": (0.80, 0.93), "offset": 0.004, "thickness": 0.007},
     "headband": {"ring": "head", "offset": 0.004, "thickness": 0.003},
 }
-GARMENTS = list(ADOPTED) + ["shoes"] + list(CUT) + list(RINGS)
+GARMENTS = list(DRAPED) + ["shoes"] + list(CUT) + list(RINGS)
 ## Socks: from this share down the shin, and over the ankle (share of the foot)
 SOCK_TOP = 0.70
 SOCK_HEEL = 0.45
 ## How far (m) out and in from the cloth the skin is looked for (see CutGarment.keep_outside)
 PUSH_REACH = 0.05
+## Under this height (m, on the default body) the shirt hangs clear of the hips; so much (m) of its pattern above the hem
+## is ironed flat before it is draped
+WAIST = 1.10
+HEM_IRONED = 0.16
 ## Segments around the ring garments, rings across them
 RING_SEGMENTS = 32
 RING_ROWS = 6
@@ -398,18 +411,15 @@ def _smooth_ring(radii, iterations=6):
     return radii
 
 
-def adopted_garment(name, spec, basemesh):
-    """The MakeHuman clothes spec["from"] fitted to the basemesh and reworked (see ADOPTED), with
-    the source's author and license and the body vertices it hides."""
+def draped_garment(name, spec, basemesh, skin, worn):
+    """The pattern of `name` fitted to the basemesh and draped over the `skin` and the garments `worn` under it, with the
+    pattern's author and license and the body vertices it hides."""
     from bl_ext.blender_org.mpfb.entities.clothes.mhclo import Mhclo
-    from bl_ext.blender_org.mpfb.services.assetservice import AssetService
     from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 
-    source = spec["from"]
-    path = AssetService.find_asset_absolute_path("%s/%s.mhclo" % (source, source), asset_subdir="clothes")
-    assert path, "%s is not installed in MPFB: install the asset pack that has it" % source
-    source_mhclo = Mhclo()
-    source_mhclo.load(path)
+    path = os.path.join(PATTERNS_DIR, name, name + ".mhclo")
+    pattern = Mhclo()
+    pattern.load(path)
     groups_before = {g.name for g in basemesh.vertex_groups}
     modifiers_before = {m.name for m in basemesh.modifiers}
     fitted = HumanService.add_mhclo_asset(path, basemesh, asset_type="Clothes", subdiv_levels=0, set_up_rigging=False)
@@ -418,47 +428,26 @@ def adopted_garment(name, spec, basemesh):
         basemesh.modifiers.remove(modifier)
     for group in [g for g in basemesh.vertex_groups if g.name not in groups_before]:
         basemesh.vertex_groups.remove(group)
-    bm = bmesh.new()
-    bm.from_mesh(fitted.data)
+    mesh = bpy.data.meshes.new_from_object(fitted)
+    mesh.materials.clear()
     bpy.data.objects.remove(fitted)
-    for layer in list(bm.verts.layers.deform.values()):
-        bm.verts.layers.deform.remove(layer)
-    if spec["cut_uv"]:
-        uv = bm.loops.layers.uv.active
-        u_min, u_max, v_min, v_max = spec["cut_uv"]
-
-        def in_cut(face):
-            center = sum((loop[uv].uv for loop in face.loops), Vector((0.0, 0.0))) / len(face.loops)
-            return u_min < center.x < u_max and v_min < center.y < v_max
-
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if in_cut(f)], context="FACES")
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
-    if spec["subdivide"]:
-        obj.modifiers.new("Subdivision", "SUBSURF").levels = spec["subdivide"]
-    if spec["keep"] < 1.0:
-        obj.modifiers.new("Decimate", "DECIMATE").ratio = spec["keep"]
-        obj.modifiers.new("Triangulate", "TRIANGULATE")
-    if obj.modifiers:
-        depsgraph = bpy.context.evaluated_depsgraph_get()
-        obj.data = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
-        obj.modifiers.clear()
-    credits = {
-        "author": source_mhclo.author, "license": source_mhclo.license,
-        "description": "Pelota tennis kit: %s, adopted from the MakeHuman asset %s" % (name, source),
-    }
-    return obj, credits, list(source_mhclo.delverts)
-
-
-def covered_vertices(vertices, garment, mesh, margin=0.03):
-    """The body `vertices` still under the garment: above its lowest point (less a margin that
-    keeps the skin from showing at its hem)."""
-    bottom = min(v.co.z for v in garment.data.vertices) + margin
-    return [v for v in vertices if mesh.vertices[v].co.z > bottom]
+    if "hem_height" in spec:
+        hem = min(cloth_drape.open_edges(obj), key=lambda loop: cloth_drape.height_of(obj, loop))
+        cloth_drape.straightened(obj, hem, HEM_IRONED, spec["hem_height"], WAIST)
+    cloth_drape.refined(obj, 1)
+    trees = [cloth_drape.bvh(o) for o in [skin] + worn]
+    cloth_drape.pushed_out(obj, trees[0], 0.005)
+    if worn:
+        cloth_drape.widened(obj, trees, WAIST, 0.010)
+    pinned = {}
+    if "waistband" in spec:
+        top = max(v.co.z for v in obj.data.vertices)
+        pinned = {v.index: 1.0 for v in obj.data.vertices if v.co.z > top - spec["waistband"]}
+    cloth_drape.drape(obj, [skin] + worn, pinned, spec)
+    credits = {"author": pattern.author, "license": pattern.license, "description": "Pelota tennis kit: %s, draped from its pattern in kit_patterns" % name}
+    return obj, credits, list(pattern.delverts)
 
 
 def foot_vertices(mesh, faces, landmarks):
@@ -512,12 +501,14 @@ def main():
     skin = skin_object(mesh, faces)
     skin_tree = BVHTree.FromObject(skin, bpy.context.evaluated_depsgraph_get())
     own = {"author": AUTHOR, "license": LICENSE}
+    draped = {}
     for name in names:
-        if name in ADOPTED:
-            spec = ADOPTED[name]
-            obj, credits, hidden = adopted_garment(name, spec, basemesh)
-            if spec["hides"] == "covered":
-                hidden = covered_vertices(hidden, obj, mesh)
+        if name in DRAPED:
+            for under in DRAPED[name]["under"] + [name]:
+                if under not in draped:
+                    worn = [draped[u][0] for u in DRAPED[under]["under"]]
+                    draped[under] = draped_garment(under, DRAPED[under], basemesh, skin, worn)
+            obj, credits, hidden = draped[name]
         elif name == "shoes":
             hidden = foot_vertices(mesh, faces, landmarks)
             obj = shoe_builder.tennis_shoes(skin_tree, [mesh.vertices[i].co for i in hidden])

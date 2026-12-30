@@ -222,7 +222,14 @@ def displacements(head, photos):
         middle = (points[UPPER_LIP, 2] + points[LOWER_LIP, 2]) / 2.0
         jaw = smoothstep(middle - points[:, 2], -0.002, 0.004)
         points[:, 2] += gap * 0.9 * jaw
-        moves.append((points - own) * (photo["weight"]))
+        moved = points - own
+        if not photo["mouth"]:
+            # A laughing mouth is wide and pushes the cheeks up: it rests as the face around it does
+            reach = np.linalg.norm((head.landmarks - head.lips) * (1.0, 0.0, 1.2), axis=1)
+            around = np.nonzero((reach > 0.040) & (reach < 0.075))[0]
+            rest = RBFInterpolator(head.landmarks[around], moved[around], kernel="linear", smoothing=0.01)(head.landmarks)
+            moved = rest + (moved - rest) * smoothstep(reach, 0.030, 0.046)[:, None]
+        moves.append(moved * photo["weight"])
     move = np.sum(moves, 0) / sum(p["weight"] for p in photos)
     # Depth is only guessed from a picture
     move[:, 1] *= 0.6
@@ -425,6 +432,12 @@ def paint(head, moved, move, photos, base):
             # The pores and spots of the skin texture for what the small picture does not show
             detail = np.log(base + 4.0) - cv2.GaussianBlur(np.log(base + 4.0), (0, 0), 3.0)
             flat = flat * np.exp(0.8 * detail)
+        if not photo["mouth"]:
+            # A laughing mouth does not lie on closed lips: they stay the plain skin's,
+            # and so do the folds beside them
+            across, up = np.abs(positions[..., 0]), positions[..., 2] - lip_height
+            smile = np.hypot(across / 0.044, (up - 0.004) / 0.0215)
+            seen = seen * smoothstep(smile, 0.8, 1.25)
         coverage = np.maximum(coverage, np.maximum(seen, mirror(seen)))
         importance = (seen**2 * photo["weight"] * min(photo["size"], 900.0) / 900.0).astype(np.float32)
         for picture, share in ((flat, importance), (mirror(flat), mirror(importance) * 0.02)):
@@ -434,6 +447,23 @@ def paint(head, moved, move, photos, base):
     alpha = region * smoothstep(cv2.GaussianBlur(coverage, (0, 0), 8), 0.15, 0.8)
     face[weight_sum < 1e-5] = skin_color
     return np.dstack([np.clip(face, 0, 255), alpha * 255]).round().astype(np.uint8)
+
+
+def soften(painted, base, plain, keep):
+    """The painted face with the light of the face `plain` (see blend_faces.py), and `keep` (0 to 1) of what the
+    photo shows: for photos in hard light, whose shadows are no part of the face."""
+    path = os.path.join(GAME, "assets", "textures", "players", "faces", "plain", plain + ".png")
+    other = cv2.resize(cv2.imread(path, cv2.IMREAD_UNCHANGED), (SIZE, SIZE), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    alpha = np.maximum(painted[..., 3], other[..., 3]) / 255.0
+    skin = cv2.GaussianBlur(base, (0, 0), 24.0)
+    plain_face = np.log(np.maximum(other[..., 2::-1] / 255.0 * 2.0 ** (1 / 2.2), 0.02))
+    own = np.log(np.maximum(painted[..., :3] / np.maximum(skin, 1.0), 0.02))
+    own *= painted[..., 3:] / 255.0
+    # Broad light and shade from the plain face, the features of both
+    broad = lambda image: cv2.GaussianBlur(image, (0, 0), 38.0)
+    features = own - broad(own)
+    result = np.exp(broad(plain_face) + keep * features + (1.0 - keep) * (plain_face - broad(plain_face))) * skin
+    return np.dstack([np.clip(result, 0, 255), alpha * 255.0]).round().astype(np.uint8)
 
 
 def appearance_skin(name):
@@ -543,7 +573,7 @@ def main():
                 print("NO FACE", name, entry["title"])
                 continue
             size = np.ptp(landmarks[:, 1])
-            photos.append({"image": image, "landmarks": landmarks, "weight": entry.get("weight", 1.0), "size": size / (3.0 if "file" in entry else 1.0), "use": entry.get("use", "both"), "title": entry.get("title", entry.get("file"))})
+            photos.append({"image": image, "landmarks": landmarks, "weight": entry.get("weight", 1.0), "size": size / (3.0 if "file" in entry else 1.0), "use": entry.get("use", "both"), "mouth": entry.get("mouth", True), "title": entry.get("title", entry.get("file"))})
             if "forehead" in entry:
                 photos[-1]["forehead"] = entry["forehead"]
         move = displacements(head, [p for p in photos if p["use"] != "paint"])
@@ -556,6 +586,9 @@ def main():
         linear = (cv2.resize(crop, (SIZE, SIZE)) / 255.0) ** 2.2 * tint**2.2
         base = (linear ** (1 / 2.2) * 255.0).astype(np.float32)
         painted = paint(head, moved, move, [p for p in photos if p["use"] != "shape"], base)
+        softened = faces[name][0].get("soften")
+        if softened:
+            painted = soften(painted, base, *softened)
         shares = [s for s in map(forehead_share, [p for p in photos if p["use"] != "paint"]) if s]
         share = float(np.clip(np.mean(shares), 0.25, 0.62)) if shares else TYPICAL_FOREHEAD
         hairline = hairline_elevation(head, moved, move, share)

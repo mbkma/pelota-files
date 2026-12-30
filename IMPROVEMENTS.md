@@ -49,7 +49,10 @@ returns, volleys, smashes, passing shots, changing direction), each with points,
 for a miss, the timing and a saved best result. A drill is a resource: add one in
 `scenes/training/drills` and list it in `drill_catalog.tres`.
 
-- Left: drills with a rally instead of single balls.
+Three more play whole rallies with a partner (cross-court then down the line, approach and volley, serve
+plus one). Their strokes are the `steps` of the drill, see `scenes/training/drills/rallies`.
+
+- Left: check the medals of the rally drills with real players; they were set with bots.
 
 ## Immersion
 

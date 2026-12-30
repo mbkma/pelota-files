@@ -15,7 +15,7 @@ pelota-files/    this repository
 | --- | --- | --- |
 | `player/presets/*.json` (MPFB humans: body and face), `tools/blender/player_looks.py` (hair, brows, beard, headwear), `player/kit/` | `blender -b --python tools/blender/generate_players.py [-- name ...]` | `assets/models/players/<name>/<name>.glb` |
 | photos of the players, listed in `player/faces/faces.json` | `tools/faces/photo_faces.py` | `player/faces/<name>.npz` (here: the shape of the head), `assets/textures/players/faces/<name>.png` |
-| kit garments | `blender -b --python tools/blender/make_player_kit.py` | `player/kit/` (here) |
+| `player/kit_patterns/` (shirt, shorts), the other garments from code | `blender -b --python tools/blender/make_player_kit.py [-- garment ...]` | `player/kit/` (here) |
 | - | `blender -b --python tools/blender/make_hair_textures.py` | `assets/textures/players/hair/` (strands and stubble) |
 | MPFB textures | `blender -b --python tools/blender/make_player_textures.py` | `assets/textures/players/` |
 | - | `python tools/blender/make_shoe_textures.py` | `assets/textures/players/kit/shoes_*.png` |
@@ -27,7 +27,10 @@ pelota-files/    this repository
 | `player/mocap/*.npz` | `tools/blender/build_reaction_animations.py`, and `build_footwork_animations.py -- walk jog run walk_backward run_backward` | the straight gaits and what the players do between the points (reactions, handshake, bench, the ball from the pocket, ball kids) in `player/between_points.blend`, exported to `assets/models/animations/between/` |
 | - | `blender -b --python tools/blender/make_ritual_props.py` | `assets/models/trophy/`, `assets/models/props/hand_towel.glb` |
 | MakeHuman's `teeth_base.obj` | `blender -b --python tools/blender/make_teeth.py` | `assets/models/props/teeth.glb` |
-| `racket/textures/rk_mar_*.png` | `python racket/make_racket_designs.py` | `assets/models/racket/textures/designs/` |
+| - | `python racket/make_rackets.py [design ...]` (after photos of the real ones) | `assets/models/racket/*.obj`, `assets/models/racket/textures/` |
+| - | `python bag/make_bags.py [design ...]` | `assets/models/bag/` |
+| `player/faces/blends.json` | `python tools/faces/blend_faces.py` | faces for the bodies many players share: `player/faces/generic_*.npz` (here), `assets/textures/players/faces/plain/` |
+| the head data of `dump_heads.py` for `default` | `python tools/skin/make_body_details.py <default.npz>` | `assets/textures/players/skin/muscles_normal.png`, `body_marks.png`, `body_hairs.png` |
 | `sounds/umpire/` | kokoro TTS scripts | `assets/sounds/effects/umpire/` |
 | `sounds/commentary/commentary.txt` (what the TV commentators say) | `sounds/commentary/make_commentary.py` (Qwen3-TTS) | `assets/sounds/commentary/`, `scenes/match/commentary/commentary_library.tres` |
 | `sounds/freesound/sources/` (CC0 recordings, named by their number on freesound.org) | `sounds/freesound/make_sounds.py` | `assets/sounds/effects/ball/`, `steps/` and `crowd/` |
@@ -40,8 +43,17 @@ The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html)
 system assets. The players' hair, brows, beards, caps and headbands need no assets: they are made by
 `tools/blender/head_sculptor.py` from the tables of `tools/blender/player_looks.py`. The shoes are built by `tools/blender/shoe_builder.py`, whose
 UV layout `make_shoe_textures.py` paints on; the folds, seams and stitches of the shirt and the shorts come from
-`cloth_details.py` (with `make_player_textures.py -- --cloth`). `make_shoe_textures.py`, `make_kit_logos.py` and
-`make_racket_designs.py` only need Python with numpy and Pillow.
+`cloth_details.py` (with `make_player_textures.py -- --cloth`). `make_shoe_textures.py` and `make_kit_logos.py` only
+need Python with numpy and Pillow, `make_rackets.py` and `make_bags.py` also OpenCV.
+
+## Clothes
+
+The shirt and the shorts are cloth. `make_player_kit.py` drapes their patterns over the default body with Blender's cloth
+solver (`cloth_drape.py`; how wide, stiff and heavy the cloth is stands in `DRAPED`), which takes about two minutes. MPFB
+then fits them to every body, where `cloth_fit.py` gives them the weights of the skin under them, chains of cloth bones along
+the hems and the sleeves, and takes the skin away under them. The game hangs those chains with a `SpringBoneSimulator3D`
+(`ClothBones` in `scenes/player/model.tscn`), whose capsules are the hips, the thighs and the arms. After a change to a
+garment run `make_player_kit.py`, `make_player_textures.py -- --kit` and `generate_players.py`, in this order.
 
 `archive/pelota-leftovers/` (not versioned) holds files moved out of the game's `assets/` that the
 game does not load.
@@ -51,14 +63,19 @@ game does not load.
 A player listed in `player/faces/faces.json` gets the shape of the head and the painted face (skin, brows, short beard) from
 photos; the photos themselves are not in the repository. Take a frontal, neutral, evenly lit one. An entry is a `file` in a
 folder of your own, or a `url` with the `box` around the face; `use` is `shape`, `paint` or `both`, and `forehead` corrects the
-measured height of the forehead. Only publish faces painted from photos whose license allows it, and name them in the game's
+measured height of the forehead. `mouth: false` is for a laughing or open mouth, and `soften: [<plain face>, <share>]` for a photo
+in hard light: the light comes from that face of `blend_faces.py` and only the share of the features from the photo. Only publish faces painted from photos whose license allows it, and name them in the game's
 `ATTRIBUTION.md`.
 
 1. `pip install mediapipe opencv-python scipy` and download MediaPipe's `face_landmarker.task`;
 2. `blender -b --python tools/blender/dump_heads.py -- <heads folder> <name>`;
 3. `python tools/faces/photo_faces.py --heads <heads folder> --photos <cache folder> --own <your pictures> --model
    face_landmarker.task <name>` (`--debug <folder>` shows the head beside its photos);
-4. `python tools/faces/use_faces.py <name>`, then `generate_players.py -- <name>`.
+4. `generate_players.py -- <name>`.
+
+Before step 3, `python tools/faces/set_looks.py --photos ... --own ... --model ... <name>` gives the player their body, the
+tint of their skin and what `player/faces/colors.json` says (hair, eyes, muscles, body hair, tan). How strong the legs and
+arms are is in `PLAYER_BUILDS` of `player_looks.py`.
 
 ## TV commentary
 
@@ -124,6 +141,19 @@ de Minaur. Its sets are `stroke_versions`, `auger` and `deminaur`. In the game, 
 Newer captures are entered in `SECOND_VERSION_CAPTURES` (and `SECOND_VERSION_SERVES`) and are built into
 `player/stroke_versions_2.blend`, which only holds the rig and these strokes: a build or an export takes seconds. Name the strokes
 after `--save` to build just those. `DERIVED` strokes are built in the file of the stroke they come from.
+
+**Complete strokes** (`COMPLETE_CAPTURES`, `COMPLETE_SERVES`, built into `player/complete_strokes.blend`, the set `complete`) are the best
+ones: nothing in them is borrowed from another player, neither the way of the racket nor the wrist nor the follow-through. A
+capture qualifies when its video shows the whole stroke from the ready stance to the recovery, with the whole body in the
+picture all the time (a head cut off for a moment puts the hands too low), from a still camera, and with a racket sharp enough
+that `track_racket.py` finds it in nearly every picture. Films of practice sessions at 60 fps from beside the court are the
+best source, better than most slow motion. To replace a stroke by a better capture, take its entry out of the old
+table and its clips out of the old set in `player_assets.json` and out of that set's `*_import.tres` in the game: a clip
+listed twice is imported twice. Where the racket is lost for a moment, name the stroke in `WRIST_MODELS`. Such a serve ends at
+`SERVE_ENDS`, some 0.3 s after the back foot has come down: the game leaves a clip 0.2 s before its end, and a serve
+that ends earlier stops on one leg.
+
+Keep each of these files below some 150 strokes: Blender needs 3.5 GB to open 180.
 
 **Running strokes** (`RUNNING`, the player `running`) are hit without stopping. The camera follows such a player, so convert them with
 `gvhmr_to_npz.py --level <seconds>`, which keeps the feet at the height of the ground; the build then lets the player run on the

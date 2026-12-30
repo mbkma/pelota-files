@@ -1,0 +1,919 @@
+{
+ "arnaldi": {
+  "hair": [
+   0.3,
+   0.2,
+   0.14
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "bergs": {
+  "hair": [
+   0.62,
+   0.47,
+   0.3
+  ],
+  "eyes": "lightblue",
+  "definition": 0.75
+ },
+ "blockx": {
+  "hair": [
+   0.42,
+   0.29,
+   0.2
+  ],
+  "eyes": "blue",
+  "definition": 0.6
+ },
+ "borges": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.75,
+  "body_hair": 0.6
+ },
+ "buse": {
+  "hair": [
+   0.46,
+   0.32,
+   0.21
+  ],
+  "eyes": "green",
+  "definition": 0.6,
+  "body_hair": 0.25
+ },
+ "darderi": {
+  "hair": [
+   0.1,
+   0.08,
+   0.07
+  ],
+  "eyes": "brown",
+  "definition": 0.95,
+  "sun_tan": 0.65
+ },
+ "etcheverry": {
+  "hair": [
+   0.17,
+   0.12,
+   0.09
+  ],
+  "eyes": "brownlight",
+  "definition": 1.0,
+  "body_hair": 0.6,
+  "sun_tan": 0.65
+ },
+ "fery": {
+  "hair": [
+   0.32,
+   0.21,
+   0.14
+  ],
+  "eyes": "green",
+  "definition": 1.0
+ },
+ "fonseca": {
+  "hair": [
+   0.2,
+   0.13,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.95,
+  "body_hair": 0.35
+ },
+ "gea": {
+  "hair": [
+   0.13,
+   0.09,
+   0.07
+  ],
+  "eyes": "green",
+  "definition": 0.75
+ },
+ "griekspoor": {
+  "hair": [
+   0.42,
+   0.29,
+   0.19
+  ],
+  "eyes": "bluegreen",
+  "definition": 0.75
+ },
+ "halys": {
+  "hair": [
+   0.1,
+   0.08,
+   0.08
+  ],
+  "eyes": "lightblue",
+  "definition": 0.95,
+  "body_hair": 0.7
+ },
+ "merida": {
+  "hair": [
+   0.33,
+   0.24,
+   0.18
+  ],
+  "eyes": "brown",
+  "definition": 0.6
+ },
+ "michelsen": {
+  "hair": [
+   0.6,
+   0.44,
+   0.26
+  ],
+  "eyes": "blue",
+  "definition": 0.6
+ },
+ "navone": {
+  "hair": [
+   0.16,
+   0.12,
+   0.11
+  ],
+  "eyes": "green",
+  "definition": 0.75,
+  "sun_tan": 0.65
+ },
+ "tirante": {
+  "hair": [
+   0.13,
+   0.1,
+   0.08
+  ],
+  "eyes": "brown",
+  "definition": 1.0
+ },
+ "van-assche": {
+  "hair": [
+   0.42,
+   0.29,
+   0.17
+  ],
+  "eyes": "green",
+  "definition": 1.0
+ },
+ "van-de-zandschulp": {
+  "hair": [
+   0.4,
+   0.27,
+   0.18
+  ],
+  "eyes": "blue",
+  "definition": 0.75
+ },
+ "altmaier": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "green",
+  "definition": 0.75
+ },
+ "atmane": {
+  "hair": [
+   0.2,
+   0.14,
+   0.1
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "baez": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.95
+ },
+ "bellucci": {
+  "hair": [
+   0.16,
+   0.11,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.6
+ },
+ "carreno-busta": {
+  "hair": [
+   0.25,
+   0.18,
+   0.13
+  ],
+  "eyes": "green",
+  "definition": 1.0
+ },
+ "juan-manuel-cerundolo": {
+  "hair": [
+   0.14,
+   0.1,
+   0.08
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "collignon": {
+  "hair": [
+   0.36,
+   0.24,
+   0.15
+  ],
+  "eyes": "green",
+  "definition": 0.75
+ },
+ "diaz-acosta": {
+  "hair": [
+   0.13,
+   0.1,
+   0.08
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "faria": {
+  "hair": [
+   0.24,
+   0.16,
+   0.1
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "hanfmann": {
+  "hair": [
+   0.52,
+   0.35,
+   0.22
+  ],
+  "eyes": "blue",
+  "beard": [
+   0.5,
+   0.32,
+   0.2
+  ],
+  "definition": 0.75
+ },
+ "hijikata": {
+  "hair": [
+   0.09,
+   0.07,
+   0.06
+  ],
+  "eyes": "brown",
+  "definition": 0.75,
+  "body_hair": 0.15
+ },
+ "kecmanovic": {
+  "hair": [
+   0.18,
+   0.13,
+   0.1
+  ],
+  "eyes": "green",
+  "definition": 0.75
+ },
+ "kopriva": {
+  "hair": [
+   0.4,
+   0.27,
+   0.17
+  ],
+  "eyes": "brownlight",
+  "definition": 0.75
+ },
+ "landaluce": {
+  "hair": [
+   0.74,
+   0.57,
+   0.34
+  ],
+  "eyes": "lightblue",
+  "definition": 0.6
+ },
+ "machac": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "mannarino": {
+  "hair": [
+   0.16,
+   0.12,
+   0.1
+  ],
+  "eyes": "brown",
+  "beard": [
+   0.22,
+   0.17,
+   0.15
+  ],
+  "definition": 0.6,
+  "body_hair": 0.75
+ },
+ "marozsan": {
+  "hair": [
+   0.12,
+   0.09,
+   0.08
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "molcan": {
+  "hair": [
+   0.46,
+   0.29,
+   0.18
+  ],
+  "eyes": "green",
+  "definition": 0.75
+ },
+ "quinn": {
+  "hair": [
+   0.66,
+   0.5,
+   0.33
+  ],
+  "eyes": "blue",
+  "definition": 0.6,
+  "body_hair": 0.25
+ },
+ "rinderknech": {
+  "hair": [
+   0.28,
+   0.19,
+   0.13
+  ],
+  "eyes": "lightblue",
+  "definition": 0.75
+ },
+ "safiullin": {
+  "hair": [
+   0.17,
+   0.13,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.75,
+  "body_hair": 0.7
+ },
+ "ugo-carabelli": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "vallejo": {
+  "hair": [
+   0.11,
+   0.09,
+   0.08
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "svajda": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.75
+ },
+ "alcaraz": {
+  "definition": 0.95,
+  "body_hair": 0.35
+ },
+ "auger-aliassime": {
+  "definition": 1.0,
+  "body_hair": 0.2,
+  "sun_tan": 0.25
+ },
+ "cobolli": {
+  "definition": 0.75
+ },
+ "davidovich-fokina": {
+  "definition": 0.75
+ },
+ "de-minaur": {
+  "definition": 1.0
+ },
+ "djokovic": {
+  "definition": 1.0,
+  "body_hair": 0.5
+ },
+ "federer": {
+  "definition": 0.75,
+  "body_hair": 0.7
+ },
+ "fils": {
+  "definition": 0.95,
+  "body_hair": 0.2,
+  "sun_tan": 0.25
+ },
+ "francisco-cerundolo": {
+  "definition": 1.0,
+  "sun_tan": 0.6
+ },
+ "fritz": {
+  "definition": 1.0
+ },
+ "jodar": {
+  "definition": 0.6,
+  "body_hair": 0.3
+ },
+ "lehecka": {
+  "definition": 0.75
+ },
+ "medvedev": {
+  "definition": 0.6,
+  "body_hair": 0.6,
+  "sun_tan": 0.4
+ },
+ "mensik": {
+  "definition": 1.0,
+  "body_hair": 0.35
+ },
+ "nakashima": {
+  "definition": 1.0
+ },
+ "paul": {
+  "definition": 1.0
+ },
+ "rublev": {
+  "definition": 0.75
+ },
+ "ruud": {
+  "definition": 0.95,
+  "sun_tan": 0.6
+ },
+ "shelton": {
+  "definition": 0.95,
+  "body_hair": 0.25
+ },
+ "sinner": {
+  "definition": 0.6,
+  "body_hair": 0.3,
+  "sun_tan": 0.35
+ },
+ "tiafoe": {
+  "definition": 0.95,
+  "body_hair": 0.15,
+  "sun_tan": 0.25
+ },
+ "tien": {
+  "definition": 0.75,
+  "body_hair": 0.15
+ },
+ "zverev": {
+  "definition": 0.6,
+  "body_hair": 0.7
+ },
+ "berrettini": {
+  "definition": 0.95,
+  "body_hair": 0.7
+ },
+ "bublik": {
+  "definition": 0.6
+ },
+ "humbert": {
+  "definition": 1.0
+ },
+ "hurkacz": {
+  "definition": 1.0
+ },
+ "khachanov": {
+  "definition": 0.95,
+  "body_hair": 0.8
+ },
+ "musetti": {
+  "definition": 0.75,
+  "body_hair": 0.6
+ },
+ "struff": {
+  "definition": 0.95
+ },
+ "tabilo": {
+  "definition": 0.75
+ },
+ "tsitsipas": {
+  "definition": 1.0,
+  "body_hair": 0.75
+ },
+ "vacherot": {
+  "definition": 0.95,
+  "body_hair": 0.7
+ },
+ "dimitrov": {
+  "definition": 1.0,
+  "body_hair": 0.6
+ },
+ "korda": {
+  "definition": 0.6
+ },
+ "moutet": {
+  "definition": 0.75
+ },
+ "mpetshi-perricard": {
+  "definition": 0.95,
+  "body_hair": 0.15,
+  "sun_tan": 0.25
+ },
+ "nadal": {
+  "definition": 0.95,
+  "body_hair": 0.5,
+  "sun_tan": 0.7
+ },
+ "norrie": {
+  "definition": 1.0
+ },
+ "shapovalov": {
+  "definition": 0.75
+ },
+ "sonego": {
+  "definition": 0.75
+ },
+ "basilashvili": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.85,
+  "body_hair": 0.7
+ },
+ "burruchaga": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.75,
+  "body_hair": 0.5
+ },
+ "cilic": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "green",
+  "definition": 0.75,
+  "body_hair": 0.5,
+  "skin": [
+   0.9,
+   0.87,
+   0.86
+  ]
+ },
+ "comesana": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.7,
+  "body_hair": 0.4,
+  "skin": [
+   0.86,
+   0.8,
+   0.81
+  ]
+ },
+ "damm": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "blue",
+  "definition": 0.7,
+  "body_hair": 0.3,
+  "skin": [
+   0.9,
+   0.84,
+   0.85
+  ]
+ },
+ "de-jong": {
+  "hair": [
+   0.68,
+   0.54,
+   0.36
+  ],
+  "eyes": "blue",
+  "definition": 0.75,
+  "body_hair": 0.25
+ },
+ "droguet": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.7
+ },
+ "duckworth": {
+  "hair": [
+   0.5,
+   0.38,
+   0.26
+  ],
+  "eyes": "blue",
+  "definition": 0.75,
+  "body_hair": 0.35,
+  "skin": [
+   0.86,
+   0.83,
+   0.82
+  ]
+ },
+ "dzumhur": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.9,
+  "body_hair": 0.5,
+  "sun_tan": 0.65,
+  "skin": [
+   0.8,
+   0.71,
+   0.69
+  ]
+ },
+ "fearnley": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "blue",
+  "definition": 0.8,
+  "body_hair": 0.6
+ },
+ "gaston": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.4
+ },
+ "giron": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.85,
+  "body_hair": 0.6,
+  "sun_tan": 0.65,
+  "skin": [
+   0.82,
+   0.77,
+   0.74
+  ]
+ },
+ "heide": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.7,
+  "body_hair": 0.5,
+  "skin": [
+   0.92,
+   0.89,
+   0.88
+  ]
+ },
+ "jacquet": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.5,
+  "skin": [
+   0.87,
+   0.83,
+   0.84
+  ]
+ },
+ "kovacevic": {
+  "hair": [
+   0.5,
+   0.38,
+   0.26
+  ],
+  "eyes": "blue",
+  "definition": 0.75,
+  "body_hair": 0.3,
+  "skin": [
+   0.86,
+   0.78,
+   0.78
+  ]
+ },
+ "kypson": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "brown",
+  "definition": 0.75,
+  "body_hair": 0.4,
+  "skin": [
+   0.86,
+   0.8,
+   0.81
+  ]
+ },
+ "medjedovic": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "blue",
+  "definition": 0.6,
+  "body_hair": 0.3
+ },
+ "mejia": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.7,
+  "body_hair": 0.5
+ },
+ "nava": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.4,
+  "sun_tan": 0.65
+ },
+ "oconnell": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "blue",
+  "definition": 0.85,
+  "body_hair": 0.5
+ },
+ "piros": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "green",
+  "definition": 0.75,
+  "body_hair": 0.4,
+  "skin": [
+   0.86,
+   0.85,
+   0.84
+  ]
+ },
+ "prizmic": {
+  "hair": [
+   0.22,
+   0.15,
+   0.11
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.4,
+  "skin": [
+   0.84,
+   0.75,
+   0.74
+  ]
+ },
+ "shimabukuro": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.75,
+  "body_hair": 0.15
+ },
+ "trungelliti": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.85,
+  "body_hair": 0.6,
+  "skin": [
+   0.85,
+   0.79,
+   0.8
+  ]
+ },
+ "virtanen": {
+  "hair": [
+   0.5,
+   0.38,
+   0.26
+  ],
+  "eyes": "brown",
+  "definition": 0.85,
+  "body_hair": 0.4
+ },
+ "walton": {
+  "hair": [
+   0.36,
+   0.26,
+   0.19
+  ],
+  "eyes": "blue",
+  "definition": 0.75,
+  "body_hair": 0.4
+ },
+ "wong": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.7,
+  "body_hair": 0.12
+ },
+ "wu": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.12,
+  "sun_tan": 0.65,
+  "skin": [
+   0.93,
+   0.85,
+   0.82
+  ]
+ },
+ "zheng": {
+  "hair": [
+   0.13,
+   0.1,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.65,
+  "body_hair": 0.1
+ }
+}

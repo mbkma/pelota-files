@@ -65,7 +65,11 @@
  ],
  "davidovich-fokina": [
   {
-   "file": "davidovich-fokina_head_2024.png"
+   "file": "davidovich-fokina_head_2024.png",
+   "soften": [
+    "generic_i",
+    0.75
+   ]
   }
  ],
  "de-minaur": [
@@ -316,7 +320,11 @@
   {
    "file": "shelton_head_2025.png",
    "use": "both",
-   "weight": 1
+   "weight": 1,
+   "soften": [
+    "generic_f",
+    0.75
+   ]
   },
   {
    "author": "Hameltion",
@@ -377,6 +385,10 @@
  ],
  "tien": [
   {
+   "file": "tien_head_2026.png",
+   "use": "shape"
+  },
+  {
    "author": "Hameltion",
    "box": [
     1074,
@@ -387,7 +399,8 @@
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Learner_Tien_(2025_DC_Open)_01.jpg",
    "title": "3840-Learner Tien (2025 DC Open) 01.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Learner_Tien_%282025_DC_Open%29_01.jpg/3840px-Learner_Tien_%282025_DC_Open%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Learner_Tien_%282025_DC_Open%29_01.jpg/3840px-Learner_Tien_%282025_DC_Open%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
   }
  ],
  "zverev": [
@@ -409,6 +422,1080 @@
    "title": "960-Alexander Zverev in Miami.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Alexander_Zverev_in_Miami.jpg/960px-Alexander_Zverev_in_Miami.jpg",
    "use": "paint"
+  }
+ ],
+ "arnaldi": [
+  {
+   "file": "arnaldi_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "bergs": [
+  {
+   "file": "bergs_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "blockx": [
+  {
+   "file": "blockx_head_2025.png",
+   "use": "both"
+  }
+ ],
+ "borges": [
+  {
+   "file": "borges_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "buse": [
+  {
+   "file": "buse_head_2026.png",
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_g",
+    0.55
+   ]
+  }
+ ],
+ "darderi": [
+  {
+   "file": "darderi_head_2025.png",
+   "use": "both",
+   "soften": [
+    "generic_c",
+    0.65
+   ]
+  }
+ ],
+ "etcheverry": [
+  {
+   "file": "etcheverry_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "fery": [
+  {
+   "file": "fery_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "gea": [
+  {
+   "file": "gea_head_2026_october.png",
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_a",
+    0.75
+   ]
+  }
+ ],
+ "halys": [
+  {
+   "file": "halys_head_2024.png",
+   "use": "both"
+  }
+ ],
+ "merida": [
+  {
+   "file": "merida_head_2024.png",
+   "use": "both"
+  }
+ ],
+ "navone": [
+  {
+   "file": "navone_head_2024_october.png",
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_c",
+    0.65
+   ]
+  }
+ ],
+ "tirante": [
+  {
+   "file": "tirante_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "van-de-zandschulp": [
+  {
+   "file": "van-de-zandschulp_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "van-assche": [
+  {
+   "file": "van_assche_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "berrettini": [
+  {
+   "file": "berrettini_head_2025.png"
+  }
+ ],
+ "bublik": [
+  {
+   "file": "bublik_head_2026.png"
+  }
+ ],
+ "fonseca": [
+  {
+   "file": "fonseca_head_2026.png",
+   "use": "shape"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    858,
+    1002,
+    1935,
+    2326
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jo%C3%A3o_Fonseca_(2024_Cary)_05.jpg",
+   "title": "3840-João Fonseca (2024 Cary) 05.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Jo%C3%A3o_Fonseca_%282024_Cary%29_05.jpg/3840px-Jo%C3%A3o_Fonseca_%282024_Cary%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    452,
+    0,
+    1262,
+    843
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jo%C3%A3o_Fonseca_(2024_Cary)_08_(cropped).jpg",
+   "title": "1920-João Fonseca (2024 Cary) 08 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Jo%C3%A3o_Fonseca_%282024_Cary%29_08_%28cropped%29.jpg/1920px-Jo%C3%A3o_Fonseca_%282024_Cary%29_08_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
+  }
+ ],
+ "griekspoor": [
+  {
+   "file": "griekspoor_head_2026.png"
+  }
+ ],
+ "humbert": [
+  {
+   "file": "humbert_head_2024.png"
+  }
+ ],
+ "hurkacz": [
+  {
+   "file": "hurkacz_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "khachanov": [
+  {
+   "file": "khachanov_head_2026.png"
+  }
+ ],
+ "michelsen": [
+  {
+   "file": "michelsen_head_2026_uso.png",
+   "use": "shape"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    47,
+    95,
+    1883,
+    1940
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Alex_Michelsen_(2023_Cary_2)_01.jpg",
+   "title": "1920-Alex Michelsen (2023 Cary 2) 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Alex_Michelsen_%282023_Cary_2%29_01.jpg/1920px-Alex_Michelsen_%282023_Cary_2%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    2005,
+    429,
+    2869,
+    1397
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Alex_Michelsen_(2023_US_Open)_19.jpg",
+   "title": "3840-Alex Michelsen (2023 US Open) 19.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Alex_Michelsen_%282023_US_Open%29_19.jpg/3840px-Alex_Michelsen_%282023_US_Open%29_19.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "use": "paint"
+  }
+ ],
+ "musetti": [
+  {
+   "file": "musetti_head_2026.png"
+  }
+ ],
+ "struff": [
+  {
+   "file": "struff_head_2026.png"
+  }
+ ],
+ "tabilo": [
+  {
+   "file": "tabilo_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "tsitsipas": [
+  {
+   "file": "tsitsipas_head_2024_may.png"
+  }
+ ],
+ "vacherot": [
+  {
+   "file": "vacherot_head_2026.png",
+   "use": "both"
+  }
+ ],
+ "dimitrov": [
+  {
+   "author": "Carine06 from UK",
+   "box": [
+    982,
+    457,
+    1321,
+    852
+   ],
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Grigor_Dimitrov_(49989440046).jpg",
+   "title": "1920-Grigor Dimitrov (49989440046).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Grigor_Dimitrov_%2849989440046%29.jpg/1920px-Grigor_Dimitrov_%2849989440046%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ ],
+ "korda": [
+  {
+   "author": "Hameltion",
+   "box": [
+    1219,
+    764,
+    2235,
+    1866
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sebastian_Korda_(2024_US_Open)_01.jpg",
+   "title": "3840-Sebastian Korda (2024 US Open) 01.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sebastian_Korda_%282024_US_Open%29_01.jpg/3840px-Sebastian_Korda_%282024_US_Open%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "soften": [
+    "generic_k",
+    0.55
+   ]
+  },
+  {
+   "author": "Hameltion",
+   "box": [
+    1221,
+    141,
+    2227,
+    1370
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sebastian_Korda_(2024_US_Open)_01_(cropped).jpg",
+   "title": "3840-Sebastian Korda (2024 US Open) 01 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Sebastian_Korda_%282024_US_Open%29_01_%28cropped%29.jpg/3840px-Sebastian_Korda_%282024_US_Open%29_01_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ ],
+ "moutet": [
+  {
+   "author": "Hameltion",
+   "box": [
+    0,
+    0,
+    888,
+    972
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Corentin_Moutet_(2025_DC_Open)_01_(cropped).jpg",
+   "title": "1280-Corentin Moutet (2025 DC Open) 01 (cropped).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Corentin_Moutet_%282025_DC_Open%29_01_%28cropped%29.jpg/1280px-Corentin_Moutet_%282025_DC_Open%29_01_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ ],
+ "mpetshi-perricard": [
+  {
+   "author": "Hameltion",
+   "box": [
+    1398,
+    163,
+    2247,
+    1164
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Giovanni_Mpetshi_Perricard_(2023_US_Open)_05.jpg",
+   "title": "3840-Giovanni Mpetshi Perricard (2023 US Open) 05.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Giovanni_Mpetshi_Perricard_%282023_US_Open%29_05.jpg/3840px-Giovanni_Mpetshi_Perricard_%282023_US_Open%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+   "author": "si.robi",
+   "box": [
+    704,
+    53,
+    1530,
+    932
+   ],
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mpetshi_Perricard_BOR22_(52084462855).jpg",
+   "title": "1920-Mpetshi Perricard BOR22 (52084462855).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Mpetshi_Perricard_BOR22_%2852084462855%29.jpg/1920px-Mpetshi_Perricard_BOR22_%2852084462855%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ ],
+ "nadal": [
+  {
+   "author": "Doha Stadium Plus Qatar/ Vinod Divakaran",
+   "box": [
+    598,
+    212,
+    1238,
+    856
+   ],
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rafael_Nadal_(12054444625).jpg",
+   "title": "1920-Rafael Nadal (12054444625).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Rafael_Nadal_%2812054444625%29.jpg/1920px-Rafael_Nadal_%2812054444625%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ ],
+ "norrie": [
+  {
+   "file": "norrie_head_2026.png"
+  }
+ ],
+ "shapovalov": [
+  {
+   "file": "shapovalov_head_2026.png"
+  }
+ ],
+ "sonego": [
+  {
+   "author": "Hameltion",
+   "box": [
+    1282,
+    320,
+    2434,
+    1518
+   ],
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lorenzo_Sonego_(2025_DC_Open)_02.jpg",
+   "title": "3840-Lorenzo Sonego (2025 DC Open) 02.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Lorenzo_Sonego_%282025_DC_Open%29_02.jpg/3840px-Lorenzo_Sonego_%282025_DC_Open%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ ],
+ "altmaier": [
+  {
+   "file": "altmaier_head_2026.png"
+  }
+ ],
+ "atmane": [
+  {
+   "file": "atmane_head_2026.png"
+  }
+ ],
+ "baez": [
+  {
+   "file": "baez_head_2024.png"
+  }
+ ],
+ "bellucci": [
+  {
+   "file": "bellucci_head_october_2025.png"
+  }
+ ],
+ "carreno-busta": [
+  {
+   "file": "carreno-busta-head-2022-may.png",
+   "soften": [
+    "generic_c",
+    0.65
+   ]
+  }
+ ],
+ "juan-manuel-cerundolo": [
+  {
+   "file": "cerundolo_head_2026.png"
+  }
+ ],
+ "collignon": [
+  {
+   "file": "collignon_head_2026_uso.png"
+  }
+ ],
+ "diaz-acosta": [
+  {
+   "file": "diaz_acosta_head_2024.png"
+  }
+ ],
+ "faria": [
+  {
+   "file": "faria_head_2026_uso.png"
+  }
+ ],
+ "hanfmann": [
+  {
+   "file": "hanfmann_head_2026_april.png"
+  }
+ ],
+ "hijikata": [
+  {
+   "file": "hijikata_head_2026.png"
+  }
+ ],
+ "kecmanovic": [
+  {
+   "file": "kecmanovic_head_2026.png"
+  }
+ ],
+ "kopriva": [
+  {
+   "file": "kopriva_head_2026_uso.png"
+  }
+ ],
+ "landaluce": [
+  {
+   "file": "landaluce_head_2026_uso.png"
+  }
+ ],
+ "machac": [
+  {
+   "file": "machac_head_2025.png"
+  }
+ ],
+ "mannarino": [
+  {
+   "file": "mannarino_head_2024.png"
+  }
+ ],
+ "marozsan": [
+  {
+   "file": "marozsan_head_2024.png"
+  }
+ ],
+ "molcan": [
+  {
+   "file": "molcan-2021-headshot2.png",
+   "mouth": false,
+   "soften": [
+    "generic_d",
+    0.65
+   ]
+  }
+ ],
+ "quinn": [
+  {
+   "file": "quinn_head_2026.png"
+  }
+ ],
+ "rinderknech": [
+  {
+   "file": "rinderknech_head_2026.png"
+  }
+ ],
+ "safiullin": [
+  {
+   "file": "safiullin_head_2024_october.png"
+  }
+ ],
+ "ugo-carabelli": [
+  {
+   "file": "ugo_carabelli_head_2026.png"
+  }
+ ],
+ "vallejo": [
+  {
+   "file": "vallejo_head_2026_uso.png"
+  }
+ ],
+ "svajda": [
+  {
+   "file": "z_svajda_head_2026.png"
+  }
+ ],
+ "basilashvili": [
+  {
+   "title": "1920-Nikoloz Basilashvili, looking like he's never seen a tennis ball before (49986400117).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Nikoloz_Basilashvili%2C_looking_like_he%27s_never_seen_a_tennis_ball_before_%2849986400117%29.jpg/1920px-Nikoloz_Basilashvili%2C_looking_like_he%27s_never_seen_a_tennis_ball_before_%2849986400117%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nikoloz_Basilashvili,_looking_like_he%27s_never_seen_a_tennis_ball_before_(49986400117).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "Carine06 from UK",
+   "box": [
+    612,
+    44,
+    1001,
+    441
+   ],
+   "use": "both",
+   "soften": [
+    "generic_j",
+    0.65
+   ]
+  }
+ ],
+ "burruchaga": [
+  {
+   "title": "1920-Román Andrés Burruchaga Road 2 Australia 2025 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Rom%C3%A1n_Andr%C3%A9s_Burruchaga_Road_2_Australia_2025_%28cropped%29.jpg/1920px-Rom%C3%A1n_Andr%C3%A9s_Burruchaga_Road_2_Australia_2025_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rom%C3%A1n_Andr%C3%A9s_Burruchaga_Road_2_Australia_2025_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "BugWarp\n\nderivative work: Kacir",
+   "box": [
+    606,
+    0,
+    1373,
+    724
+   ],
+   "use": "both",
+   "soften": [
+    "generic_a",
+    0.65
+   ]
+  }
+ ],
+ "cilic": [
+  {
+   "title": "1920-Marin Čilić (16239963717).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Marin_%C4%8Cili%C4%87_%2816239963717%29.jpg/1920px-Marin_%C4%8Cili%C4%87_%2816239963717%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Marin_%C4%8Cili%C4%87_(16239963717).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "Tatiana from Moscow, Russia",
+   "box": [
+    0,
+    0,
+    2606,
+    2936
+   ],
+   "use": "both",
+   "soften": [
+    "generic_c",
+    0.3
+   ]
+  }
+ ],
+ "comesana": [
+  {
+   "title": "3840-Francisco Comesaña (2023 US Open) 04.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Francisco_Comesa%C3%B1a_%282023_US_Open%29_04.jpg/3840px-Francisco_Comesa%C3%B1a_%282023_US_Open%29_04.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Francisco_Comesa%C3%B1a_(2023_US_Open)_04.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1274,
+    419,
+    2393,
+    1563
+   ],
+   "use": "both",
+   "soften": [
+    "generic_a",
+    0.7
+   ]
+  }
+ ],
+ "damm": [
+  {
+   "title": "3840-Martin Damm (2023 US Open) 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Martin_Damm_%282023_US_Open%29_02.jpg/3840px-Martin_Damm_%282023_US_Open%29_02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Martin_Damm_(2023_US_Open)_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1152,
+    519,
+    2482,
+    1879
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_a",
+    0.55
+   ]
+  }
+ ],
+ "de-jong": [
+  {
+   "title": "3840-Jesper de Jong (2023 US Open) 06.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Jesper_de_Jong_%282023_US_Open%29_06.jpg/3840px-Jesper_de_Jong_%282023_US_Open%29_06.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Jesper_de_Jong_(2023_US_Open)_06.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    907,
+    907,
+    1941,
+    1964
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_d",
+    0.45
+   ]
+  }
+ ],
+ "droguet": [
+  {
+   "title": "1920-Titouan Droguet (2026 US Open) 01 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Titouan_Droguet_%282026_US_Open%29_01_%28cropped%29.jpg/1920px-Titouan_Droguet_%282026_US_Open%29_01_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Titouan_Droguet_(2026_US_Open)_01_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    560,
+    18,
+    1753,
+    1237
+   ],
+   "use": "both",
+   "soften": [
+    "generic_j",
+    0.65
+   ]
+  }
+ ],
+ "duckworth": [
+  {
+   "title": "1920-2016 Citi Open James Duckworth (28301439222).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/2016_Citi_Open_James_Duckworth_%2828301439222%29.jpg/1920px-2016_Citi_Open_James_Duckworth_%2828301439222%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2016_Citi_Open_James_Duckworth_(28301439222).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "Keith Allison from Hanover, MD, USA",
+   "box": [
+    823,
+    363,
+    1144,
+    691
+   ],
+   "use": "both",
+   "soften": [
+    "generic_l",
+    0.6
+   ]
+  }
+ ],
+ "dzumhur": [
+  {
+   "title": "3840-Damir Dzumhur Nice 2016.JPG",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Damir_Dzumhur_Nice_2016.JPG/3840px-Damir_Dzumhur_Nice_2016.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Damir_Dzumhur_Nice_2016.JPG",
+   "license": "CC BY-SA 4.0",
+   "author": "Dacoucou",
+   "box": [
+    1251,
+    420,
+    3123,
+    2334
+   ],
+   "use": "both",
+   "soften": [
+    "generic_i",
+    0.5
+   ]
+  }
+ ],
+ "fearnley": [
+  {
+   "title": "1920-Jacob Fearnley (2026 US Open) 03 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Jacob_Fearnley_%282026_US_Open%29_03_%28cropped%29.jpg/1920px-Jacob_Fearnley_%282026_US_Open%29_03_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Jacob_Fearnley_(2026_US_Open)_03_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    512,
+    59,
+    1708,
+    1280
+   ],
+   "use": "both"
+  }
+ ],
+ "gaston": [
+  {
+   "title": "3840-Hugo Gaston y su medalla de oro 2018 YOG 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Hugo_Gaston_y_su_medalla_de_oro_2018_YOG_02.jpg/3840px-Hugo_Gaston_y_su_medalla_de_oro_2018_YOG_02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hugo_Gaston_y_su_medalla_de_oro_2018_YOG_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "BugWarp",
+   "box": [
+    1327,
+    146,
+    2736,
+    1586
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_a",
+    0.4
+   ]
+  }
+ ],
+ "giron": [
+  {
+   "title": "3840-Marcos Giron (2025 DC Open) 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Marcos_Giron_%282025_DC_Open%29_01.jpg/3840px-Marcos_Giron_%282025_DC_Open%29_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Marcos_Giron_(2025_DC_Open)_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1654,
+    0,
+    3493,
+    1814
+   ],
+   "use": "both",
+   "soften": [
+    "generic_c",
+    0.6
+   ]
+  }
+ ],
+ "heide": [
+  {
+   "title": "3840-Gustavo Heide (2026 US Open) 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Gustavo_Heide_%282026_US_Open%29_02.jpg/3840px-Gustavo_Heide_%282026_US_Open%29_02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Gustavo_Heide_(2026_US_Open)_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1686,
+    1794,
+    3068,
+    3206
+   ],
+   "use": "both",
+   "soften": [
+    "generic_a",
+    0.45
+   ]
+  }
+ ],
+ "jacquet": [
+  {
+   "title": "1920-Kyrian Jacquet (2026 US Open) 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Kyrian_Jacquet_%282026_US_Open%29_01.jpg/1920px-Kyrian_Jacquet_%282026_US_Open%29_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Kyrian_Jacquet_(2026_US_Open)_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    121,
+    0,
+    1353,
+    1157
+   ],
+   "use": "both",
+   "soften": [
+    "generic_c",
+    0.65
+   ]
+  }
+ ],
+ "kovacevic": [
+  {
+   "title": "full-Aleksandar Kovacevic (Roland Garros 2023) 01 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Aleksandar_Kovacevic_%28Roland_Garros_2023%29_01_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "page": "https://commons.wikimedia.org/wiki/File:Aleksandar_Kovacevic_(Roland_Garros_2023)_01_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    237,
+    0,
+    728,
+    488
+   ],
+   "use": "both",
+   "soften": [
+    "generic_k",
+    0.55
+   ]
+  }
+ ],
+ "kypson": [
+  {
+   "title": "1280-Patrick Kypson (2023 US Open) 03 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Patrick_Kypson_%282023_US_Open%29_03_%28cropped%29.jpg/1280px-Patrick_Kypson_%282023_US_Open%29_03_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Patrick_Kypson_(2023_US_Open)_03_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    70,
+    0,
+    832,
+    753
+   ],
+   "use": "both",
+   "soften": [
+    "generic_c",
+    0.65
+   ]
+  }
+ ],
+ "medjedovic": [
+  {
+   "title": "3840-Hamad Medjedovic (2024 US Open) 02.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Hamad_Medjedovic_%282024_US_Open%29_02.jpg/3840px-Hamad_Medjedovic_%282024_US_Open%29_02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hamad_Medjedovic_(2024_US_Open)_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    724,
+    963,
+    1763,
+    2025
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_a",
+    0.5
+   ]
+  }
+ ],
+ "mejia": [
+  {
+   "title": "1920-Mejia RGQ23 (52944044703).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Mejia_RGQ23_%2852944044703%29.jpg/1920px-Mejia_RGQ23_%2852944044703%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mejia_RGQ23_(52944044703).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "si.robi",
+   "box": [
+    189,
+    29,
+    1202,
+    1064
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_a",
+    0.65
+   ]
+  }
+ ],
+ "nava": [
+  {
+   "title": "1920-Nava BLO22 (24) (52157277484).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Nava_BLO22_%2824%29_%2852157277484%29.jpg/1920px-Nava_BLO22_%2824%29_%2852157277484%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nava_BLO22_(24)_(52157277484).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "si.robi",
+   "box": [
+    751,
+    0,
+    1846,
+    1104
+   ],
+   "use": "both",
+   "soften": [
+    "generic_i",
+    0.45
+   ]
+  }
+ ],
+ "oconnell": [
+  {
+   "title": "3840-Christopher O'Connell (2025 DC Open) 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Christopher_O%27Connell_%282025_DC_Open%29_01.jpg/3840px-Christopher_O%27Connell_%282025_DC_Open%29_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Christopher_O%27Connell_(2025_DC_Open)_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1396,
+    123,
+    2859,
+    1617
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_d",
+    0.65
+   ]
+  }
+ ],
+ "piros": [
+  {
+   "title": "1280-Piros WMQ26 (1) (55467159994).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Piros_WMQ26_%281%29_%2855467159994%29.jpg/1280px-Piros_WMQ26_%281%29_%2855467159994%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Piros_WMQ26_(1)_(55467159994).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "si.robi",
+   "box": [
+    108,
+    21,
+    820,
+    748
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_g",
+    0.5
+   ]
+  }
+ ],
+ "prizmic": [
+  {
+   "title": "1280-Dino Prižmić (2023 French Open) 06 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Dino_Pri%C5%BEmi%C4%87_%282023_French_Open%29_06_%28cropped%29.jpg/1280px-Dino_Pri%C5%BEmi%C4%87_%282023_French_Open%29_06_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Dino_Pri%C5%BEmi%C4%87_(2023_French_Open)_06_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    328,
+    16,
+    722,
+    419
+   ],
+   "use": "both",
+   "soften": [
+    "generic_d",
+    0.4
+   ]
+  }
+ ],
+ "shimabukuro": [
+  {
+   "title": "3840-Sho Shimabukuro (2023 Cary) 01.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Sho_Shimabukuro_%282023_Cary%29_01.jpg/3840px-Sho_Shimabukuro_%282023_Cary%29_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Sho_Shimabukuro_(2023_Cary)_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1134,
+    455,
+    2412,
+    1761
+   ],
+   "use": "both",
+   "soften": [
+    "generic_e",
+    0.45
+   ]
+  }
+ ],
+ "trungelliti": [
+  {
+   "title": "3840-Marco Trungelliti (2023 US Open) 04.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Marco_Trungelliti_%282023_US_Open%29_04.jpg/3840px-Marco_Trungelliti_%282023_US_Open%29_04.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Marco_Trungelliti_(2023_US_Open)_04.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1839,
+    716,
+    2989,
+    1891
+   ],
+   "use": "both",
+   "soften": [
+    "generic_c",
+    0.5
+   ]
+  }
+ ],
+ "virtanen": [
+  {
+   "title": "1280-Virtanen WMQ23 (53061681146).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Virtanen_WMQ23_%2853061681146%29.jpg/1280px-Virtanen_WMQ23_%2853061681146%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Virtanen_WMQ23_(53061681146).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "si.robi",
+   "box": [
+    404,
+    0,
+    1088,
+    660
+   ],
+   "use": "both"
+  }
+ ],
+ "walton": [
+  {
+   "title": "1280-Adam Walton (2023 Cary) 03 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Adam_Walton_%282023_Cary%29_03_%28cropped%29.jpg/1280px-Adam_Walton_%282023_Cary%29_03_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Adam_Walton_(2023_Cary)_03_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    181,
+    0,
+    1276,
+    1096
+   ],
+   "use": "both",
+   "mouth": false,
+   "soften": [
+    "generic_d",
+    0.6
+   ]
+  }
+ ],
+ "wong": [
+  {
+   "title": "1280-Coleman Wong (2026 US Open) 01 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Coleman_Wong_%282026_US_Open%29_01_%28cropped%29.jpg/1280px-Coleman_Wong_%282026_US_Open%29_01_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Coleman_Wong_(2026_US_Open)_01_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    100,
+    7,
+    1003,
+    930
+   ],
+   "use": "both",
+   "soften": [
+    "generic_e",
+    0.6
+   ]
+  }
+ ],
+ "wu": [
+  {
+   "title": "1280-Wu Yibing (Roland Garros 2023) 01 (cropped).jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Wu_Yibing_%28Roland_Garros_2023%29_01_%28cropped%29.jpg/1280px-Wu_Yibing_%28Roland_Garros_2023%29_01_%28cropped%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wu_Yibing_(Roland_Garros_2023)_01_(cropped).jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    223,
+    31,
+    810,
+    631
+   ],
+   "use": "both",
+   "soften": [
+    "generic_e",
+    0.25
+   ]
+  }
+ ],
+ "zheng": [
+  {
+   "title": "3840-Michael Zheng (2023 US Open) 09.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Michael_Zheng_%282023_US_Open%29_09.jpg/3840px-Michael_Zheng_%282023_US_Open%29_09.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Michael_Zheng_(2023_US_Open)_09.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hameltion",
+   "box": [
+    1275,
+    135,
+    2483,
+    1369
+   ],
+   "use": "both",
+   "soften": [
+    "generic_e",
+    0.5
+   ]
   }
  ]
 }

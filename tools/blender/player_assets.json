@@ -56,8 +56,6 @@
 				"sinner_backhand_built",
 				"sinner_backhand_down_built",
 				"sinner_backhand_up_built",
-				"sinner_serve_built",
-				"sinner_serve_bounce_built",
 				"sinner_forehand_volley_built",
 				"sinner_forehand_volley_down_built",
 				"sinner_forehand_volley_up_built",
@@ -92,8 +90,6 @@
 				"zverev_backhand_volley_built",
 				"zverev_backhand_volley_down_built",
 				"zverev_backhand_volley_up_built",
-				"zverev_backhand_slice_built",
-				"zverev_backhand_slice_down_built",
 				"zverev_forehand_drop_built",
 				"zverev_forehand_drop_down_built",
 				"zverev_backhand_drop_built",
@@ -176,8 +172,6 @@
 				"shelton_backhand_volley_built",
 				"shelton_backhand_volley_down_built",
 				"shelton_backhand_volley_up_built",
-				"shelton_backhand_slice_built",
-				"shelton_backhand_slice_down_built",
 				"shelton_forehand_drop_built",
 				"shelton_forehand_drop_down_built",
 				"shelton_backhand_drop_built",
@@ -247,36 +241,7 @@
 				"fritz_forehand_up_built",
 				"fritz_backhand_built",
 				"fritz_backhand_down_built",
-				"fritz_backhand_up_built",
-				"fritz_serve_built",
-				"fritz_serve_bounce_built"
-			]
-		},
-		"jodar": {
-			"blend": "player/player_djokovic.blend",
-			"rig": "game-rig",
-			"prefix": "g_",
-			"output": "assets/models/animations/strokes/jodar_strokes.glb",
-			"animations": [
-				"jodar_forehand_built",
-				"jodar_forehand_down_built",
-				"jodar_forehand_up_built",
-				"jodar_backhand_built",
-				"jodar_backhand_down_built",
-				"jodar_backhand_up_built",
-				"jodar_serve_built",
-				"jodar_serve_bounce_built"
-			]
-		},
-		"dimitrov": {
-			"blend": "player/player_djokovic.blend",
-			"rig": "game-rig",
-			"prefix": "g_",
-			"output": "assets/models/animations/strokes/dimitrov_strokes.glb",
-			"animations": [
-				"dimitrov_backhand_one_handed_built",
-				"dimitrov_backhand_one_handed_down_built",
-				"dimitrov_backhand_one_handed_up_built"
+				"fritz_backhand_up_built"
 			]
 		},
 		"stroke_versions": {
@@ -285,9 +250,6 @@
 			"prefix": "g_",
 			"output": "assets/models/animations/strokes/stroke_versions.glb",
 			"animations": [
-				"sinner_forehand_2_built",
-				"sinner_forehand_2_up_built",
-				"sinner_forehand_2_down_built",
 				"sinner_backhand_2_built",
 				"sinner_backhand_2_up_built",
 				"sinner_backhand_2_down_built",
@@ -333,10 +295,6 @@
 				"cobolli_backhand_2_down_built",
 				"cobolli_serve_2_built",
 				"cobolli_serve_2_bounce_built",
-				"cobolli_backhand_slice_built",
-				"cobolli_backhand_slice_down_built",
-				"cobolli_backhand_slice_2_built",
-				"cobolli_backhand_slice_2_down_built",
 				"djokovic_forehand_2_built",
 				"djokovic_forehand_2_up_built",
 				"djokovic_forehand_2_down_built",
@@ -352,9 +310,7 @@
 				"tiafoe_backhand_2_up_built",
 				"tiafoe_backhand_2_down_built",
 				"tiafoe_serve_2_built",
-				"tiafoe_serve_2_bounce_built",
-				"shelton_backhand_slice_2_built",
-				"shelton_backhand_slice_2_down_built"
+				"tiafoe_serve_2_bounce_built"
 			]
 		},
 		"auger": {
@@ -389,15 +345,6 @@
 			"prefix": "g_",
 			"output": "assets/models/animations/strokes/deminaur_strokes.glb",
 			"animations": [
-				"deminaur_forehand_built",
-				"deminaur_forehand_up_built",
-				"deminaur_forehand_down_built",
-				"deminaur_forehand_2_built",
-				"deminaur_forehand_2_up_built",
-				"deminaur_forehand_2_down_built",
-				"deminaur_forehand_3_built",
-				"deminaur_forehand_3_up_built",
-				"deminaur_forehand_3_down_built",
 				"deminaur_backhand_built",
 				"deminaur_backhand_up_built",
 				"deminaur_backhand_down_built",
@@ -405,9 +352,7 @@
 				"deminaur_backhand_2_up_built",
 				"deminaur_backhand_2_down_built",
 				"deminaur_serve_built",
-				"deminaur_serve_bounce_built",
-				"deminaur_serve_2_built",
-				"deminaur_serve_2_bounce_built"
+				"deminaur_serve_bounce_built"
 			]
 		},
 		"federer": {
@@ -419,11 +364,6 @@
 				"federer_forehand_built",
 				"federer_forehand_down_built",
 				"federer_forehand_up_built",
-				"federer_backhand_one_handed_built",
-				"federer_backhand_one_handed_down_built",
-				"federer_backhand_one_handed_up_built",
-				"federer_backhand_slice_built",
-				"federer_backhand_slice_down_built",
 				"federer_serve_built",
 				"federer_serve_bounce_built"
 			]
@@ -467,17 +407,12 @@
 				"medvedev_forehand_3_built",
 				"medvedev_forehand_3_down_built",
 				"medvedev_forehand_3_up_built",
-				"medvedev_forehand_4_built",
-				"medvedev_forehand_4_down_built",
-				"medvedev_forehand_4_up_built",
 				"fils_forehand_2_built",
 				"fils_forehand_2_down_built",
 				"fils_forehand_2_up_built",
 				"fritz_backhand_2_built",
 				"fritz_backhand_2_down_built",
 				"fritz_backhand_2_up_built",
-				"fritz_serve_2_built",
-				"fritz_serve_2_bounce_built",
 				"fils_forehand_3_built",
 				"fils_forehand_3_down_built",
 				"fils_forehand_3_up_built",
@@ -487,14 +422,9 @@
 				"fils_backhand_2_built",
 				"fils_backhand_2_down_built",
 				"fils_backhand_2_up_built",
-				"jodar_forehand_2_built",
-				"jodar_forehand_2_down_built",
-				"jodar_forehand_2_up_built",
 				"fritz_forehand_2_built",
 				"fritz_forehand_2_down_built",
-				"fritz_forehand_2_up_built",
-				"jodar_serve_2_built",
-				"jodar_serve_2_bounce_built"
+				"fritz_forehand_2_up_built"
 			]
 		},
 		"running": {
@@ -674,6 +604,68 @@
 				"vacherot_backhand_2_up_built",
 				"vacherot_serve_built",
 				"vacherot_serve_bounce_built"
+			]
+		},
+		"complete": {
+			"blend": "player/complete_strokes.blend",
+			"rig": "game-rig",
+			"prefix": "g_",
+			"output": "assets/models/animations/strokes/complete_strokes.glb",
+			"animations": [
+				"medvedev_forehand_4_built",
+				"medvedev_forehand_4_down_built",
+				"medvedev_forehand_4_up_built",
+				"cobolli_backhand_slice_built",
+				"cobolli_backhand_slice_down_built",
+				"cobolli_backhand_slice_2_built",
+				"cobolli_backhand_slice_2_down_built",
+				"shelton_backhand_slice_built",
+				"shelton_backhand_slice_down_built",
+				"federer_backhand_slice_built",
+				"federer_backhand_slice_down_built",
+				"federer_backhand_one_handed_built",
+				"federer_backhand_one_handed_down_built",
+				"federer_backhand_one_handed_up_built",
+				"sinner_serve_built",
+				"sinner_serve_bounce_built",
+				"sinner_forehand_2_built",
+				"sinner_forehand_2_down_built",
+				"sinner_forehand_2_up_built",
+				"dimitrov_backhand_one_handed_built",
+				"dimitrov_backhand_one_handed_down_built",
+				"dimitrov_backhand_one_handed_up_built",
+				"fritz_serve_built",
+				"fritz_serve_bounce_built",
+				"deminaur_serve_2_built",
+				"deminaur_serve_2_bounce_built",
+				"zverev_backhand_slice_built",
+				"zverev_backhand_slice_down_built",
+				"deminaur_forehand_built",
+				"deminaur_forehand_down_built",
+				"deminaur_forehand_up_built",
+				"jodar_forehand_built",
+				"jodar_forehand_down_built",
+				"jodar_forehand_up_built",
+				"jodar_backhand_built",
+				"jodar_backhand_down_built",
+				"jodar_backhand_up_built",
+				"jodar_serve_built",
+				"jodar_serve_bounce_built",
+				"deminaur_forehand_2_built",
+				"deminaur_forehand_2_down_built",
+				"deminaur_forehand_2_up_built",
+				"jodar_backhand_slice_built",
+				"jodar_backhand_slice_down_built",
+				"jodar_serve_2_built",
+				"jodar_serve_2_bounce_built",
+				"fritz_serve_2_built",
+				"fritz_serve_2_bounce_built",
+				"deminaur_forehand_3_built",
+				"deminaur_forehand_3_down_built",
+				"deminaur_forehand_3_up_built",
+				"jodar_forehand_2_built",
+				"jodar_forehand_2_down_built",
+				"jodar_forehand_2_up_built"
 			]
 		}
 	}

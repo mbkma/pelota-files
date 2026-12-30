@@ -1,0 +1,15 @@
+{
+ "default": ["norrie", "arnaldi", "marozsan", "kecmanovic"],
+ "generic_a": ["burruchaga", "arnaldi", "francisco-cerundolo", "lehecka"],
+ "generic_b": ["halys", "vallejo", "fearnley", "borges"],
+ "generic_c": ["norrie", "tirante", "rinderknech", "machac"],
+ "generic_d": ["kopriva", "altmaier", "marozsan", "bergs"],
+ "generic_e": ["nakashima", "shimabukuro", "wong", "zheng", "tien"],
+ "generic_f": ["shelton", "mpetshi-perricard", "auger-aliassime", "tiafoe"],
+ "generic_g": ["blockx", "hurkacz", "collignon", "van-assche"],
+ "generic_h": ["safiullin", "struff", "mannarino", "hanfmann"],
+ "generic_i": ["ugo-carabelli", "davidovich-fokina", "dimitrov", "etcheverry"],
+ "generic_j": ["khachanov", "droguet", "berrettini", "borges"],
+ "generic_k": ["sinner", "landaluce", "fery", "shapovalov"],
+ "generic_l": ["cobolli", "humbert", "michelsen", "merida"]
+}
