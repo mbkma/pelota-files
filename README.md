@@ -138,6 +138,10 @@ SMPL/SMPL-X body models, which need a registration). Without an NVIDIA GPU it ru
    clip also goes into the game's `player_animations.tres`, both stroke selects of
    `player_animation_tree.tres` and, with its stroke types, the `stroke_clips` of `model.tscn`.
 
+The joints of a captured back and foot lie elsewhere than the rig's, which kinks the lower back and bends the shoes in the
+sets. The game's import (`player_animations_import.gd`) sets that right for all clips alike: the back is one curve between
+the pelvis and the chest, and the toes stay in line with the foot. Do not correct single clips or players for it.
+
 Further versions of a stroke are named `<player>_<stroke>_2`, `_3` and entered in `VERSION_CAPTURES` (and
 `VERSION_SERVES`, `VERSION_PINPOINT_STEPS`). They are built into `player/stroke_versions.blend`, a small file of its own
 (`make_animation_file.py`): run the build script with that file. It also holds all strokes of Auger-Aliassime and
