@@ -33,6 +33,7 @@ pelota-files/    this repository
 | the head data of `dump_heads.py` for `default` | `python tools/skin/make_body_details.py <default.npz>` | `assets/textures/players/skin/muscles_normal.png`, `body_marks.png`, `body_hairs.png` |
 | `sounds/umpire/` | kokoro TTS scripts | `assets/sounds/effects/umpire/` |
 | `sounds/commentary/commentary.txt` (what the TV commentators say) | `sounds/commentary/make_commentary.py` (Qwen3-TTS) | `assets/sounds/commentary/`, `scenes/match/commentary/commentary_library.tres` |
+| `sounds/ui/sources/` (button clicks of Kenney's UI SFX Set, CC0) | `sounds/ui/make_ui_sounds.py` | `assets/sounds/effects/ui/` |
 | `sounds/freesound/sources/` (CC0 recordings, named by their number on freesound.org) | `sounds/freesound/make_sounds.py` | `assets/sounds/effects/ball/`, `steps/` and `crowd/` |
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
 | the baked crowd, written out by the game's `crowd_refiner.gd` | `blender -b --python tools/blender/make_crowd_levels.py` (levels of detail, caps, sitting on the seat), then `crowd_refiner.gd` again | `scenes/environments/crowd/characters/` |
@@ -82,6 +83,65 @@ in hard light: the light comes from that face of `blend_faces.py` and only the s
 Before step 3, `python tools/faces/set_looks.py --photos ... --own ... --model ... <name>` gives the player their body, the
 tint of their skin and what `player/faces/colors.json` says (hair, eyes, muscles, body hair, tan). How strong the legs and
 arms are is in `PLAYER_BUILDS` of `player_looks.py`.
+
+## How good each player looks
+
+How much of a player is their own, from best to worst (December 2026, 131 players). The tiers follow from what each
+player is made of: they do not say how well a player plays, and nobody has judged every result by eye.
+
+| Tier | Players | Animations | Face | Body |
+| --- | --- | --- | --- | --- |
+| **1. Complete** | 7 | all strokes their own, volleys not needed; two or more versions of most main ones | painted from sharp close-ups | own |
+| **2. Own strokes, sharp face** | 13 | own forehand, backhand and serve; slice or drop shots borrowed | painted from sharp close-ups | own |
+| **3. Own strokes, soft face** | 21 | own forehand, backhand and serve; some also the slice and the backhand drop shot | painted from small pictures, mostly one headshot of 300 x 300 | own |
+| **4. Own looks only** | 72 | another player's | own, quality varies (see below) | own |
+| **5. Stand-in** | 18 | another player's | mixed from other faces, shared | shared `generic_*` |
+
+"Main strokes" are the forehand, the backhand and the serve. An own body is a model with the player's hair, beard and headwear
+and one of four builds (`BUILDS` in `player_looks.py`); a few players also have their own seat (`PLAYER_SEATS`).
+
+**Tier 1:** Sinner, Zverev, Alcaraz, Shelton, Medvedev, Djokovic, Mensik. Volleys do not count, and neither does the forehand drop
+shot, which is derived from the forehand volley: Mensik borrows both from Zverev.
+
+**Tier 2:** Auger-Aliassime, Tiafoe, Fritz, Jodar, Lehecka, Tien, Nakashima (only one serve), and with one version of
+each stroke Nadal, Fonseca, Michelsen, Moutet, Dimitrov, Korda. Auger-Aliassime and Jodar only lack a backhand drop shot, which
+can be derived from their own slice. All own strokes of Jodar and of these six are complete
+strokes (see "Motion capture from video"), the best kind there is. In tier 1 one of the two or more versions of each backhand is
+such a complete stroke, and one of each forehand but Sinner's and Medvedev's; most other strokes still take their
+follow-through or wrist from another player.
+
+**Tier 3:** Cobolli, de Minaur, Fils (only one serve), Vacherot, Paul, Francisco Cerundolo, Federer (one version of each stroke), and with
+one version of each stroke, all complete strokes: Bublik, Rublev, Ruud, Musetti (with his own slice), Khachanov, Mannarino,
+Wawrinka, Shapovalov, Tsitsipas, Giron, Berrettini, Hurkacz, Norrie, van de Zandschulp.
+
+**Tier 4**, by the photo behind the face:
+
+- *Sharp close-up* (4): Sonego, Fearnley, Virtanen, Mpetshi Perricard.
+- *Small headshot* (35): Blockx, Tabilo, Etcheverry, Humbert, Rinderknech, Fery, Arnaldi, Bergs, Merida, Van Assche, Halys,
+  Collignon, Borges, Vallejo, Baez, Tirante, Juan Manuel Cerundolo, Hanfmann, Griekspoor, Struff, Faria, Kecmanovic, Marozsan, Quinn,
+  Altmaier, Kopriva, Diaz Acosta, Landaluce, Machac, Ugo Carabelli, Safiullin, Svajda, Hijikata, Bellucci, Atmane.
+- *Photo in hard light* (33), partly covered by a mixed face (`soften`), so the least like the player: Darderi, Davidovich Fokina,
+  Buse, Navone, Gea, Burruchaga, Duckworth, Carreno Busta, Droguet, Jacquet, Medjedovic, Cilic, Kovacevic, Molcan, Gaston,
+  Trungelliti, Zheng, de Jong, Prizmic, Walton, Wong, Dzumhur, Damm, Shimabukuro, Wu, Piros, Heide, O'Connell, Kypson, Mejia,
+  Nava, Basilashvili, Comesana.
+
+Dimitrov's one-handed backhand is his own; all players of tiers 4 and 5 with a one-handed backhand swing it.
+
+**Tier 5:** Munar, Majchrzak, Choinski, Bonzi, Bu, Samuel, Brooksby, Royer, Rocha, Harris, Shevchenko, Sweeny, Vukic, Ofner,
+Diallo, Mochizuki, Svrcina, Dellien.
+
+**The same for everyone:** the walk, the run and the footwork, the smash, the strokes on the run (one-handed
+backhands aside) and the reactions between the points.
+
+**Moving a player up:**
+
+- 5 to 4: a frontal photo in even light, then "Faces from photos";
+- within 4, and 3 to 2: a sharp close-up for `paint`, the headshot only for `shape`;
+- 4 to 3 or 2: capture the forehand, the backhand and the serve, then "Motion capture from video";
+- 2 to 1: capture the slice as well and derive the backhand drop shot from it (`DERIVED`); volleys are not needed.
+
+Whose strokes a player swings is the `stroke_style` in the game's `scenes/player/resources/data/<name>.tres` (none: Djokovic's).
+Move a player here when their sources change.
 
 ## TV commentary
 
@@ -163,7 +223,22 @@ listed twice is imported twice. Where the racket is lost for a moment, name the 
 `SERVE_ENDS`, some 0.3 s after the back foot has come down: the game leaves a clip 0.2 s before its end, and a serve
 that ends earlier stops on one leg.
 
-Keep each of these files below some 150 strokes: Blender needs 3.5 GB to open 180.
+`SECOND_COMPLETE_CAPTURES` and `SECOND_COMPLETE_SERVES` go on with them in `player/complete_strokes_2.blend`, exported as four
+sets, `complete_2` to `complete_5`: all clips at once need too much memory. Their videos often show a whole run-up, which is
+shortened to `MAX_RUN_UP`, since the game's own steps bring the player to the ball. An entry in `WRIST_MODELS` can name the time up
+to which the wrist follows the model.
+
+Before capturing, check that a "backhand" is no slice, that the tracker follows the player and not somebody behind them, and find the
+contact in enlarged pictures: two frames off bend the wrist, and the sound of the ball can be heard from another court.
+Check the clip's shape, too: a picture cut to another aspect ratio gives a wrong body.
+
+Look at every new stroke from two sides, from behind and from beside: one camera cannot tell a racket behind the head from one in
+front of the face. `track_racket.py` knows that a two-handed backhand ends behind the head (`FINISH`); enter in `FINISHES` when the
+racket is there by the video, or `None` for a player who finishes beside or in front of the body. The build moves the hands back
+for it where the capture left them in front of the face (`_finish_behind`).
+
+Keep each of these files below some 150 strokes: Blender needs 3.5 GB to open 180. `complete_strokes_2.blend` is full: begin
+a new one for the next strokes. To build a few strokes again, name them with their `_down` and `_up` versions after `--save`.
 
 **Running strokes** (`RUNNING`, the player `running`) are hit without stopping. The camera follows such a player, so convert them with
 `gvhmr_to_npz.py --level <seconds>`, which keeps the feet at the height of the ground; the build then lets the player run on the

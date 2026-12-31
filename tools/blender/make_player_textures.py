@@ -39,6 +39,8 @@ SKINS = {
     "olive_mature": "middleage_asian_male",
 }
 EYES = ["brown", "brownlight", "blue", "lightblue", "green", "grey", "bluegreen"]
+# Eyes as muted as in photos, by the mean color of the iris
+NATURAL_IRISES = {"greyblue": (0.44, 0.50, 0.54), "hazel": (0.44, 0.33, 0.25)}
 MASK_SIZE = 1024
 ## Width (m) of the trims along the garments' edges
 TRIM = 0.016
@@ -75,6 +77,22 @@ def copy_skins_and_eyes():
     for eye in EYES:
         shutil.copy(asset_file("eyes", "materials", eye + "_eye.png"), os.path.join(OUTPUT, "eyes", eye + ".png"))
     natural_brown(os.path.join(OUTPUT, "eyes", "brown.png"))
+    for eye, color in NATURAL_IRISES.items():
+        natural_iris(eye, color)
+
+
+def natural_iris(eye, color):
+    """Paints the eyes `eye`, with irises of the soft `color` in the pattern of MakeHuman's blue ones."""
+    image = bpy.data.images.load(os.path.join(OUTPUT, "eyes", "blue.png"))
+    width, height = image.size
+    pixels = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(height, width, 4)
+    iris = numpy.clip((pixels[:, :, 2] - pixels[:, :, 0]) / 0.08, 0.0, 1.0)
+    light = pixels[:, :, :3].mean(2)
+    light = light / light[iris > 0.99].mean()
+    painted = light[:, :, None] * numpy.array(color, dtype=numpy.float32)
+    pixels[:, :, :3] += (numpy.clip(painted, 0.0, 1.0) - pixels[:, :, :3]) * iris[:, :, None]
+    bpy.data.images.remove(image)
+    save_png(os.path.join(OUTPUT, "eyes", eye + ".png"), pixels)
 
 
 def natural_brown(path):

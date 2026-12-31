@@ -177,6 +177,7 @@ SPELLINGS: dict[str, str] = {
     "van de Zandschulp": "van de Zahnd-skulp",
     "Virtanen": "Veer-tah-nen",
     "Vukic": "Voo-kitch",
+    "Wawrinka": "Vah-vrinka",
     "Wu": "Woo",
     "Yibing": "Ee-bing",
     "Yunchaokete": "Yoon-chow-ket",

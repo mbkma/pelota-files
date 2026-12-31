@@ -34,6 +34,9 @@ SWEET_SPOT = np.array([[0.467805, -0.854353, 0.226362], [0.867289, 0.394417, -0.
 SWEET_ORIGIN = np.array([-0.13126, 0.065617, 0.05207])
 
 W, H = 4096, 1024
+## Everybody winds a white overgrip around the handle; the game tints it for players with another one (see
+## PlayerData.grip_color)
+OVERGRIP = "#f3f2ee"
 # Regions of the frame texture: left, top, right, bottom
 HOOP = (0, 0, 4096, 480)
 LEFT_ARM, RIGHT_ARM = (0, 490, 2040, 730), (2056, 490, 4096, 730)
@@ -372,7 +375,6 @@ class Racket:
         self.left, self.right = Part(LEFT_ARM, 0.0, 1.0), Part(RIGHT_ARM, 0.0, 1.0)
         self.shaft, self.shaft_metal, self.mark = "#202020", 0.2, None
         self.bumper = "#141416"
-        self.grip, self.grip_text = "#17181a", None
         self.cap, self.cap_mark = "#17181a", "#e8e8e8"
         self.strings, self.stencil = "#2a2a2c", "#f0f0ee"
 
@@ -395,7 +397,7 @@ def head_speed(r):
     r.left.zone(0, 0.20, "#f2f1ee", slant=0.05, metal=0.0)
     r.right.zone(0.80, 1, "#f2f1ee", slant=-0.05, metal=0.0)
     r.right.text("SPEED", 0.30, 0.62, "#7b8090", down=(0.03, 0.14), spacing=0.15)
-    r.shaft, r.grip, r.cap, r.cap_mark = "#f2f1ee", "#efeeea", "#f2f1ee", "#2b2f3a"
+    r.shaft, r.cap, r.cap_mark = "#f2f1ee", "#f2f1ee", "#2b2f3a"
     r.mark_color = "#20232b"
     r.strings, r.stencil = "#d9d6cc", "#1c1d20"
     head_common(r)
@@ -409,7 +411,7 @@ def head_radical(r):
     r.right.zone(0, 0.22, "#dd1e38", metal=0.25)
     r.hoop.text("HEAD", -80, -16, "#1b1718", down=(0.0, 0.32), shear=0.1)
     r.right.text("RADICAL", 0.34, 0.86, "#3a1b20", down=(0.05, 0.17), spacing=0.35)
-    r.grip, r.cap = "#ee5a5c", "#ee5a5c"
+    r.cap = "#ee5a5c"
     r.mark_color = "#1b1718"
     head_common(r)
 
@@ -498,7 +500,7 @@ def babolat_pure_drive(r):
     r.right.text("DRIVE", 0.14, 0.88, "#101f38", down=(0.0, 0.2), flip=True, shear=0.25)
     r.left.text("DRIVE", 0.10, 0.84, "#101f38", down=(-0.06, 0.12), shear=0.25)
     r.shaft = "#5fb0ea"
-    r.grip, r.cap = "#17181a", "#101f38"
+    r.cap = "#101f38"
     r.strings, r.stencil = "#e6e4da", "#141414"
 
 
@@ -525,7 +527,7 @@ def wilson_blade(r):
     r.right.zone(0, 1, "#169a70>#0f6f53", metal=0.85)
     r.right.text("BLADE", 0.35, 0.62, "#0a4637", down=(0.18, 0.31), spacing=0.3)
     r.shaft, r.shaft_metal = "#0d5a47", 0.7
-    r.grip, r.cap, r.cap_mark = "#12463b", "#0d3b31", "#a6f3d5"
+    r.cap, r.cap_mark = "#0d3b31", "#a6f3d5"
     r.strings, r.stencil = "#dcdcd6", "#c2203c"
 
 
@@ -538,7 +540,7 @@ def wilson_defyer(r):
     r.right.zone(0.06, 0.13, "#ffffff", slant=0.01, metal=0.0)
     r.hoop.zone(-62, -48, "#ffffff", down=(0.0, 0.13), slant=2, metal=0.0)
     r.shaft = "#ff2d1e"
-    r.grip, r.cap = "#1b1c20", "#1b1c20"
+    r.cap = "#1b1c20"
     r.strings, r.stencil = "#d2333a", "#f4f0ee"
 
 
@@ -578,7 +580,7 @@ def yonex_vcore(r):
     r.left.zone(0, 0.5, "#8f0f20>#c41c2e", metal=0.6)
     r.right.zone(0.7, 1, "#c41c2e>#8f0f20", metal=0.6)
     r.shaft = "#8f0f20"
-    r.grip, r.cap, r.cap_mark, r.mark = "#eceeee", "#eceeee", "#c41c2e", "yonex"
+    r.cap, r.cap_mark, r.mark = "#eceeee", "#c41c2e", "yonex"
     r.strings, r.stencil = "#e2e1da", "#b8202f"
 
 
@@ -593,7 +595,7 @@ def yonex_ezone(r):
     r.left.zone(0, 1, "#1f37a5>#3350c8", metal=0.55)
     r.right.text("EZONE", 0.14, 0.62, "#35dcb4", down=(0.03, 0.20), shear=0.15)
     r.shaft = "#1f37a5"
-    r.grip, r.cap, r.cap_mark, r.mark = "#f1f1ef", "#f1f1ef", "#2743bd", "yonex"
+    r.cap, r.cap_mark, r.mark = "#f1f1ef", "#2743bd", "yonex"
     r.strings, r.stencil = "#e6e6e2", "#c2263a"
 
 
@@ -624,7 +626,7 @@ def tecnifibre_tfight(r):
     r.left.zone(0.64, 0.78, "#e3262f", down=(0.0, 0.32), slant=0.05)
     r.right.text("TECNIFIBRE", 0.20, 0.72, "#1a1b1e", down=(0.02, 0.15), spacing=0.05)
     r.shaft, r.bumper, r.mark = "#f3f4f6", "#e4e5e8", "tecnifibre"
-    r.grip, r.cap, r.cap_mark, r.grip_text = "#f1f1f1", "#f1f1f1", "#1a1b1e", ("tecnifibre", "#1a1b1e")
+    r.cap, r.cap_mark = "#f1f1f1", "#1a1b1e"
     r.strings, r.stencil = "#efefec", "#1a1a1a"
 
 
@@ -638,7 +640,7 @@ def tecnifibre_tf40(r):
     r.hoop.text("TECNIFIBRE", 66, 112, "#1c1d1f", down=(0.17, 0.30))
     r.right.text("TF40", 0.24, 0.62, "#1c1d1f", down=(0.02, 0.22))
     r.shaft, r.mark = "#f1f1ef", "tecnifibre"
-    r.grip, r.cap, r.cap_mark, r.grip_text = "#f1f1f1", "#f1f1f1", "#1a1b1e", ("tecnifibre", "#1a1b1e")
+    r.cap, r.cap_mark = "#f1f1f1", "#1a1b1e"
     r.strings, r.stencil = "#e6dfc8", "#1a1a1a"
 
 
@@ -823,7 +825,7 @@ def paint_frame(racket, brand):
         wrapped = np.maximum(wrapped, np.roll(wrapped[:, ::1], half, 0))
         stamp(wrapped, 290, top, mark_color)
 
-    # The grip: a band wound around the handle, with holes in it, dark at its seams, and a collar at the top
+    # The overgrip: a band wound around the handle, with holes in it, dark at its seams, and a collar at the top
     left, top, right, bottom = HANDLE
     y, x = np.mgrid[0 : bottom - top, 0 : right - left].astype(np.float32)
     mm = 195.5 / (right - left)
@@ -832,20 +834,13 @@ def paint_frame(racket, brand):
     holes = (np.hypot((x % 26) - 13, ((y + (x // 26 % 2) * 6.5) % 13 - 6.5) * 2) < 4.2) & (turn > 0.12) & (turn < 0.92)
     shade = shade * (1 - 0.13 * holes)
     shade *= 1 + cv2.GaussianBlur(np.random.default_rng(5).normal(0, 1, shade.shape).astype(np.float32), (0, 0), 5) * 0.25
-    grip = rgb(racket.grip) * shade[..., None]
-    if rgb(racket.grip).mean() < 60:
-        grip += 9 * (shade[..., None] - 0.8)
+    grip = rgb(OVERGRIP) * shade[..., None]
     collar = x * mm < 7
     grip[collar] = 20 + 8 * (np.sin(x[collar] * mm * 2) > 0.8)[:, None]
     canvas[top - 6 : bottom + 6, left - 6 : right + 20, 3] = 0
     canvas[top:bottom, left:right, :3] = grip
     canvas[bottom : bottom + 6, left:right, :3] = grip[:6]
     canvas[top - 6 : top, left:right, :3] = grip[-6:]
-    if racket.grip_text:
-        part = Part((left, top, right, bottom), 0, 1)
-        text, color = racket.grip_text
-        part.text(text, 0.86, 0.96, color, down=(0.05, 0.30))
-        canvas[top : top + part.height, left:right, :3] = np.where(part.color.any(-1, keepdims=True), part.color, canvas[top : top + part.height, left:right, :3])
     left, top, right, bottom = CAP
     canvas[top - 6 : bottom + 6, left - 6 : right + 6] = (*rgb(racket.cap), 0)
     stamp(mark(brand, 170), left + 45, top + 45, racket.cap_mark)

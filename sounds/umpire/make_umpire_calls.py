@@ -145,6 +145,7 @@ PRONUNCIATIONS = {
     "van de Zandschulp": "van də zˈandskʌlp",
     "Virtanen": "vˈɪɹtanɛn",
     "Vukic": "vˈuːkɪʧ",
+    "Wawrinka": "vavɹˈɪŋkə",
     "Wong": "wˈɒŋ",
     "Zheng": "ʤˈʌŋ",
     "Zverev": "zvˈɛɹɛv",

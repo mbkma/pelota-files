@@ -880,6 +880,17 @@
   "definition": 0.75,
   "body_hair": 0.4
  },
+ "wawrinka": {
+  "hair": [
+   0.2,
+   0.13,
+   0.09
+  ],
+  "eyes": "brown",
+  "definition": 0.8,
+  "body_hair": 0.7,
+  "sun_tan": 0.4
+ },
  "wong": {
   "hair": [
    0.13,

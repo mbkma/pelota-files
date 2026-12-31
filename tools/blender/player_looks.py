@@ -219,7 +219,7 @@ PLAYER_SEATS = {
 PLAYER_BUILDS = {
     "lean": "djokovic de-minaur nakashima dimitrov tsitsipas auger-aliassime mensik fritz hurkacz paul francisco-cerundolo humbert norrie van-assche tirante etcheverry carreno-busta fery generic_d generic_g",
     "slim": "cilic damm droguet zheng wong de-jong sinner medvedev zverev bublik korda michelsen jodar buse blockx landaluce quinn merida bellucci mannarino generic_l",
-    "powerful": "basilashvili medjedovic alcaraz shelton tiafoe berrettini nadal fils fonseca khachanov struff ruud mpetshi-perricard darderi vacherot halys baez generic_j generic_f",
+    "powerful": "basilashvili medjedovic alcaraz shelton tiafoe berrettini nadal fils fonseca khachanov struff ruud wawrinka mpetshi-perricard darderi vacherot halys baez generic_j generic_f",
 }
 
 
@@ -243,19 +243,20 @@ def seat_of(size):
 DEFAULT_LOOK = {"hair": "crop", "brows": {}, "beard": None, "headwear": None}
 
 LOOKS = {
-    "djokovic": {"hair": ("neat_short", {"hairline": {0: 40, 24: 40, 38: 38, 50: 30, 60: 18, 70: 5}}), "brows": {"thick": 0.0088, "angle": 3.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": ("stubble", {"chin": 0.7, "jaw": 0.6}), "polo": True},
+    "djokovic": {"hair": ("neat_short", {"hairline": {0: 40, 24: 40, 38: 38, 50: 30, 60: 18, 70: 5}}), "brows": {"thick": 0.0088, "angle": 3.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": ("short", {"mustache": 0.9, "chin": 1.0, "jaw": 0.9, "length": 0.0032, "cheek": 0.002}), "polo": True},
     "nadal": {"hair": ("swept_back", {"top": 0.009, "hairline": {0: 46, 30: 50, 42: 46}}), "brows": {"thick": 0.0085, "angle": 11.0, "arch": 0.005, "gap": 0.012}, "beard": "shadow", "headwear": "bandana", "sleeveless": True},
     "federer": {"hair": ("swept_back", {"top": 0.014, "part": -0.03, "comb": {"back": 1.0, "part": 0.5, "down": 0.25}, "strand": WAVY, "hairline": {0: 42, 14: 43, 30: 47, 44: 43, 60: 22}, "locks": [
         {"count": 230, "spacing": 0.0086, "elevation": (24, 90), "length": 0.075, "width": 0.017, "lift": 0.22, "mess": 12, "gravity": 0.16, "hug": 0.3, "waves": 0.9, "wave_size": 0.006, "clearance": 0.001, "rings": 9, "frizz": 0.002},
         {**NECK_WAVES, "length": 0.045, "waves": 0.8, "wave_size": 0.005},
     ]}), "brows": {"thick": 0.0100, "angle": 7.0, "arch": 0.0035, "gap": 0.0095, "height": 0.0165}, "beard": "shadow", "headwear": "headband", "polo": True},
+    "wawrinka": {"hair": ("tousled", {"top": 0.017, "sides": 0.006, "quiff": 0.005, "comb": {"up": 0.6, "back": 0.5, "part": 0.4, "crown": 0.4}, "part": -0.03, "hairline": {0: 43, 14: 44, 30: 48, 44: 43, 60: 23}}), "brows": {"thick": 0.0095, "angle": 4.0, "arch": 0.003, "height": 0.017}, "beard": ("short", {"mustache": 0.8, "chin": 0.95, "jaw": 0.85, "length": 0.003, "cheek": 0.002})},
     "alcaraz": {"hair": "held_back_waves", "brows": {"thick": 0.0105, "angle": 5.0, "arch": 0.004, "gap": 0.0095, "height": 0.0185}, "beard": ("short", {"mustache": 0.8, "jaw": 0.8, "length": 0.003, "cheek": 0.002})},
     "sinner": {"hair": ("curly_mop", {"sides": 0.005, "locks": [
         {"count": 230, "spacing": 0.0088, "elevation": (26, 90), "length": 0.050, "width": 0.016, "lift": 0.36, "mess": 34, "gravity": 0.25, "hug": 0.15, "waves": 1.2, "wave_size": 0.006, "rings": 9, "clearance": 0.001, "frizz": 0.004},
         {**SHORT_SIDES, "length": 0.020, "mess": 16},
     ]}), "brows": {"thick": 0.0065, "angle": 5.0}, "headwear": "cap", "polo": True},
-    "medvedev": {"hair": ("side_part", {"top": 0.010, "sides": 0.004, "part": -0.03, "quiff": 0.004, "strand": WAVY, "hairline": {0: 41, 14: 42, 30: 49, 44: 43, 60: 22}}), "brows": {"thick": 0.0070, "angle": 4.0, "arch": 0.003, "height": 0.017}, "beard": ("goatee", {"mustache": 0.7, "chin": 0.95, "jaw": 0.42, "length": 0.0022})},
-    "zverev": {"hair": ("bun", {"hairline": {0: 44, 30: 46}}), "brows": {"thick": 0.0075, "angle": 4.0, "arch": 0.003, "height": 0.0175}, "beard": ("goatee", {"jaw": 0.45}), "headwear": "headband", "necklace": True},
+    "medvedev": {"hair": ("side_part", {"top": 0.008, "sides": 0.003, "part": -0.03, "quiff": 0.002, "strand": WAVY, "hairline": {0: 41, 14: 42, 30: 49, 44: 43, 60: 22}}), "brows": {"thick": 0.0070, "angle": 4.0, "arch": 0.003, "height": 0.017}, "beard": ("goatee", {"mustache": 0.75, "chin": 1.0, "jaw": 0.6, "length": 0.0032})},
+    "zverev": {"hair": ("bun", {"hairline": {0: 44, 30: 46}}), "brows": {"thick": 0.0075, "angle": 4.0, "arch": 0.003, "height": 0.0175}, "beard": ("goatee", {"mustache": 0.75, "chin": 0.95, "jaw": 0.5, "length": 0.0032}), "headwear": "headband", "necklace": True},
     "tsitsipas": {"hair": "long_waves", "brows": {"thick": 0.0085, "angle": 6.0, "height": 0.018}, "beard": "short", "headwear": "headband"},
     "rublev": {"hair": ("long_waves", {"top": 0.018, "sides": 0.014}), "brows": {"thick": 0.0070, "angle": 5.0}, "headwear": "headband"},
     "ruud": {"hair": "thick_short", "brows": {"thick": 0.0075, "angle": 5.0}, "beard": "light_stubble", "headwear": "bandana"},
@@ -266,7 +267,11 @@ LOOKS = {
     "tiafoe": {"hair": "buzz", "brows": {"thick": 0.0075}, "beard": ("full", {"length": 0.003}), "headwear": "headband", "necklace": True},
     "musetti": {"hair": ("grown_waves", {"sides": 0.008}), "brows": {"thick": 0.0095, "angle": 5.0}, "beard": "stubble", "headwear": "cap_backward"},
     "fils": {"hair": "short_curls", "brows": {"thick": 0.0085}, "beard": "mustache", "necklace": True},
-    "mensik": {"hair": "crop", "brows": {"thick": 0.0085, "angle": 4.0}},
+    "mensik": {"hair": ("crop", {"top": 0.017, "sides": 0.006, "fade": -10.0, "strand": STRAIGHT, "hairline": {0: 40, 24: 40, 40: 37, 52: 28, 62: 18}, "locks": [
+        {"count": 330, "spacing": 0.0072, "elevation": (24, 90), "length": 0.036, "width": 0.012, "lift": 0.24, "mess": 13, "gravity": 0.15, "hug": 0.3, "clearance": 0.001, "rings": 6, "frizz": 0.001},
+        {"count": 60, "spacing": 0.0055, "azimuth": (0, 46), "elevation": (38, 54), "length": 0.034, "width": 0.010, "lift": 0.30, "mess": 16, "gravity": 0.35, "clearance": 0.0015, "rings": 6, "frizz": 0.001},
+        SHORT_SIDES,
+    ]}), "brows": {"thick": 0.0085, "angle": 4.0}},
     "lehecka": {"hair": "crop", "brows": {"thick": 0.0065}, "beard": "shadow"},
     "paul": {"hair": "tousled", "brows": {"thick": 0.0085, "angle": 4.0}, "beard": "shadow", "headwear": "cap_backward"},
     "bublik": {"hair": ("swept_back", {"top": 0.014, "part": -0.03, "comb": {"back": 1.0, "part": 0.8, "down": 0.3}}), "brows": {"thick": 0.0065, "angle": 4.0}, "beard": "light_stubble"},

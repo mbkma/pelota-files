@@ -11,7 +11,7 @@
 #
 # With player/stroke_versions.blend it builds the further versions of the strokes (VERSION_CAPTURES) instead, with
 # player/stroke_versions_2.blend those of SECOND_VERSION_CAPTURES and with player/complete_strokes.blend those of
-# COMPLETE_CAPTURES.
+# COMPLETE_CAPTURES, with player/complete_strokes_2.blend those of SECOND_COMPLETE_CAPTURES.
 #
 # Then export them (export_player_assets.py). Their marker times are printed, for the game's
 # scenes/player/animations/base_animations_import.tres.
@@ -225,6 +225,8 @@ PLAYERS = (
     "tien",
     "cerundolo",
     "nakashima", "vacherot",
+    "nadal", "fonseca", "michelsen", "moutet", "bublik", "rublev", "ruud", "musetti", "khachanov", "mannarino", "wawrinka",
+    "shapovalov", "tsitsipas", "giron", "berrettini", "norrie", "zandschulp", "hurkacz", "korda",
 )
 # The end of the name of a stroke's second, third ... version
 VERSION_SUFFIX = re.compile(r"_\d$")
@@ -356,6 +358,67 @@ TURNS = {
     "zverev_backhand_slice": 18.0,
     "jodar_backhand": -23.0,
     "jodar_backhand_slice": 66.0,
+    "nadal_forehand": 12.0,
+    "nadal_backhand": -7.0,
+    "nadal_serve": -19.0,
+    "fonseca_forehand": 13.0,
+    "fonseca_backhand": -8.0,
+    "fonseca_serve": 9.0,
+    "michelsen_forehand": 22.0,
+    "moutet_forehand": 55.0,
+    "moutet_backhand": -9.0,
+    "moutet_serve": 8.0,
+    "dimitrov_forehand": 20.0,
+    "dimitrov_serve": -9.0,
+    "bublik_forehand": 11.0,
+    "bublik_backhand": -8.0,
+    "bublik_serve": 7.0,
+    "rublev_forehand": 43.0,
+    "rublev_backhand": -4.0,
+    "ruud_backhand": 21.0,
+    "ruud_serve": -20.0,
+    "musetti_forehand": 7.0,
+    "musetti_backhand_slice": 81.0,
+    "musetti_serve": 13.0,
+    "khachanov_forehand": 21.0,
+    "khachanov_backhand": -10.0,
+    "khachanov_serve": 33.0,
+    "mannarino_backhand": 18.0,
+    "mannarino_serve": 19.0,
+    "wawrinka_forehand": 37.0,
+    "wawrinka_backhand_one_handed": 5.0,
+    "wawrinka_serve": -8.0,
+    "shapovalov_forehand": 6.0,
+    "shapovalov_serve": 21.0,
+    "tsitsipas_forehand": 20.0,
+    "tsitsipas_backhand_one_handed": -7.0,
+    "tsitsipas_serve": 5.0,
+    "giron_forehand": 11.0,
+    "giron_backhand": -63.0,
+    "giron_serve": 4.0,
+    "berrettini_forehand": -22.0,
+    "berrettini_backhand": -8.0,
+    "berrettini_serve": -4.0,
+    "norrie_forehand": 15.0,
+    "norrie_backhand": 11.0,
+    "norrie_serve": -9.0,
+    "zandschulp_backhand": -46.0,
+    "zandschulp_serve": -19.0,
+    "hurkacz_backhand": -9.0,
+    "korda_forehand": -5.0,
+    "korda_backhand": -9.0,
+    "korda_serve": 5.0,
+    "zverev_backhand_3": 8.0,
+    "zverev_forehand_3": 58.0,
+    "sinner_backhand_3": -14.0,
+    "medvedev_backhand_3": -14.0,
+    "alcaraz_backhand_3": -4.0,
+    "shelton_backhand_3": 19.0,
+    "shelton_forehand_3": 43.0,
+    "alcaraz_forehand_3": 59.0,
+    "djokovic_forehand_3": 5.0,
+    "mensik_forehand_3": 25.0,
+    "djokovic_backhand_3": -28.0,
 }
 # Seconds a clip takes from the ready stance into the capture, and how many of them are put in front of it (for a
 # capture beginning in the middle of the turn)
@@ -459,6 +522,58 @@ FROM_READY = {
     "shelton_backhand_slice": (0.35, 0.00),
     "zverev_backhand_slice": (0.25, 0.00),
     "jodar_backhand_slice": (0.25, 0.00),
+    "nadal_forehand": (0.25, 0.00),
+    "nadal_backhand": (0.25, 0.00),
+    "fonseca_forehand": (0.25, 0.00),
+    "fonseca_backhand": (0.25, 0.00),
+    "michelsen_forehand": (0.25, 0.00),
+    "michelsen_backhand": (0.25, 0.00),
+    "moutet_forehand": (0.25, 0.00),
+    "moutet_backhand": (0.25, 0.00),
+    "dimitrov_forehand": (0.25, 0.00),
+    "bublik_forehand": (0.25, 0.00),
+    "bublik_backhand": (0.25, 0.00),
+    "rublev_forehand": (0.25, 0.00),
+    "rublev_backhand": (0.25, 0.00),
+    "ruud_forehand": (0.25, 0.00),
+    "ruud_backhand": (0.25, 0.00),
+    "musetti_forehand": (0.25, 0.00),
+    "musetti_backhand_one_handed": (0.25, 0.00),
+    "musetti_backhand_slice": (0.25, 0.00),
+    "khachanov_forehand": (0.25, 0.00),
+    "khachanov_backhand": (0.25, 0.00),
+    "mannarino_forehand": (0.25, 0.00),
+    "mannarino_backhand": (0.25, 0.00),
+    "wawrinka_forehand": (0.25, 0.00),
+    "wawrinka_backhand_one_handed": (0.25, 0.00),
+    "shapovalov_forehand": (0.25, 0.00),
+    "shapovalov_backhand_one_handed": (0.25, 0.00),
+    "tsitsipas_forehand": (0.25, 0.00),
+    "tsitsipas_backhand_one_handed": (0.25, 0.00),
+    "giron_forehand": (0.25, 0.00),
+    "giron_backhand": (0.25, 0.00),
+    "berrettini_forehand": (0.25, 0.00),
+    "berrettini_backhand": (0.25, 0.00),
+    "norrie_forehand": (0.25, 0.00),
+    "norrie_backhand": (0.25, 0.00),
+    "zandschulp_forehand": (0.25, 0.00),
+    "zandschulp_backhand": (0.25, 0.00),
+    "hurkacz_forehand": (0.25, 0.00),
+    "hurkacz_backhand": (0.25, 0.00),
+    "korda_forehand": (0.25, 0.00),
+    "korda_backhand": (0.25, 0.00),
+    "zverev_backhand_3": (0.25, 0.00),
+    "sinner_backhand_3": (0.25, 0.00),
+    "medvedev_backhand_3": (0.25, 0.00),
+    "alcaraz_backhand_3": (0.25, 0.00),
+    "shelton_backhand_3": (0.25, 0.00),
+    "djokovic_backhand_3": (0.25, 0.00),
+    "zverev_forehand_3": (0.25, 0.00),
+    "mensik_backhand_3": (0.25, 0.00),
+    "alcaraz_forehand_3": (0.25, 0.00),
+    "djokovic_forehand_3": (0.25, 0.00),
+    "shelton_forehand_3": (0.25, 0.00),
+    "mensik_forehand_3": (0.25, 0.00),
 }
 # Strokes hit at a run: the game moves the player, so all the way they cover is taken out of the clip and the legs run on
 # the spot. What sways faster than this (s) stays.
@@ -467,6 +582,9 @@ RUNNING_SWAY = 0.25
 # Farthest (m) the player steps from where a clip begins until contact: the game plays the clips in place, and
 # what a stroke travels has to come back in its follow-through.
 MAX_STEP = 0.35
+# The same for SECOND_COMPLETE_CAPTURES, some of which show a whole run-up: farther than this (m), the game's own steps bring
+# the player to the ball
+MAX_RUN_UP = 0.5
 # Captures only other strokes learn from: an older one of Federer's serve that runs until he has landed and come back up.
 MODEL_CAPTURES = {
     "federer_serve_0": ("federer_serve_1.npz", "serve", 0, None, 1.640, 1.720),
@@ -496,6 +614,7 @@ FOLLOW_CUTS = {
     "tiafoe_backhand": 0.12,
     "shelton_backhand_2": 0.12,
     "djokovic_backhand_closed": 0.12,
+    "nakashima_backhand": 0.0,
 }
 # Volleys, drop shots and running strokes stop soon after contact: they go over into the ready stance until this many seconds after it.
 RECOVER_TIME = 0.9
@@ -521,6 +640,26 @@ SERVE_ENDS = {
     "fritz_serve": 0.95,
     "fritz_serve_2": 0.95,
     "sinner_serve": 0.85,
+    "nadal_serve": 0.90,
+    "fonseca_serve": 1.00,
+    "michelsen_serve": 0.87,
+    "moutet_serve": 0.83,
+    "dimitrov_serve": 0.90,
+    "bublik_serve": 1.13,
+    "rublev_serve": 1.03,
+    "ruud_serve": 0.95,
+    "musetti_serve": 0.92,
+    "khachanov_serve": 0.90,
+    "mannarino_serve": 0.87,
+    "wawrinka_serve": 0.90,
+    "shapovalov_serve": 0.92,
+    "tsitsipas_serve": 1.00,
+    "giron_serve": 0.92,
+    "berrettini_serve": 0.85,
+    "norrie_serve": 0.88,
+    "zandschulp_serve": 0.95,
+    "hurkacz_serve": 0.85,
+    "korda_serve": 0.90,
 }
 FOLLOW_BONES = (
     "DEF-spine", "DEF-spine.001", "DEF-spine.003", "DEF-upper_arm.R", "DEF-upper_arm.L", "DEF-forearm.R", "DEF-forearm.L",
@@ -608,6 +747,105 @@ COMPLETE_SERVES = {
     "jodar_serve_2": (0.408, (1.408, 1.700)),
     "fritz_serve_2": (0.440, (1.235, 1.480)),
 }
+# More of them, in a second file: Blender needs much memory for a big one
+SECOND_COMPLETE_FILE = "complete_strokes_2.blend"
+SECOND_COMPLETE_CAPTURES = {
+    "nadal_forehand": ("nadal_forehand_1.npz", "forehand", 4, None, 0.950, 1.083),
+    "nadal_backhand": ("nadal_backhand_1.npz", "backhand", 6, None, 0.950, 1.083),
+    "nadal_serve": ("nadal_serve_1.npz", "serve", 12, None, 1.132, 1.227),
+    "fonseca_forehand": ("fonseca_forehand_1.npz", "forehand", 8, None, 0.934, 1.067),
+    "fonseca_backhand": ("fonseca_backhand_1.npz", "backhand", 4, None, 0.875, 1.008),
+    "fonseca_serve": ("fonseca_serve_1.npz", "serve", 18, None, 1.397, 1.492),
+    "michelsen_forehand": ("michelsen_forehand_1.npz", "forehand", 0, None, 0.909, 1.042),
+    "michelsen_backhand": ("michelsen_backhand_1.npz", "backhand", 4, None, 0.942, 1.075),
+    "michelsen_serve": ("michelsen_serve_2.npz", "serve", 16, None, 1.280, 1.375),
+    "moutet_forehand": ("moutet_forehand_1.npz", "forehand", 14, None, 1.000, 1.133),
+    "moutet_backhand": ("moutet_backhand_1.npz", "backhand", 14, None, 0.917, 1.050),
+    "moutet_serve": ("moutet_serve_1.npz", "serve", 16, None, 1.305, 1.400),
+    "dimitrov_forehand": ("dimitrov_forehand_1.npz", "forehand", 10, None, 0.954, 1.087),
+    "dimitrov_serve": ("dimitrov_serve_1.npz", "serve", 0, None, 1.392, 1.487),
+    "bublik_forehand": ("bublik_forehand_1.npz", "forehand", 14, None, 0.942, 1.075),
+    "bublik_backhand": ("bublik_backhand_1.npz", "backhand", 4, None, 0.884, 1.017),
+    "bublik_serve": ("bublik_serve_1.npz", "serve", 18, None, 1.263, 1.358),
+    "rublev_forehand": ("rublev_forehand_1.npz", "forehand", 18, None, 0.967, 1.100),
+    "rublev_backhand": ("rublev_backhand_1.npz", "backhand", 6, None, 0.867, 1.000),
+    "rublev_serve": ("rublev_serve_1.npz", "serve", 0, None, 1.422, 1.517),
+    "ruud_forehand": ("ruud_forehand_1.npz", "forehand", 8, None, 0.975, 1.108),
+    "ruud_backhand": ("ruud_backhand_1.npz", "backhand", 0, None, 0.867, 1.000),
+    "ruud_serve": ("ruud_serve_1.npz", "serve", 4, None, 1.130, 1.225),
+    "musetti_forehand": ("musetti_forehand_1.npz", "forehand", 0, None, 0.925, 1.058),
+    "musetti_backhand_one_handed": ("musetti_backhand_2.npz", "backhand", 0, None, 1.000, 1.133),
+    "musetti_backhand_slice": ("musetti_backhand_1.npz", "slice", 8, None, 1.025, 1.125),
+    "musetti_serve": ("musetti_serve_1.npz", "serve", 14, None, 1.330, 1.425),
+    "khachanov_forehand": ("khachanov_forehand_1.npz", "forehand", 26, None, 1.100, 1.233),
+    "khachanov_backhand": ("khachanov_backhand_1.npz", "backhand", 22, None, 0.909, 1.042),
+    "khachanov_serve": ("khachanov_serve_1.npz", "serve", 18, None, 1.230, 1.325),
+    "mannarino_forehand": ("mannarino_forehand_1.npz", "forehand", 26, None, 0.909, 1.042),
+    "mannarino_backhand": ("mannarino_backhand_1.npz", "backhand", 24, None, 0.942, 1.075),
+    "mannarino_serve": ("mannarino_serve_1.npz", "serve", 4, None, 1.322, 1.417),
+    "wawrinka_forehand": ("wawrinka_forehand_2.npz", "forehand", 22, None, 0.992, 1.125),
+    "wawrinka_backhand_one_handed": ("wawrinka_backhand_2.npz", "backhand", 8, None, 0.942, 1.075),
+    "wawrinka_serve": ("wawrinka_serve_1.npz", "serve", 0, None, 1.530, 1.625),
+    "shapovalov_forehand": ("shapovalov_forehand_1.npz", "forehand", 12, None, 0.975, 1.108),
+    "shapovalov_backhand_one_handed": ("shapovalov_backhand_1.npz", "backhand", 12, None, 0.959, 1.092),
+    "shapovalov_serve": ("shapovalov_serve_1.npz", "serve", 0, None, 1.313, 1.408),
+    "tsitsipas_forehand": ("tsitsipas_forehand_1.npz", "forehand", 24, None, 0.950, 1.083),
+    "tsitsipas_backhand_one_handed": ("tsitsipas_backhand_1.npz", "backhand", 10, None, 0.959, 1.092),
+    "tsitsipas_serve": ("tsitsipas_serve_1.npz", "serve", 0, None, 1.222, 1.317),
+    "giron_forehand": ("giron_forehand_1.npz", "forehand", 0, None, 0.942, 1.075),
+    "giron_backhand": ("giron_backhand_1.npz", "backhand", 8, None, 0.984, 1.117),
+    "giron_serve": ("giron_serve_1.npz", "serve", 14, None, 1.113, 1.208),
+    "berrettini_forehand": ("berrettini_forehand_1.npz", "forehand", 6, None, 0.967, 1.100),
+    "berrettini_backhand": ("berrettini_backhand_1.npz", "backhand", 8, None, 0.950, 1.083),
+    "berrettini_serve": ("berrettini_serve_1.npz", "serve", 0, None, 1.405, 1.500),
+    "norrie_forehand": ("norrie_forehand_1.npz", "forehand", 14, None, 0.984, 1.117),
+    "norrie_backhand": ("norrie_backhand_2.npz", "backhand", 16, None, 0.925, 1.058),
+    "norrie_serve": ("norrie_serve_1.npz", "serve", 5, None, 1.347, 1.442),
+    "zandschulp_forehand": ("zandschulp_forehand_1.npz", "forehand", 10, None, 0.984, 1.117),
+    "zandschulp_backhand": ("zandschulp_backhand_1.npz", "backhand", 16, None, 0.925, 1.058),
+    "zandschulp_serve": ("zandschulp_serve_2.npz", "serve", 13, None, 1.338, 1.433),
+    "hurkacz_forehand": ("hurkacz_forehand_2.npz", "forehand", 12, None, 0.959, 1.092),
+    "hurkacz_backhand": ("hurkacz_backhand_2.npz", "backhand", 2, None, 0.950, 1.083),
+    "hurkacz_serve": ("hurkacz_serve_2.npz", "serve", 9, None, 1.455, 1.550),
+    "korda_forehand": ("korda_forehand_1.npz", "forehand", 16, None, 0.950, 1.083),
+    "korda_backhand": ("korda_backhand_1.npz", "backhand", 4, None, 0.950, 1.083),
+    "korda_serve": ("korda_serve_4.npz", "serve", 0, None, 1.305, 1.400),
+    "zverev_backhand_3": ("zverev_backhand_9.npz", "backhand", 0, None, 0.984, 1.117),
+    "sinner_backhand_3": ("sinner_backhand_9.npz", "backhand", 0, None, 1.017, 1.150),
+    "medvedev_backhand_3": ("medvedev_backhand_9.npz", "backhand", 0, None, 0.967, 1.100),
+    "alcaraz_backhand_3": ("alcaraz_backhand_9.npz", "backhand", 0, None, 0.967, 1.100),
+    "shelton_backhand_3": ("shelton_backhand_9.npz", "backhand", 0, None, 0.984, 1.117),
+    "djokovic_backhand_3": ("djokovic_backhand_9.npz", "backhand", 0, None, 0.934, 1.067),
+    "zverev_forehand_3": ("zverev_forehand_9.npz", "forehand", 0, None, 1.000, 1.133),
+    "mensik_backhand_3": ("mensik_backhand_9.npz", "backhand", 0, None, 1.017, 1.150),
+    "alcaraz_forehand_3": ("alcaraz_forehand_9.npz", "forehand", 0, None, 1.067, 1.200),
+    "djokovic_forehand_3": ("djokovic_forehand_9.npz", "forehand", 0, None, 0.984, 1.117),
+    "shelton_forehand_3": ("shelton_forehand_9.npz", "forehand", 0, None, 0.950, 1.083),
+    "mensik_forehand_3": ("mensik_forehand_9.npz", "forehand", 0, 106, 0.984, 1.117),
+}
+SECOND_COMPLETE_SERVES = {
+    "nadal_serve": (0.455, (1.136, 1.473)),
+    "fonseca_serve": (0.450, (1.350, 1.633)),
+    "michelsen_serve": (0.467, (1.300, 1.567)),
+    "moutet_serve": (0.450, (1.300, 1.600)),
+    "dimitrov_serve": (0.413, (1.347, 1.680)),
+    "bublik_serve": (0.467, (1.283, 1.567)),
+    "rublev_serve": (0.450, (1.383, 1.683)),
+    "ruud_serve": (0.450, (1.117, 1.367)),
+    "musetti_serve": (0.450, (1.333, 1.600)),
+    "khachanov_serve": (0.483, (1.283, 1.533)),
+    "mannarino_serve": (0.467, (1.333, 1.700)),
+    "wawrinka_serve": (0.375, (1.462, 1.738)),
+    "shapovalov_serve": (0.450, (1.267, 1.533)),
+    "tsitsipas_serve": (0.400, (1.233, 1.483)),
+    "giron_serve": (0.467, (1.083, 1.383)),
+    "berrettini_serve": (0.433, (1.367, 1.650)),
+    "norrie_serve": (0.467, (1.283, 1.600)),
+    "zandschulp_serve": (0.467, (1.233, 1.583)),
+    "hurkacz_serve": (0.467, (1.383, 1.667)),
+    "korda_serve": (0.300, (1.267, 1.533)),
+}
+ALL_COMPLETE_CAPTURES = COMPLETE_CAPTURES | SECOND_COMPLETE_CAPTURES
 SERVE_JUMP_POINT = 30.0
 # Servers with a pinpoint stance: the seconds in which the back foot steps up to the front one (from the video).
 # The front foot stays where it is until the take-off, and so does the back foot of everybody else.
@@ -634,6 +872,21 @@ VERSION_PINPOINT_STEPS = {
     "lehecka_serve_2": (0.800, 1.100),
     "vacherot_serve": (0.767, 1.067),
     "sinner_serve": (0.283, 0.550),
+}
+COMPLETE_PINPOINT_STEPS = {
+    "nadal_serve": (0.655, 0.882),
+    "michelsen_serve": (0.767, 0.917),
+    "moutet_serve": (0.867, 1.133),
+    "bublik_serve": (0.767, 0.950),
+    "rublev_serve": (0.867, 1.100),
+    "ruud_serve": (0.533, 0.700),
+    "khachanov_serve": (0.600, 0.850),
+    "mannarino_serve": (0.683, 0.900),
+    "wawrinka_serve": (0.350, 0.650),
+    "berrettini_serve": (0.350, 0.617),
+    "norrie_serve": (0.717, 0.950),
+    "zandschulp_serve": (0.683, 0.900),
+    "hurkacz_serve": (0.783, 1.083),
 }
 # A server waits at ease: standing up on nearly straight legs (STAND_STRETCH of their length), the balls of the feet at
 # most STAND_WIDTH (m) apart. The captures begin when the player already sinks into the serve: it goes over into
@@ -846,7 +1099,8 @@ OWN_RACKETS = ("mensik_backhand_slice", "paul_backhand_slice")
 # From when on (s from contact, `begin` to `full`) the wrist works as in the clearest video of the stroke, relative to the
 # player's own forearm: a racket tracked in a blurred video turns over in the air there, or goes the wrong way around the
 # body. In a serve that is from the trophy position on; a groundstroke keeps its own swing up to the contact. Late in the
-# follow-through (WRIST_MODEL_END) the clip's own wrist takes over again.
+# follow-through (WRIST_MODEL_END) the clip's own wrist takes over again, or
+# at the times named after `begin`.
 WRIST_MODELS = {
     "serve": ("federer_serve_0", (-0.42, -0.26)),
     "forehand": ("federer_forehand", (0.02, 0.17)),
@@ -858,6 +1112,23 @@ WRIST_MODELS = {
     "zverev_serve_2": ("federer_serve_0", (-0.90, -0.60)),
     # Its racket turns over on the way up to the ball
     "fritz_serve_2": ("fritz_serve", (-0.30, -0.18)),
+    # Theirs do so in the drop
+    "nadal_serve": ("jodar_serve", (-0.42, -0.26)),
+    "mannarino_serve": ("jodar_serve", (-0.42, -0.26)),
+    "michelsen_serve": ("jodar_serve", (-0.42, -0.26)),
+    "giron_serve": ("jodar_serve", (-0.42, -0.26)),
+    "zandschulp_serve": ("jodar_serve", (-0.42, -0.26)),
+    # And these after the contact
+    "fonseca_serve": ("jodar_serve", (0.02, 0.17)),
+    "nadal_backhand": ("jodar_backhand", (0.05, 0.18)),
+    "fonseca_backhand": ("jodar_backhand", (0.05, 0.18)),
+    "rublev_backhand": ("jodar_backhand", (0.05, 0.18)),
+    "ruud_backhand": ("jodar_backhand", (0.05, 0.18)),
+    "giron_backhand": ("jodar_backhand", (-0.04, 0.05)),
+    # And these in the take-back: from the last two times on the wrist is their own again
+    "wawrinka_serve": ("jodar_serve", (-1.05, -0.90), (-0.45, -0.25)),
+    "moutet_forehand": ("jodar_forehand", (-1.10, -0.95), (-0.60, -0.40)),
+    "musetti_backhand_slice": ("federer_backhand_slice", (-1.10, -0.95), (-0.45, -0.25)),
 }
 # Strokes whose tracked racket makes the wrist turn far more than in the clear videos (over 270 degrees on the way to the
 # ball instead of 170 to 200): their wrist works like Djokovic's from the take-back on.
@@ -945,8 +1216,13 @@ STROKE_HEIGHTS = {
 CONTACTS = {
     "": {"": (0.85, 1.2), "_down": (0.6, 0.6), "_up": (1.55, 1.55)},
     "backhand_slice": {"": (0.75, 1.05), "_down": (0.45, 0.45)},
+    # Swings so far below the ball that the racket would touch the court
+    "shelton_forehand_3": {"": (0.85, 1.2), "_down": (0.72, 0.72), "_up": (1.55, 1.55)},
 }
 CONTACT_PASSES = 7
+# The finish of a two-handed backhand (see _finish_behind): how far (m) the racket's sweet spot is behind the head at least, how
+# far the hands go back for it at most, and from which share of its shaft pointing back on
+FINISH_BEHIND, FINISH_MOVE, FINISH_SHAFT = 0.20, 0.28, (0.10, 0.30)
 HEIGHT_KEYS = (("swing", -0.4, 0.0), ("swing", 0.0, 1.0), ("hit", 0.05, 1.0), ("hit", 0.45, 0.0))
 KNEES_SHARE = 0.5
 # How much of the forearm's lean on a higher or lower ball the racket takes part in: the first of these that keeps the
@@ -1045,15 +1321,16 @@ BOUNCE_HAND_DROP = 0.5
 # The lowest bone of the trunk above the hips
 TRUNK = "DEF-spine.001"
 
-ALL_CAPTURES = CAPTURES | VERSION_CAPTURES | SECOND_VERSION_CAPTURES | COMPLETE_CAPTURES | MODEL_CAPTURES
-ALL_SERVES = SERVES | VERSION_SERVES | SECOND_VERSION_SERVES | COMPLETE_SERVES | MODEL_SERVES
+ALL_CAPTURES = CAPTURES | VERSION_CAPTURES | SECOND_VERSION_CAPTURES | ALL_COMPLETE_CAPTURES | MODEL_CAPTURES
+ALL_SERVES = SERVES | VERSION_SERVES | SECOND_VERSION_SERVES | COMPLETE_SERVES | SECOND_COMPLETE_SERVES | MODEL_SERVES
 # What is built into which file; every other one is player_djokovic.blend
 FILES = {
     VERSION_FILE: (VERSION_CAPTURES, VERSION_SERVES),
     SECOND_VERSION_FILE: (SECOND_VERSION_CAPTURES, SECOND_VERSION_SERVES),
     COMPLETE_FILE: (COMPLETE_CAPTURES, COMPLETE_SERVES),
+    SECOND_COMPLETE_FILE: (SECOND_COMPLETE_CAPTURES, SECOND_COMPLETE_SERVES),
 }
-ALL_PINPOINT_STEPS = PINPOINT_STEPS | VERSION_PINPOINT_STEPS
+ALL_PINPOINT_STEPS = PINPOINT_STEPS | VERSION_PINPOINT_STEPS | COMPLETE_PINPOINT_STEPS
 
 
 def main():
@@ -1123,7 +1400,10 @@ def _capture(rig, stroke):
     _print_facing(stroke, clip, markers)
     if stroke in FROM_READY:
         clip, markers = _from_ready(rig, clip, markers, *FROM_READY[stroke])
-        _shorten_step(clip, markers["hit"])
+        if stroke in SECOND_COMPLETE_CAPTURES:
+            _shorten_run_up(clip, markers["hit"])
+        else:
+            _shorten_step(clip, markers["hit"])
     return clip, markers
 
 
@@ -1166,6 +1446,17 @@ def _shorten_step(clip, hit):
         clip.move_root(-step * (1.0 - MAX_STEP / length) * mr.smoothstep(_times(clip) / hit)[:, None])
 
 
+# Makes all the steps until `hit` (s) smaller alike, so that the player comes no farther than MAX_RUN_UP: the body slows down
+# where it moves instead of sliding where it stands.
+def _shorten_run_up(clip, hit):
+    way = (clip.position(mr.ROOT) - clip.position(mr.ROOT)[0]) * [1.0, 1.0, 0.0]
+    way[int(round(hit * RATE)) :] = way[int(round(hit * RATE))]
+    length = np.linalg.norm(way[-1])
+    if length > MAX_RUN_UP:
+        print("runs up %.2f m" % length)
+        clip.move_root(mr.smoothed(-way * (1.0 - MAX_RUN_UP / length), 3.0))
+
+
 # The clip beginning in the ready stance, going over into the capture within `seconds`, `before` of them put in
 # front of it.
 def _from_ready(rig, clip, markers, seconds, before):
@@ -1195,7 +1486,7 @@ def _followed_through(rig, clip, name, stroke, hit):
     if name in FOLLOW_CUTS:
         clip = clip.sampled(np.arange(int(round((hit + FOLLOW_CUTS[name] + FOLLOW_BLEND) * RATE))))
     after = (len(clip) - 1) / RATE - hit
-    source = None if name in RUNNING or name in COMPLETE_CAPTURES else FOLLOW_THROUGHS.get(stroke)
+    source = None if name in RUNNING or name in ALL_COMPLETE_CAPTURES else FOLLOW_THROUGHS.get(stroke)
     if source is None and after < RECOVER_TIME:
         return _recovered(rig, clip, hit)
     if after >= FOLLOW_TIME or source in (None, name) or source not in ALL_CAPTURES:
@@ -1272,7 +1563,7 @@ def _stroke(rig, name, capture, markers):
     tracked = _swing_racket(rig, swung, name, stroke, markers["hit"])
     heights = STROKE_HEIGHTS.get(name, STROKE_HEIGHTS.get(stroke, HEIGHTS))
     if tracked:
-        heights = CONTACTS.get(stroke, CONTACTS[""])
+        heights = CONTACTS.get(name, CONTACTS.get(stroke, CONTACTS[""]))
     waves = _swing_waves(name)
     clips = {}
     for suffix, height in heights.items():
@@ -1289,16 +1580,38 @@ def _stroke_at(rig, swung, stroke, markers, height, waves):
     clip = swung.copy()
     two_handed = stroke == "backhand"
     _shift_contact(clip, markers, height, two_handed)
+    if two_handed:
+        _finish_behind(clip, markers["hit"])
     clip.align_knees()
     clip.lift_racket(RACKET_LENGTH, RACKET_CLEARANCE)
     clip.limit_wrist()
     _round_swing(clip, markers["hit"], SWING_CORE, waves)
+    # Rounding a low swing lets the racket sink again.
+    clip.lift_racket(RACKET_LENGTH, RACKET_CLEARANCE)
     if two_handed:
         _hold_with_both_hands(rig, clip, markers["hit"], waves)
     clip.spread_forearm_twist("DEF-hand.R")
     if stroke in THROAT_STROKES:
         _hold_throat(clip, markers, ONE_HANDED_THROAT_KEYS if stroke == "backhand_one_handed" else THROAT_KEYS)
     return clip
+
+
+# A two-handed backhand ends with the hands beside the ear and the racket behind the head. A capture from one camera often leaves
+# the hands in front of the face: while the shaft points back they go back until the racket is behind the head.
+def _finish_behind(clip, hit):
+    times = _times(clip) - hit
+    shaft = mr.to_blender(clip.racket()[0])
+    hand = clip.position("DEF-hand.R")
+    share = mr.smoothstep((shaft[:, 1] - FINISH_SHAFT[0]) / (FINISH_SHAFT[1] - FINISH_SHAFT[0]))
+    share *= mr.smoothstep((times - 0.10) / 0.10) * mr.smoothstep((0.85 - times) / 0.15)
+    behind = hand[:, 1] + shaft[:, 1] * RACKET_REACH - clip.position("DEF-spine.006")[:, 1]
+    back = mr.smoothed(np.clip(FINISH_BEHIND - behind, 0.0, FINISH_MOVE) * share, 3.0)
+    if back.max() < 0.01:
+        return
+    print("hands %.0f cm back in the finish" % (back.max() * 100.0))
+    left, way = clip.position("DEF-hand.L"), back[:, None] * np.array([0.0, 1.0, 0.0])
+    clip.reach(mr.RIGHT_ARM, hand + way)
+    clip.reach(mr.LEFT_ARM, left + way)
 
 
 # The stroke meeting the ball between the heights `contact` (see CONTACTS). The wrist's limits turn the racket when the
@@ -1339,14 +1652,16 @@ def _swing_racket(rig, clip, name, stroke, hit):
         clip.swing_racket(_times(clip) - hit, keys, face)
         return True
     tracked = _follow_track(rig, clip, name, stroke, hit)
-    model_name, begin = CALM_WRIST if name in CALM_WRISTS else WRIST_MODELS.get(name, WRIST_MODELS.get(stroke, (name, None)))
-    if tracked and name in COMPLETE_CAPTURES and name not in WRIST_MODELS:
+    entry = CALM_WRIST if name in CALM_WRISTS else WRIST_MODELS.get(name, WRIST_MODELS.get(stroke, (name, None)))
+    model_name, begin = entry[:2]
+    end = entry[2] if len(entry) > 2 else WRIST_MODEL_END
+    if tracked and name in ALL_COMPLETE_CAPTURES and name not in WRIST_MODELS:
         return tracked
     if model_name != name:
         model, model_hit = _follow_model(rig, model_name)
         times = _times(clip) - hit
         share = mr.smoothstep((times - begin[0]) / (begin[1] - begin[0]))
-        share *= 1.0 - mr.smoothstep((times - WRIST_MODEL_END[0]) / (WRIST_MODEL_END[1] - WRIST_MODEL_END[0]))
+        share *= 1.0 - mr.smoothstep((times - end[0]) / (end[1] - end[0]))
         square = 0.0 if name in NOT_SQUARED else 0.6
         square = square * np.exp(-((times / SQUARE_TIME) ** 2))
         clip.follow_wrist(times, model, _times(model) - model_hit, share, square)
@@ -1365,7 +1680,7 @@ def _away_from_contact(clip, hit):
 
 # The shortest waves the swing of the stroke `name` keeps (see SWING_WAVES).
 def _swing_waves(name):
-    return COMPLETE_WAVES if name in COMPLETE_CAPTURES else SWING_WAVES
+    return COMPLETE_WAVES if name in ALL_COMPLETE_CAPTURES else SWING_WAVES
 
 
 # Makes the swing one round movement (see SWING_CORE) that leads the racket around the body.
@@ -1394,7 +1709,7 @@ def _follow_track(rig, clip, name, stroke, hit):
     face, keys = RACKET_SWINGS[stroke]
     times = _times(clip) - hit
     clip.swing_racket(times, keys, face)
-    source = name if name in OWN_RACKETS or name in COMPLETE_CAPTURES else RACKET_REFERENCES.get(stroke, name)
+    source = name if name in OWN_RACKETS or name in ALL_COMPLETE_CAPTURES else RACKET_REFERENCES.get(stroke, name)
     if source not in ALL_CAPTURES:
         source = name
     if source not in ALL_CAPTURES:

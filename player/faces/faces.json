@@ -80,35 +80,27 @@
  "djokovic": [
   {
    "file": "djokovic_head_2026.png",
-   "use": "shape"
+   "use": "both",
+   "weight": 8,
+   "soften": [
+    "generic_a",
+    0.85
+   ]
   },
   {
-   "author": "James Boyes from UK",
+   "author": "Barcex",
    "box": [
-    0,
-    33,
-    960,
-    1411
-   ],
-   "license": "CC BY 2.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Novak_Djokovic_Eastbourne_tennis_2017-12-2_(35456277672)_(cropped)_2.jpg",
-   "title": "960-Novak Djokovic Eastbourne tennis 2017-12-2 (35456277672) (cropped) 2.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Novak_Djokovic_Eastbourne_tennis_2017-12-2_%2835456277672%29_%28cropped%29_2.jpg/960px-Novak_Djokovic_Eastbourne_tennis_2017-12-2_%2835456277672%29_%28cropped%29_2.jpg",
-   "use": "paint"
-  },
-  {
-   "author": "François GOGLINS",
-   "box": [
-    227,
-    788,
-    1339,
-    2026
+    2000,
+    40,
+    2960,
+    1360
    ],
    "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-open_de_tennis-31-5-17-Roland_Garros-Novak_Djokovic-03.jpg",
-   "title": "1920-Paris-FR-75-open de tennis-31-5-17-Roland Garros-Novak Djokovic-03.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Paris-FR-75-open_de_tennis-31-5-17-Roland_Garros-Novak_Djokovic-03.jpg/1920px-Paris-FR-75-open_de_tennis-31-5-17-Roland_Garros-Novak_Djokovic-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "use": "paint"
+   "page": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Novak_Djokovic_-_240422_193236.jpg",
+   "title": "3840-25th Laureus World Sports Awards - Red Carpet - Novak Djokovic - 240422 193236.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Novak_Djokovic_-_240422_193236.jpg/3840px-25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Novak_Djokovic_-_240422_193236.jpg",
+   "use": "paint",
+   "weight": 0.25
   }
  ],
  "federer": [
@@ -216,7 +208,12 @@
  "medvedev": [
   {
    "file": "medvedev_head_2026.png",
-   "use": "shape"
+   "use": "both",
+   "weight": 8,
+   "soften": [
+    "generic_a",
+    0.85
+   ]
   },
   {
    "author": "Hameltion",
@@ -230,7 +227,8 @@
    "page": "https://commons.wikimedia.org/wiki/File:Daniil_Medvedev_(2025_DC_Open)_02.jpg",
    "title": "3840-Daniil Medvedev (2025 DC Open) 02.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Daniil_Medvedev_%282025_DC_Open%29_02.jpg/3840px-Daniil_Medvedev_%282025_DC_Open%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "use": "paint"
+   "use": "paint",
+   "weight": 0.25
   },
   {
    "author": "Hameltion",
@@ -244,13 +242,19 @@
    "page": "https://commons.wikimedia.org/wiki/File:Daniil_Medvedev_(2025_DC_Open)_03.jpg",
    "title": "3840-Daniil Medvedev (2025 DC Open) 03.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Daniil_Medvedev_%282025_DC_Open%29_03.jpg/3840px-Daniil_Medvedev_%282025_DC_Open%29_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "use": "paint"
+   "use": "paint",
+   "weight": 0.25
   }
  ],
  "mensik": [
   {
    "file": "mensik_head_2026_uso.png",
-   "use": "shape"
+   "use": "both",
+   "weight": 4,
+   "soften": [
+    "generic_a",
+    0.7
+   ]
   },
   {
    "author": "Hameltion",
@@ -264,7 +268,8 @@
    "page": "https://commons.wikimedia.org/wiki/File:Jakub_Men%C5%A1%C3%ADk_(2023_US_Open)_22.jpg",
    "title": "3840-Jakub Menšík (2023 US Open) 22.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_22.jpg/3840px-Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "use": "paint"
+   "use": "paint",
+   "weight": 0.1
   },
   {
    "author": "Hameltion",
@@ -278,7 +283,8 @@
    "page": "https://commons.wikimedia.org/wiki/File:Jakub_Men%C5%A1%C3%ADk_(2023_US_Open)_21.jpg",
    "title": "3840-Jakub Menšík (2023 US Open) 21.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_21.jpg/3840px-Jakub_Men%C5%A1%C3%ADk_%282023_US_Open%29_21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "use": "paint"
+   "use": "paint",
+   "weight": 0.1
   }
  ],
  "nakashima": [
@@ -346,7 +352,11 @@
   {
    "file": "sinner_head_2026.png",
    "use": "both",
-   "weight": 4
+   "weight": 4,
+   "soften": [
+    "generic_a",
+    0.7
+   ]
   },
   {
    "author": "Hameltion",
@@ -360,7 +370,8 @@
    "page": "https://commons.wikimedia.org/wiki/File:Jannik_Sinner_(2024_US_Open)_01.jpg",
    "title": "3840-Jannik Sinner (2024 US Open) 01.jpg",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Jannik_Sinner_%282024_US_Open%29_01.jpg/3840px-Jannik_Sinner_%282024_US_Open%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "use": "paint"
+   "use": "paint",
+   "weight": 0.1
   }
  ],
  "tiafoe": [
@@ -1436,6 +1447,28 @@
     "generic_d",
     0.6
    ]
+  }
+ ],
+ "wawrinka": [
+  {
+   "file": "wawrinka_head_2026.png",
+   "use": "both",
+   "forehead": 0.43,
+   "weight": 30
+  },
+  {
+   "title": "1920-Stan Wawrinka Basel 2026 DSC01572.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Stan_Wawrinka_at_the_media_conference_ahead_of_the_Swiss_Indoors_Basel_2026_%28his_final_tournament%29_DSC01572.jpg/1920px-Stan_Wawrinka_at_the_media_conference_ahead_of_the_Swiss_Indoors_Basel_2026_%28his_final_tournament%29_DSC01572.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Stan_Wawrinka_at_the_media_conference_ahead_of_the_Swiss_Indoors_Basel_2026_(his_final_tournament)_DSC01572.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Peter Arnold (Skyscraper2010)",
+   "box": [
+    660,
+    60,
+    1130,
+    620
+   ],
+   "use": "paint"
   }
  ],
  "wong": [

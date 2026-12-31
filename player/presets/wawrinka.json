@@ -1,0 +1,34 @@
+{
+    "name": "wawrinka",
+    "phenotype": {
+        "gender": 1.0,
+        "age": 0.58,
+        "muscle": 0.88,
+        "weight": 0.53,
+        "proportions": 0.62,
+        "height": 0.564,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+            "african": 0,
+            "asian": 0,
+            "caucasian": 1
+        }
+    },
+    "rig": "default_no_toes",
+    "eyes": "high-poly/high-poly.mhclo",
+    "eyebrows": "",
+    "eyelashes": "eyelashes01/eyelashes01.mhclo",
+    "teeth": "",
+    "tongue": "",
+    "proxy": "",
+    "hair": "",
+    "targets": [],
+    "clothes": [],
+    "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat",
+    "skin_material_type": "ENHANCED_SSS",
+    "eyes_material_type": "PROCEDURAL_EYES",
+    "skin_material_settings": {},
+    "eyes_material_settings": {},
+    "expressions": []
+}

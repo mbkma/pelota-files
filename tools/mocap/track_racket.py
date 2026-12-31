@@ -7,7 +7,7 @@
 #   cd ~/opt/GVHMR && .venv/bin/python <pelota-files>/tools/mocap/track_racket.py sinner_forehand ...
 #
 #   --clip NAME      GVHMR's output of the clip (outputs/demo/<NAME>), if it is not named like the motion file
-#   --overlay DIR    draws the racket found over the video, to check it: 16 moments around contact
+#   --overlay DIR    draws the racket found over the video, to check it: 16 moments around contact and in the finish
 #
 # It needs the weights of yolov8m-seg.pt (Ultralytics, release v8.2.0) in inputs/checkpoints/yolo.
 #
@@ -15,7 +15,7 @@
 # 2. For every frame the orientation is searched in which a racket held in the captured hand has this outline.
 #    What a single picture leaves open (whether the racket points toward the camera or away from it) is decided
 #    by the frames before and after, by the usual swing of the stroke (RACKET_SWINGS), weakly, and by the
-#    strings, which meet the ball square. Both faces look the same: the forearm, which can only turn so far, tells
+#    strings, which meet the ball square. The finish of a two-handed backhand is known to be behind the head (FINISH). Both faces look the same: the forearm, which can only turn so far, tells
 #    which one it is.
 # 3. The orientations are smoothed as far as the outlines allow.
 #
@@ -41,7 +41,7 @@ sys.path.insert(0, ".")
 from gvhmr_to_npz import NUM_JOINTS, SMPL_PARENTS, Y_UP_TO_Z_UP, axis_angle_to_matrix, rest_joints  # noqa: E402
 
 FILES_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES", "SECOND_VERSION_CAPTURES", "COMPLETE_CAPTURES")
+TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES", "SECOND_VERSION_CAPTURES", "COMPLETE_CAPTURES", "SECOND_COMPLETE_CAPTURES")
 WEIGHTS = "inputs/checkpoints/yolo/yolov8m-seg.pt"
 RACKET_CLASS = 38
 CROP = 640
@@ -64,12 +64,33 @@ TWIST_REACH = 75.0
 # Weight of the usual swing, and how far the racket's axes may turn away from an even turn (per frame, squared)
 PRIOR = 2.5
 UNEVENNESS = 0.15
+# A two-handed backhand ends with the racket behind the head or the back. From one camera that looks the same as in front of the
+# face, so it has to be said: the seconds after contact between which the racket is there (it comes and goes over the times
+# outside), how far (cosine) its shaft points away from the net at least and at most, how far to the player's left at least (a
+# camera beside the court leaves that open), and the weight of it.
+FINISH = (0.20, 0.30, 0.42, 0.56)
+FINISH_BACK, FINISH_LEFT, FINISH_WEIGHT = (0.30, 0.80), 0.35, 120.0
+# The strokes which come there at other times by their video, and those which end beside or in front of the body (None)
+FINISHES = {
+    "djokovic_backhand_3": (0.20, 0.28, 0.52, 0.64),
+    "sinner_backhand_3": (0.13, 0.20, 0.36, 0.48),
+    "korda_backhand": (0.24, 0.36, 0.60, 0.75),
+    "nakashima_backhand": (0.15, 0.21, 0.35, 0.46),
+    "khachanov_backhand": (0.20, 0.30, 0.50, 0.62),
+    "zandschulp_backhand": (0.18, 0.26, 0.48, 0.60),
+    "deminaur_backhand_2": (0.26, 0.34, 0.52, 0.64),
+    "medvedev_backhand_3": (0.18, 0.27, 0.50, 0.66),
+    "giron_backhand": None,
+    "nakashima_backhand_2": None,
+    "norrie_backhand": None,
+    "mannarino_backhand": None,
+}
 # Most a wrong outline can cost: a clear one has to win against the evenness in the fast part of the swing.
 OUTLIER = 120.0
 # An outline farther off than this (m) does not count.
 SEEN = 0.045
 # Share of the frames around contact the racket has to be found in
-MIN_FOUND = 0.45
+MIN_FOUND = 0.44
 # The least cosine between racket and forearm when a serve is hit
 SERVE_REACH = 0.87
 # Most the contact entered for a serve may be off (s)
@@ -193,7 +214,7 @@ def detect(model, video, frames, keypoints):
 class Tracker:
     def __init__(self, name, clip, tables, model):
         self.name = name
-        captures = {**tables["CAPTURES"], **tables["VERSION_CAPTURES"], **tables["SECOND_VERSION_CAPTURES"], **tables["COMPLETE_CAPTURES"]}
+        captures = {**tables["CAPTURES"], **tables["VERSION_CAPTURES"], **tables["SECOND_VERSION_CAPTURES"], **tables["COMPLETE_CAPTURES"], **tables["SECOND_COMPLETE_CAPTURES"]}
         file, self.stroke_type, start, _, _, hit = captures[name]
         self.file, folder = file, os.path.join("outputs", "demo", clip or file[:-4])
         self.video = os.path.join(folder, "0_input_video.mp4")
@@ -242,6 +263,8 @@ class Tracker:
         )
         outside = np.maximum(key_times[0] - self.times, self.times - key_times[-1])
         self.usual_share = np.clip(1.0 - outside / 0.1, 0.0, 1.0)
+        finish = FINISHES.get(self.name, FINISH) if self.stroke_type == "backhand" and "one_handed" not in self.name else None
+        self.finish_share = smoothstep(np.interp(self.times, finish, (0.0, 1.0, 1.0, 0.0))) if finish else 0.0 * self.times
         self._meet_ball(0.0)
 
     def _meet_ball(self, time):
@@ -284,6 +307,9 @@ class Tracker:
         usual_shaft, usual_normal = self.to_game[i].T @ self.usual_shaft[i], self.to_game[i].T @ self.usual_normal[i]
         costs = 2.0 * PRIOR * self.usual_share[i] * (1.0 - shafts @ usual_shaft)
         costs += 0.8 * PRIOR * self.usual_share[i] * (1.0 - np.abs(normals @ usual_normal))
+        right, behind = shafts @ self.to_game[i].T[:, 0], shafts @ self.to_game[i].T[:, 2]
+        off = np.abs(behind - np.clip(behind, *FINISH_BACK)) + np.maximum(right + FINISH_LEFT, 0.0)
+        costs += FINISH_WEIGHT * self.finish_share[i] * off
         # The wrist does not let the head come back beside the elbow.
         costs += 300.0 * np.maximum(0.0, -0.45 - shafts @ self.forearm[i]) ** 2
         if i not in self.seen:
@@ -386,6 +412,8 @@ class Tracker:
         square = torch.tensor(back @ self.usual_normal[self.contact])
         usual_share, contact_share = torch.tensor(self.usual_share), torch.tensor(self.contact_share)
         forearm = torch.tensor(self.forearm)
+        to_right, away = torch.tensor(back[:, :, 0].copy()), torch.tensor(back[:, :, 2].copy())
+        finish_share = torch.tensor(self.finish_share)
         gaps = np.diff(self.times) * RATE
         gaps = torch.tensor((gaps[1:] + gaps[:-1]) / 2.0)[:, None, None]
 
@@ -413,6 +441,10 @@ class Tracker:
             shaft, normal = rackets[:, :, 1], rackets[:, :, 2]
             total = total + 0.5 * PRIOR * (usual_share * (1.0 - (shaft * usual).sum(dim=1))).sum()
             total = total + 200.0 * (torch.relu(-0.4 - (shaft * forearm).sum(dim=1)) ** 2).sum()
+            behind = (shaft * away).sum(dim=1)
+            off = torch.relu(FINISH_BACK[0] - behind) + torch.relu(behind - FINISH_BACK[1])
+            off = off + torch.relu((shaft * to_right).sum(dim=1) + FINISH_LEFT)
+            total = total + (FINISH_WEIGHT * finish_share * off).sum()
             open_face = torch.relu(0.97 - torch.abs((normal * square).sum(dim=1)))
             total = total + 300.0 * (contact_share * open_face).sum()
             if self.stroke_type == "serve":
@@ -476,7 +508,7 @@ class Tracker:
         )
 
     def draw(self, folder):
-        size, moments = 200, np.linspace(-0.25, 0.25, 16)
+        size, moments = 200, np.concatenate([np.linspace(-0.25, 0.25, 9), np.linspace(0.30, 0.60, 7)])
         picks = [int(np.argmin(np.abs(self.times - moment))) for moment in moments]
         capture, images = cv2.VideoCapture(self.video), {}
         for index in range(self.frames[max(picks)] + 1):
