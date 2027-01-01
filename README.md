@@ -33,11 +33,13 @@ pelota-files/    this repository
 | the head data of `dump_heads.py` for `default` | `python tools/skin/make_body_details.py <default.npz>` | `assets/textures/players/skin/muscles_normal.png`, `body_marks.png`, `body_hairs.png` |
 | `sounds/umpire/` | kokoro TTS scripts | `assets/sounds/effects/umpire/` |
 | `sounds/commentary/commentary.txt` (what the TV commentators say) | `sounds/commentary/make_commentary.py` (Qwen3-TTS) | `assets/sounds/commentary/`, `scenes/match/commentary/commentary_library.tres` |
+| `sounds/coach/coach.txt` (what the coach of the tutorial says, in four languages) | `sounds/coach/make_coach.py` (Qwen3-TTS) | `assets/sounds/coach/<language>/` |
 | `sounds/ui/sources/` (button clicks of Kenney's UI SFX Set, CC0) | `sounds/ui/make_ui_sounds.py` | `assets/sounds/effects/ui/` |
-| `sounds/freesound/sources/` (CC0 recordings, named by their number on freesound.org) | `sounds/freesound/make_sounds.py` | `assets/sounds/effects/ball/`, `steps/` and `crowd/` |
+| `sounds/effects/sources/` (recordings from freesound.org, listed in `sounds/effects/SOURCES.md`) | `sounds/effects/make_sounds.py` | `assets/sounds/effects/strokes/`, `grunts/`, `ball/`, `steps/`, `crowd/` and `surroundings/` |
 | `crowd/crowd-*.blend` | export to FBX, then the game's `crowd_baker.gd` | `scenes/environments/crowd/characters/` |
 | the baked crowd, written out by the game's `crowd_refiner.gd` | `blender -b --python tools/blender/make_crowd_levels.py` (levels of detail, caps, sitting on the seat), then `crowd_refiner.gd` again | `scenes/environments/crowd/characters/` |
 | - | `python logos/make_tour_logos.py <pelota folder>` | `scenes/environments/us_open/tour_logos.png`, `scenes/environments/venues/*/boards.png` |
+| - | `python court/make_clay_marks.py` | `assets/textures/court/clay_marks.png` and `clay_marks_normal.png` |
 | - | `python court/props/make_towel_texture.py` | `assets/textures/props/us_open_towel.png`, `scenes/environments/venues/*/towel.png` |
 
 The Blender scripts need [MPFB](https://static.makehumancommunity.org/mpfb.html) with the MakeHuman
@@ -61,6 +63,14 @@ garments say where the skin is under them, for soaked cloth to stick to it. The 
 imports (`scenes/player/rig/body_capsule.gd`): the hips, the belly, the seat, the thighs and the arms. How big the seat of a
 player is stands in `PLAYER_SEATS` of `player_looks.py`. After a change to a garment run `make_player_kit.py`,
 `make_player_textures.py -- --kit` and `generate_players.py`, in this order.
+
+## Ball kids
+
+The ball kids are children's bodies of MPFB, the boys `kid_a` to `kid_c` and the girls `kid_d` to `kid_f`, made like the players
+by `generate_players.py`. Their age and size are in the presets (`age`: 0.19 is a child of ten, 0.5 a grown-up), their hair in
+`player_looks.py`. They have no athlete's build, and a skin and a face of their own (`make_kid_skin` and `make_kid_face` in
+`make_player_textures.py`), plain under the clothes. A ponytail is the `tail` of a hair style; it hangs on a chain of bones like the cloth's
+(`hang_tail` in `cloth_fit.py`), which the game swings.
 
 `archive/pelota-leftovers/` (not versioned) holds files moved out of the game's `assets/` that the
 game does not load.
@@ -161,6 +171,10 @@ voices that come with the model (not those of real commentators), and writes the
 A new player in the game needs step 2 for the name (without it the commentators do not say it). A name the model
 misreads is written as it sounds in `SPELLINGS`; delete its clips to speak it anew.
 
+The coach of the tutorial works the same way with `sounds/coach/make_coach.py` and its `coach.txt`. Every line is
+a file of its own, `assets/sounds/coach/<language>/<id>.ogg`: for other voices only replace the files. A line
+missing in a language is heard in English.
+
 ## Motion capture from video
 
 The player strokes (from `player/mocap/`, built into `g_*_built` in `player/player_djokovic.blend`) are captured from slow motion
@@ -247,7 +261,8 @@ with `one_handed_backhand` in their stroke style leave out the two-handed one.
 
 `DEFENCE_CAPTURES` are further running strokes for everyone, with the stop, the push-off and the way back of a player who stretched
 for the ball (`recovery_time` of their clips in the game). They are built into `player/defence_strokes.blend`, which also holds the
-footwork of players waiting for the ball in a rally (`STEPS`: `rally_steps`, `rally_shuffle`), and exported as the set `defence`:
+loops of players waiting for a serve (`WAITS`) or hopping in a rally (`HOPS`) and the coach's easy feed from the hand
+(`feed_forehand`; its marker `drop` in the game is where the hand lets go of the ball), and exported as the set `defence`:
 
     blender -b --factory-startup player/defence_strokes.blend --python tools/blender/build_player_animations.py -- --save [name ...]
     blender -b --python tools/blender/export_player_assets.py -- defence
@@ -276,6 +291,14 @@ they were captured, without another player's follow-through, like Medvedev's for
 one-handed ones like Federer's (`RACKET_REFERENCES`), as match footage is too blurred around contact; `OWN_RACKETS` lists strokes
 that keep the racket of their own video. The videos repeat frames: cut the unique ones into a 60 fps clip first,
 and give `gvhmr_to_npz.py` the rate at which the wrist of a groundstroke reaches about 8 to 10 m/s.
+
+The track covers the whole clip, from the first picture to `WINDOW` after contact: where the racket is not seen the tracker
+carries it on with the least turning of the wrist, and never rolls it over (`WRIST_TURN`, `FACE_TURN`, `WRIST_CALM`). An outline leaves open whether the racket leans toward the camera or
+away: compare the finish with the video. `khachanov_forehand` keeps the track from before this, the new one ends wrong. A track
+that ends in between makes the racket whip or stop where it goes over into another wrist.
+
+**Heads.** A camera behind the player does not see the face, and the capture lets the head flick around: `HEAD_STEADY` takes out
+every turn there and back that is shorter than half a second, and `HEAD_BACK` brings the eyes back to the net after contact.
 
 **Wrists.** A racket tracked in a blurred video turns over in the air or goes the wrong way around the body. So from
 the trophy position of a serve, and from the contact of a groundstroke, the wrist works as in the clearest video of the
@@ -327,7 +350,6 @@ arms from the capture; the legs stand or walk on by themselves. The handshake co
 [CMU motion capture database](http://mocap.cs.cmu.edu) (subject 18, trial 1), converted with `tools/mocap/bvh_to_npz.py`.
 `hang_head` is from the
 [100STYLE](https://doi.org/10.5281/zenodo.8127870) dataset (`Depressed_ID`; it must be credited, CC BY 4.0).
-`beaten_standing` and `beaten_running`, a player after an ace or a winner of the opponent, come out of the stance (`steps`, `rises`).
 The poses of the ball kids and `take_ball`, the server taking a ball out of the pocket, are not captured but keyed (`POSED`).
 
 GVHMR needs 6 GB: run nothing else that is large beside it.

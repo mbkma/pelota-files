@@ -41,6 +41,11 @@ SKINS = {
 EYES = ["brown", "brownlight", "blue", "lightblue", "green", "grey", "bluegreen"]
 # Eyes as muted as in photos, by the mean color of the iris
 NATURAL_IRISES = {"greyblue": (0.44, 0.50, 0.54), "hazel": (0.44, 0.33, 0.25)}
+## The trunk on the skins: left, right, top and bottom (shares of the picture, from its top left corner)
+KID_TRUNK = (0.10, 0.655, 0.20, 0.66)
+## The cheeks and the lips on the part of the skin the face is painted on (see FACE_RECT in skin.gdshader)
+KID_CHEEKS = ((0.63, 0.315), (0.63, 0.615))
+KID_LIPS = (0.70, 0.465)
 MASK_SIZE = 1024
 ## Width (m) of the trims along the garments' edges
 TRIM = 0.016
@@ -74,11 +79,46 @@ def copy_skins_and_eyes():
         directory = os.path.dirname(asset_file("skins", skin, skin + ".mhmat"))
         texture = next(f for f in os.listdir(directory) if f.endswith("_diffuse.png") or "diffuse" in f)
         shutil.copy(os.path.join(directory, texture), os.path.join(OUTPUT, "skin", tone + ".png"))
+    make_kid_skin()
+    make_kid_face()
     for eye in EYES:
         shutil.copy(asset_file("eyes", "materials", eye + "_eye.png"), os.path.join(OUTPUT, "eyes", eye + ".png"))
     natural_brown(os.path.join(OUTPUT, "eyes", "brown.png"))
     for eye, color in NATURAL_IRISES.items():
         natural_iris(eye, color)
+
+
+def make_kid_skin():
+    """The light skin for the ball kids, plain where their clothes are."""
+    image = bpy.data.images.load(os.path.join(OUTPUT, "skin", "light.png"))
+    width, height = image.size
+    pixels = numpy.array(image.pixels[:], dtype=numpy.float32).reshape(height, width, 4)
+    left, right, top, bottom = KID_TRUNK
+    y, x = numpy.mgrid[0:height, 0:width]
+    x, y = x / width, 1.0 - y / height
+    inside = numpy.minimum(numpy.minimum(x - left, right - x), numpy.minimum(y - top, bottom - y))
+    share = numpy.clip(inside / 0.03, 0.0, 1.0)[:, :, None]
+    plain = numpy.median(pixels[share[:, :, 0] > 0.9][:, :3], axis=0)
+    pixels[:, :, :3] += (plain - pixels[:, :, :3]) * share
+    bpy.data.images.remove(image)
+    save_png(os.path.join(OUTPUT, "skin", "kid.png"), pixels)
+
+
+def make_kid_face():
+    """The face of the ball kids, in place of one painted from photos (see PlayerAppearance.plain_face_texture): rosy
+    cheeks and paler lips, stored as half of how light they are against the skin."""
+    size = 256
+    y, x = numpy.mgrid[0:size, 0:size] / size
+    y = 1.0 - y
+    blush = sum(numpy.exp(-(((x - across) / 0.055) ** 2 + ((y - down) / 0.07) ** 2)) for across, down in KID_CHEEKS)
+    pixels = numpy.ones((size, size, 4))
+    pixels[:, :, :3] = (numpy.array((1.0, 0.72, 0.70)) * 0.5) ** (1.0 / 2.2)
+    pixels[:, :, 3] = numpy.clip(blush, 0.0, 1.0) * 0.55
+    across, down = KID_LIPS
+    lips = numpy.clip(1.6 - numpy.hypot((x - across) / 0.045, (y - down) / 0.065), 0.0, 1.0)
+    pixels[lips > 0.0, :3] = (numpy.array((1.12, 1.22, 1.18)) * 0.5) ** (1.0 / 2.2)
+    pixels[:, :, 3] = numpy.maximum(pixels[:, :, 3], lips)
+    save_png(os.path.join(OUTPUT, "faces", "plain", "kid.png"), pixels)
 
 
 def natural_iris(eye, color):
@@ -358,6 +398,16 @@ def segment_distance(s, a, b):
     return numpy.linalg.norm(points - (a + t[:, :, None] * axis), axis=2)
 
 
+def shirt_shoulders(s):
+    """1 on top of the shoulders and along the upper side of the sleeves: above a line that runs level over the chest and
+    then down the arms. By the place on the body, as the cloth faces another way in every wrinkle."""
+    shoulder, elbow = s.joints["l-shoulder"], s.joints["l-elbow"]
+    out = numpy.abs(s.x)
+    down = (elbow.z - shoulder.z) / (abs(elbow.x) - abs(shoulder.x))
+    arm = shoulder.z + numpy.maximum(out - abs(shoulder.x), 0.0) * down
+    return soft(s.z - arm + 0.045, 0.003)
+
+
 def shirt_sleeves(s):
     """1 on the sleeves: nearer an upper arm than the spine."""
     spine = numpy.minimum(segment_distance(s, "pelvis", "spine-1"), segment_distance(s, "spine-1", "neck"))
@@ -440,7 +490,7 @@ PATTERNS = {
         "pinstripes": lambda s: (lines(s.x, 0.022, 0.0016), s.near("collar", 0.008)),
         "heather": lambda s: (heather(s), shirt_trims(s)),
         "diagonals": lambda s: (numpy.maximum(lines(s.z + s.x * 1.6, 0.16, 0.004), lines(s.z - s.x * 2.2 + 0.03, 0.21, 0.004)), s.near("collar")),
-        "shoulders": lambda s: (soft(s.normal[:, :, 2] - 0.45, 0.10) * soft(s.z - (s.joints["l-shoulder"].z - 0.10), 0.01), s.near("collar", 0.010)),
+        "shoulders": lambda s: (shirt_shoulders(s), s.near("collar", 0.010)),
         "collar": lambda s: (s.zeros(), s.near("collar", 0.012)),
     },
     "shorts": {

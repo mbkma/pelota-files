@@ -200,13 +200,20 @@ class Hair:
         self.hairline = dict(HAIRLINE)
         self.hairline.update(style.get("hairline", {}))
         self.shape = Shape()
+        ## Where the tail of a ponytail runs, from the tie to its tip, and how far down it (0 to 1) each of its
+        ## vertices lies
+        self.tail_way, self.tail_shares = [], {}
 
     def build(self):
+        if "shaved" in self.style:
+            return None
         self._shell()
         for layer in self.style.get("locks", ()):
             self._locks(layer)
         if "bun" in self.style:
             self._bun(self.style["bun"])
+        if "tail" in self.style:
+            self._tail(self.style["tail"])
         if "hoop" in self.style:
             self._hoop(self.style["hoop"])
         return self.shape
@@ -227,7 +234,7 @@ class Hair:
         # Above the forehead the hairline is higher than the fade: all of it is under the hair.
         if start < self.style.get("fade", -90.0):
             density *= 0.30 + 0.70 * smoothstep(elevation, start, self.style["fade"])
-        return density
+        return density * self.style.get("shaved", 1.0)
 
     def thickness(self, azimuth, elevation):
         """How far (m) the shell stands off the scalp: the style's thickness on top and at the sides,
@@ -292,6 +299,8 @@ class Hair:
             "up": UP, "left": Vector((1.0, 0.0, 0.0)), "right": Vector((-1.0, 0.0, 0.0)),
             "crown": (point - crown).normalized(), "part": Vector((side, 0.0, 0.0)),
         }
+        if "tail" in self.style:
+            directions["tie"] = (self._tie() - point).normalized()
         # At the crown itself, where the directions part, all hair lies the same way
         whorl = 1.0 - smoothstep((point - crown).length, 0.015, 0.045)
         total = sum((directions[name] * weight for name, weight in comb.items()), Vector())
@@ -449,6 +458,62 @@ class Hair:
                 middle = center + normal * radius * (1.0 + loose * share) + axis * 0.004 * math.sin(share * 5.0)
                 rows.append((middle - axis * 0.006 * scale, middle + axis * 0.006 * scale, normal, 0.7 + 0.35 * rng.random()))
             self.shape.card(rows, rng.choice(self.style.get("strand", STRAIGHT)), rng.random(), rng)
+
+
+    def _tie(self):
+        """Where the hair of a ponytail is tied together."""
+        elevation = self.style["tail"]["elevation"]
+        return self.head.surface(180.0, elevation) + self.head.direction(180.0, elevation) * 0.016 * self.head.scale
+
+    def _tail(self, spec):
+        """The tail of a ponytail: strands falling from the tie in an arc, which the game swings (see cloth_fit.hang_tail)."""
+        rng, scale = self.random, self.head.scale
+        heading = (self.head.direction(180.0, spec["elevation"]) + UP * 0.15).normalized()
+        point, rings = self._tie(), 12
+        step = spec["length"] * scale / (rings - 1)
+        for _ in range(rings):
+            self.tail_way.append(point.copy())
+            heading = (heading - UP * spec.get("gravity", 0.42)).normalized()
+            point = point + heading * step
+        side = Vector((1.0, 0.0, 0.0))
+        for _ in range(spec.get("cards", 170)):
+            # Where in the round of the tail the strands lie, how long they are and how they wave
+            angle, out = rng.uniform(0.0, 6.283), math.sqrt(rng.random())
+            reach, phase = rng.uniform(0.72, 1.0), rng.uniform(0.0, 6.283)
+            rows, shares = [], []
+            for ring in range(rings):
+                share = reach * ring / (rings - 1)
+                place = share * (rings - 1)
+                index = min(int(place), rings - 2)
+                middle = self.tail_way[index].lerp(self.tail_way[index + 1], place - index)
+                along = (self.tail_way[index + 1] - self.tail_way[index]).normalized()
+                up = side.cross(along).normalized()
+                # Tight at the tie, full below it and thin at the tip
+                size = spec["size"] * scale * (0.34 + 0.66 * smoothstep(share, 0.0, 0.3)) * (1.0 - 0.72 * smoothstep(share, 0.45, 1.0))
+                normal = side * math.cos(angle) + up * math.sin(angle)
+                wave = spec.get("waves", 0.0) * 0.006 * math.sin(phase * 0.3 + share * 11.0) * scale * smoothstep(share, 0.05, 0.4)
+                middle = middle + normal * size * out + side * wave + up * wave * 0.5
+                across = along.cross(normal).normalized() * 0.0065 * scale
+                rows.append((middle - across, middle + across, normal, (0.62 + 0.38 * out) * rng.uniform(0.95, 1.05)))
+                shares += [share, share]
+            first = len(self.shape.vertices)
+            self.shape.card(rows, rng.choice(self.style.get("strand", STRAIGHT)), rng.random(), rng)
+            self.tail_shares.update({first + i: share for i, share in enumerate(shares)})
+        self._hair_tie(spec)
+
+    def _hair_tie(self, spec):
+        """The elastic around the root of the tail."""
+        along = (self.tail_way[1] - self.tail_way[0]).normalized()
+        side = Vector((1.0, 0.0, 0.0))
+        up, radius, thick = side.cross(along).normalized(), spec["size"] * 0.42 * self.head.scale, 0.0035 * self.head.scale
+        rows = []
+        for i in range(16):
+            out = side * math.cos(i * math.pi / 8.0) + up * math.sin(i * math.pi / 8.0)
+            middle = self.tail_way[0] + along * 0.003 + out * radius
+            rows.append([self.shape.add(middle + (out * math.cos(t) + along * math.sin(t)) * thick, (0.25, 1.0, 0.5), ((SOLID + 0.5) / STRAND_COLUMNS, 0.3))
+                for t in (k * math.pi / 4.0 for k in range(8))])
+        for a, b in zip(rows, rows[1:] + rows[:1]):
+            self.shape.bridge(a, b)
 
 
 # Headwear ------------------------------------------------------------------------------------------

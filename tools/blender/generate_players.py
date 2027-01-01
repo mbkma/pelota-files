@@ -258,6 +258,8 @@ def dress(name, rig, meshes):
     for slot, shape in shapes.items():
         if shape:
             baked[slot] = shape.to_object(slot, rig, "neck01" if slot == "Necklace" else "head")
+    if hair.tail_way:
+        cloth_fit.hang_tail(rig, baked["Hair"], hair.tail_way, hair.tail_shares)
     if "Collar" in baked:
         copy_weights(baked["Shirt"], baked["Collar"])
     paint_body(baked["Body"], head, beard, hair, under_shirt, under_shorts)

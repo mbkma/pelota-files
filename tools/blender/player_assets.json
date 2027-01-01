@@ -7,13 +7,6 @@
 			"output": "assets/models/animations/base/base_animations.glb",
 			"animations": [
 				"idle-loop",
-				"forehand_open",
-				"forehand_built",
-				"forehand_down_built",
-				"forehand_up_built",
-				"backhand_built",
-				"backhand_down_built",
-				"backhand_up_built",
 				"backhand_slice_built",
 				"backhand_slice_down_built",
 				"forehand_volley_built",
@@ -26,20 +19,9 @@
 				"forehand_drop_down_built",
 				"backhand_drop_built",
 				"backhand_drop_down_built",
-				"djokovic_forehand_closed_built",
-				"djokovic_forehand_closed_down_built",
-				"djokovic_forehand_closed_up_built",
-				"djokovic_backhand_closed_built",
-				"djokovic_backhand_closed_down_built",
-				"djokovic_backhand_closed_up_built",
 				"serve_built",
 				"idle_built",
 				"ready_built",
-				"return_sway_built",
-				"return_twirl_built",
-				"return_wide_built",
-				"return_tall_built",
-				"rally_hop_built",
 				"split_step_built",
 				"serve_bounce_built"
 			]
@@ -298,9 +280,6 @@
 				"djokovic_forehand_2_built",
 				"djokovic_forehand_2_up_built",
 				"djokovic_forehand_2_down_built",
-				"djokovic_backhand_2_built",
-				"djokovic_backhand_2_up_built",
-				"djokovic_backhand_2_down_built",
 				"djokovic_serve_2_built",
 				"djokovic_serve_2_bounce_built",
 				"tiafoe_forehand_2_built",
@@ -395,9 +374,7 @@
 				"kneel_built",
 				"stand_by_built",
 				"pick_up_built",
-				"take_ball_built",
-				"beaten_standing_built",
-				"beaten_running_built"
+				"take_ball_built"
 			]
 		},
 		"stroke_versions_2": {
@@ -434,10 +411,7 @@
 			"animations": [
 				"running_forehand_built",
 				"running_forehand_down_built",
-				"running_forehand_up_built",
-				"running_backhand_built",
-				"running_backhand_down_built",
-				"running_backhand_up_built"
+				"running_forehand_up_built"
 			]
 		},
 		"mensik": {
@@ -664,7 +638,10 @@
 				"deminaur_forehand_3_up_built",
 				"jodar_forehand_2_built",
 				"jodar_forehand_2_down_built",
-				"jodar_forehand_2_up_built"
+				"jodar_forehand_2_up_built",
+				"djokovic_forehand_4_built",
+				"djokovic_forehand_4_down_built",
+				"djokovic_forehand_5_built"
 			]
 		},
 		"complete_2": {
@@ -900,8 +877,11 @@
 			"prefix": "g_",
 			"output": "assets/models/animations/strokes/defence_strokes.glb",
 			"animations": [
-				"rally_steps_built",
-				"rally_shuffle_built",
+				"return_sway_built",
+				"return_twirl_built",
+				"return_wide_built",
+				"return_tall_built",
+				"rally_hop_built",
 				"running_forehand_2_built",
 				"running_forehand_2_down_built",
 				"running_forehand_2_up_built",
@@ -913,7 +893,8 @@
 				"running_forehand_4_up_built",
 				"running_backhand_2_built",
 				"running_backhand_2_down_built",
-				"running_backhand_2_up_built"
+				"running_backhand_2_up_built",
+				"feed_forehand_built"
 			]
 		}
 	}

@@ -21,6 +21,8 @@ from mathutils.kdtree import KDTree
 SHIRT = {"part": "shirt", "chains": 6, "joints": (0.24, 0.16, 0.08, 0.0), "fade": 0.06, "begins_over": 0.15}
 SHORTS = {"part": "shorts", "chains": 8, "joints": (0.12, 0.06, 0.0), "fade": 0.05, "begins_over": 0.05}
 SLEEVE = {"part": "sleeve", "chains": 5, "joints": (0.08, 0.0), "fade": 0.04, "begins_over": 0.04}
+## Joints of the chain a ponytail swings on
+TAIL_JOINTS = 4
 ## The bones the chains hang from
 HIPS, RIBS, THIGH, SHIN, SHOULDER, ELBOW = "root", "spine03", "upperleg01.", "lowerleg01.", "upperarm01.", "lowerarm01."
 ## The chains of the shirt hang from these, from the middle of the front to that of the back: leaning forward the front
@@ -252,6 +254,31 @@ def add_bones(rig, chains):
             bone.use_connect = False
             parent = bone
     bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def hang_tail(rig, hair, way, shares):
+    """Gives the tail of a ponytail, which runs along `way`, a chain of bones to swing on, named as the cloth's are: the
+    vertices of `hair` in `shares` move with it, each lying that far (0 to 1) down the tail."""
+    joints = [way[round(i * (len(way) - 1) / (TAIL_JOINTS - 1))] for i in range(TAIL_JOINTS)]
+    names = ["cloth_tail_0_%d.L" % joint for joint in range(TAIL_JOINTS)]
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    parent = rig.data.edit_bones["head"]
+    for joint, name in enumerate(names):
+        bone = rig.data.edit_bones.new(name)
+        bone.head = joints[joint]
+        bone.tail = joints[joint + 1] if joint + 1 < TAIL_JOINTS else joints[joint] + (joints[joint] - joints[joint - 1]) * 0.3
+        bone.parent, bone.use_connect = parent, False
+        parent = bone
+    bpy.ops.object.mode_set(mode="OBJECT")
+    groups = [hair.vertex_groups["head"]] + [hair.vertex_groups.new(name=name) for name in names[:-1]]
+    for vertex, share in shares.items():
+        # A bone turns what lies below its joint: smoothly from one to the next
+        place = min(share * (TAIL_JOINTS - 1) + 0.5, TAIL_JOINTS - 1.0)
+        low = min(int(place), TAIL_JOINTS - 2)
+        groups[0].remove([vertex])
+        groups[low].add([vertex], 1.0 - (place - low), "ADD")
+        groups[low + 1].add([vertex], place - low, "ADD")
 
 
 def _skin_weights(rig, skin):

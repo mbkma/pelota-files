@@ -1,0 +1,325 @@
+# What the coach of the tutorial says (see make_coach.py), in the languages of the game. He never
+# names a button: the picture on the screen shows the one of the player's device.
+
+== welcome
+en: Hi, and welcome to the court! I'm your coach. Give me a few minutes, and I'll show you everything you need to play good tennis.
+de: Hallo und willkommen auf dem Platz! Ich bin dein Trainer. Gib mir ein paar Minuten, und ich zeige dir alles, was du für gutes Tennis brauchst.
+es: ¡Hola, y bienvenido a la pista! Soy tu entrenador. Dame unos minutos y te enseño todo lo que necesitas para jugar bien al tenis.
+fr: Salut, et bienvenue sur le court ! Je suis ton entraîneur. Donne-moi quelques minutes, et je te montre tout ce qu'il faut pour bien jouer au tennis.
+
+== move
+en: Let's start with your feet. Good shots begin with good footwork. Run to the marks on the court, one after the other.
+de: Fangen wir mit den Füßen an. Gute Schläge beginnen mit guter Beinarbeit. Lauf zu den Markierungen auf dem Platz, eine nach der anderen.
+es: Empecemos por los pies. Los buenos golpes nacen de un buen juego de pies. Corre a las marcas de la pista, una tras otra.
+fr: Commençons par les pieds. Les bons coups viennent d'un bon jeu de jambes. Cours vers les marques sur le court, l'une après l'autre.
+
+== move_done
+en: Nice, you're quick! Always try to be there early. If you're standing still when you hit, the ball goes where you want it.
+de: Stark, du bist schnell! Sei immer möglichst früh da. Wenn du beim Schlag ruhig stehst, fliegt der Ball dahin, wo du ihn haben willst.
+es: ¡Muy bien, eres rápido! Intenta llegar siempre pronto. Si estás quieto al golpear, la bola va adonde tú quieres.
+fr: Bravo, tu es rapide ! Essaie toujours d'arriver tôt. Si tu es bien en place quand tu frappes, la balle va où tu veux.
+
+== first_hold
+en: Now let's hit some balls. I'll feed you from my basket. Press the button while the ball is on its way, and the racket goes back. Let go when the racket comes forward.
+de: Jetzt schlagen wir ein paar Bälle. Ich spiele sie dir aus meinem Korb zu. Drück die Taste, während der Ball unterwegs ist, dann geht der Schläger zurück. Lass los, wenn der Schläger nach vorne kommt.
+es: Ahora vamos a pegarle a la bola. Te las lanzo desde mi cesta. Pulsa el botón mientras la bola viene hacia ti y la raqueta va hacia atrás. Suelta cuando la raqueta va hacia delante.
+fr: Maintenant, on frappe quelques balles. Je te les envoie depuis mon panier. Appuie sur le bouton pendant que la balle arrive, et la raquette part en arrière. Relâche quand la raquette vient vers l'avant.
+
+== aim
+en: Good! Now you decide where the ball goes. Choose your shot, and push to the side you want to play to. Try to hit the mat.
+de: Gut! Jetzt bestimmst du, wohin der Ball fliegt. Wähle deinen Schlag und drücke in die Richtung, in die du spielen willst. Versuch, die Matte zu treffen.
+es: ¡Bien! Ahora tú decides adónde va la bola. Elige tu golpe y empuja hacia el lado al que quieres jugar. Intenta darle a la alfombra.
+fr: Bien ! Maintenant, c'est toi qui décides où va la balle. Choisis ton coup, et pousse du côté où tu veux jouer. Essaie de toucher le tapis.
+
+== good_shot_timing
+en: So, what makes a good shot? Three things count. Hit it at the right moment. Be in position. And don't try more than the ball allows.
+de: Was macht also einen guten Schlag aus? Drei Dinge zählen. Triff den richtigen Moment. Steh richtig zum Ball. Und versuch nicht mehr, als der Ball zulässt.
+es: Entonces, ¿qué hace bueno un golpe? Cuentan tres cosas. Golpea en el momento justo. Colócate bien. Y no intentes más de lo que la bola permite.
+fr: Alors, qu'est-ce qui fait un bon coup ? Trois choses comptent. Frappe au bon moment. Sois bien placé. Et n'en fais pas plus que ce que la balle permet.
+
+== bad_shot_timing
+en: And a bad shot? You hit it too early or too late, you hit it on the run, or you go for too much off a difficult ball. Then it flies out, or it ends up in the net.
+de: Und ein schlechter Schlag? Den triffst du zu früh oder zu spät, du triffst ihn im Laufen, oder du willst bei einem schwierigen Ball zu viel. Dann fliegt er ins Aus oder landet im Netz.
+es: ¿Y un mal golpe? Le das demasiado pronto o demasiado tarde, lo das a la carrera, o buscas demasiado con una bola difícil. Entonces se va fuera o acaba en la red.
+fr: Et un mauvais coup ? Tu le frappes trop tôt ou trop tard, en pleine course, ou tu en veux trop sur une balle difficile. Alors il sort, ou il finit dans le filet.
+
+== timing
+en: First, the timing. Let go just before the racket meets the ball. Too early, and you pull the ball across your body. Too late, and it slides off to the other side.
+de: Erstens: das Timing. Lass los, kurz bevor der Schläger den Ball trifft. Zu früh, und du ziehst den Ball quer vor den Körper. Zu spät, und er rutscht zur anderen Seite weg.
+es: Primero, el momento. Suelta justo antes de que la raqueta toque la bola. Demasiado pronto, y la cruzas. Demasiado tarde, y se te va al otro lado.
+fr: D'abord, le timing. Relâche juste avant que la raquette touche la balle. Trop tôt, et tu la croises. Trop tard, et elle part de l'autre côté.
+
+== position
+en: Second, your position. This ball goes out wide. Push to that side right away. Then let go, and choose your shot. If you get there in time, you can hit from a firm stand.
+de: Zweitens: deine Position. Dieser Ball geht weit nach außen. Drücke sofort in diese Richtung. Dann lass los und wähle deinen Schlag. Wenn du rechtzeitig da bist, schlägst du aus einem festen Stand.
+es: Segundo, tu posición. Esta bola va muy abierta. Empuja enseguida hacia ese lado. Después suelta y elige tu golpe. Si llegas a tiempo, golpeas bien plantado.
+fr: Ensuite, ta position. Cette balle part loin sur le côté. Pousse tout de suite de ce côté. Puis relâche, et choisis ton coup. Si tu arrives à temps, tu frappes bien en appui.
+
+== safe_aim
+en: Third, play the percentages. Cross court, the net is lower and the court is longer. So send the ball back across the court, onto the mat. Going for the line is much harder.
+de: Drittens: Spiel auf Sicherheit. Cross ist das Netz niedriger und der Platz länger. Schick den Ball also quer über den Platz zurück, auf die Matte. An der Linie entlang ist es viel schwieriger.
+es: Tercero, juega sobre seguro. En cruzado, la red es más baja y la pista más larga. Así que devuelve la bola cruzada, a la alfombra. Buscar la línea es mucho más difícil.
+fr: Enfin, joue la sécurité. En croisé, le filet est plus bas et le court plus long. Renvoie donc la balle en diagonale, sur le tapis. Jouer le long de la ligne est bien plus difficile.
+
+== types
+en: No two balls are the same. If you can read the ball, you know what to do with it. Just watch for now. The white trail shows you how the ball flies.
+de: Kein Ball ist wie der andere. Wenn du den Ball lesen kannst, weißt du, was du mit ihm machen musst. Schau erst mal nur zu. Die weiße Spur zeigt dir, wie der Ball fliegt.
+es: No hay dos bolas iguales. Si sabes leer la bola, sabes qué hacer con ella. De momento solo mira. La estela blanca te muestra cómo vuela.
+fr: Aucune balle ne ressemble à une autre. Si tu sais lire la balle, tu sais quoi en faire. Pour l'instant, regarde. La traînée blanche te montre sa trajectoire.
+
+== rally_ball
+en: This is a normal rally ball. It has a bit of topspin, flies safely over the net and bounces up to your hips.
+de: Das ist ein normaler Ball, wie er im Ballwechsel kommt. Er hat etwas Topspin, fliegt sicher übers Netz und springt bis zur Hüfte hoch.
+es: Esta es una bola normal de peloteo. Lleva un poco de efecto liftado, pasa segura por encima de la red y bota hasta la cadera.
+fr: Voici une balle d'échange normale. Elle a un peu de lift, passe tranquillement au-dessus du filet et rebondit à hauteur de hanche.
+
+== high_ball
+en: This one is high, with a lot of topspin. It flies in a big arc, dives down, and after the bounce it jumps up high.
+de: Der hier ist hoch und hat viel Topspin. Er fliegt in einem großen Bogen, fällt steil herunter und springt nach dem Aufprall hoch ab.
+es: Esta es alta y con mucho liftado. Hace un arco grande, cae de golpe y después del bote salta muy alto.
+fr: Celle-ci est haute, avec beaucoup de lift. Elle fait un grand arc, plonge, et après le rebond elle saute très haut.
+
+== high_answer
+en: Don't let it push you around. Step in and take it early, before it climbs over your shoulders.
+de: Lass dich davon nicht nach hinten drängen. Geh nach vorne und nimm ihn früh, bevor er dir über die Schultern steigt.
+es: No dejes que te eche hacia atrás. Da un paso adelante y tómala pronto, antes de que suba por encima de tus hombros.
+fr: Ne te laisse pas repousser. Avance et prends-la tôt, avant qu'elle monte au-dessus de tes épaules.
+
+== low_ball
+en: Now a slice. It has backspin, so it floats low over the net, and after the bounce it stays down.
+de: Jetzt ein Slice. Er hat Rückwärtsdrall, schwebt flach übers Netz und bleibt nach dem Aufprall unten.
+es: Ahora un cortado. Lleva efecto hacia atrás, flota baja sobre la red y después del bote se queda abajo.
+fr: Maintenant, un slice. La balle a un effet rétro, elle flotte bas au-dessus du filet, et après le rebond elle reste basse.
+
+== low_answer
+en: You can't attack a ball that low. Get under it, and play a slice back.
+de: So einen tiefen Ball kannst du nicht angreifen. Geh unter den Ball und spiel selbst einen Slice zurück.
+es: Una bola tan baja no se puede atacar. Métete debajo y devuélvela también cortada.
+fr: Une balle aussi basse, tu ne peux pas l'attaquer. Passe dessous, et renvoie un slice.
+
+== deep_ball
+en: This ball is deep. It lands close to the baseline and takes away your time.
+de: Dieser Ball ist lang. Er landet kurz vor der Grundlinie und nimmt dir die Zeit.
+es: Esta bola es profunda. Cae cerca de la línea de fondo y te quita tiempo.
+fr: Cette balle est longue. Elle tombe près de la ligne de fond et te prend du temps.
+
+== deep_answer
+en: Stay calm, take a step back, and play it high and heavy over the net. That gives you your time back.
+de: Bleib ruhig, geh einen Schritt zurück und spiel ihn hoch und mit viel Topspin übers Netz. So gewinnst du wieder Zeit.
+es: Tranquilo, da un paso atrás y juégala alta y pesada por encima de la red. Así recuperas tu tiempo.
+fr: Reste calme, recule d'un pas, et joue haut et lourd au-dessus du filet. Comme ça, tu retrouves du temps.
+
+== fast_ball
+en: This is a penetrating ball. It's fast and flat, and it shoots right through the court.
+de: Das ist ein druckvoller Ball. Er ist schnell und flach und schießt richtig durch den Platz.
+es: Esta es una bola penetrante. Es rápida y plana, y atraviesa la pista como un tiro.
+fr: Voici une balle pénétrante. Elle est rapide et tendue, et elle file à travers le court.
+
+== fast_answer
+en: Here you have to decide early. Don't try too much. Use the speed of the ball, and just play it back.
+de: Hier musst du dich früh entscheiden. Nimm dir nicht zu viel vor. Nutze das Tempo des Balls und spiel ihn einfach zurück.
+es: Aquí tienes que decidir pronto. No busques demasiado. Aprovecha la velocidad de la bola y devuélvela sin más.
+fr: Là, tu dois te décider tôt. N'en fais pas trop. Sers-toi de la vitesse de la balle, et renvoie-la simplement.
+
+== soft_ball
+en: And this is a soft, short ball. It's slow, it sits up in the middle of the court, and it's a present!
+de: Und das ist ein weicher, kurzer Ball. Er ist langsam, steht mitten im Feld in der Luft, und er ist ein Geschenk!
+es: Y esta es una bola blanda y corta. Es lenta, se queda flotando en mitad de la pista, ¡y es un regalo!
+fr: Et voici une balle molle et courte. Elle est lente, elle reste en l'air au milieu du court, et c'est un cadeau !
+
+== soft_answer
+en: So take it! Step into the court and attack.
+de: Also nimm es an! Geh ins Feld hinein und greif an.
+es: ¡Así que aprovéchala! Métete en la pista y ataca.
+fr: Alors profites-en ! Avance dans le court et attaque.
+
+== own_shots
+en: Now you know what can come at you. And you can play all of these balls yourself! First, play high and heavy. It's your safest shot, and it pushes your opponent back.
+de: Jetzt weißt du, was alles auf dich zukommt. Und du kannst all diese Bälle auch selbst spielen! Zuerst hoch und mit viel Topspin. Das ist dein sicherster Schlag, und er drängt den Gegner nach hinten.
+es: Ya sabes lo que te puede llegar. ¡Y tú también puedes jugar todas estas bolas! Primero, alta y pesada. Es tu golpe más seguro y echa atrás a tu rival.
+fr: Maintenant, tu sais ce qui peut t'arriver. Et toi aussi, tu peux jouer toutes ces balles ! D'abord, haut et lourd. C'est ton coup le plus sûr, et il repousse ton adversaire.
+
+== own_pace
+en: Next, the pace. The longer you hold, the harder you hit. That's risky, so save your hardest shot for a ball that sits up.
+de: Als Nächstes das Tempo. Je länger du hältst, desto härter schlägst du. Das ist riskant, also heb dir deinen härtesten Schlag für einen Ball auf, der hoch liegen bleibt.
+es: Ahora, la velocidad. Cuanto más mantienes, más fuerte golpeas. Es arriesgado, así que guarda tu golpe más fuerte para una bola que se quede alta.
+fr: Ensuite, la vitesse. Plus tu maintiens, plus tu frappes fort. C'est risqué, alors garde ta frappe la plus forte pour une balle qui reste haute.
+
+== own_slice
+en: Now your own slice. It stays low, and while it floats over the net, you have time to get back into position.
+de: Jetzt dein eigener Slice. Er bleibt flach, und während er übers Netz schwebt, hast du Zeit, wieder in Position zu kommen.
+es: Ahora tu propio cortado. Se queda bajo, y mientras flota sobre la red tienes tiempo de volver a tu sitio.
+fr: Maintenant, ton propre slice. Il reste bas, et pendant qu'il flotte au-dessus du filet, tu as le temps de te replacer.
+
+== own_drop
+en: If your opponent stands far behind the baseline, play a drop shot. It falls down just behind the net.
+de: Steht dein Gegner weit hinter der Grundlinie, dann spiel einen Stoppball. Er fällt kurz hinter dem Netz herunter.
+es: Si tu rival está muy por detrás de la línea de fondo, juega una dejada. Cae justo detrás de la red.
+fr: Si ton adversaire est loin derrière sa ligne de fond, joue une amortie. Elle retombe juste derrière le filet.
+
+== own_lob
+en: Now I'm standing at the net. I'd reach almost everything from here. So play a lob, high over my head.
+de: Jetzt stehe ich am Netz. Von hier aus komme ich an fast alles heran. Also spiel einen Lob, hoch über meinen Kopf.
+es: Ahora estoy en la red. Desde aquí llego a casi todo. Así que juega un globo, alto por encima de mi cabeza.
+fr: Maintenant, je suis au filet. D'ici, j'atteins presque tout. Alors joue un lob, bien haut au-dessus de ma tête.
+
+== serve_press
+en: Time for your serve. Hold the button and aim. The longer you hold, the faster the serve. Let go, and the ball goes up. Press again when the racket meets it.
+de: Zeit für deinen Aufschlag. Halte die Taste und ziele. Je länger du hältst, desto schneller wird er. Lass los, dann geht der Ball hoch. Drück noch einmal, wenn der Schläger ihn trifft.
+es: Hora de tu saque. Mantén el botón y apunta. Cuanto más mantienes, más rápido es el saque. Suelta, y la bola sube. Vuelve a pulsar cuando la raqueta la toca.
+fr: C'est l'heure de ton service. Maintiens le bouton et vise. Plus tu maintiens, plus il est rapide. Relâche, et la balle monte. Appuie de nouveau quand la raquette la touche.
+
+== serve_good
+en: What makes a good serve? It lands close to one of the lines, so your opponent has to stretch. A bad serve goes into the middle of the box, where it's easy to hit. But don't overdo it, or the ball goes out.
+de: Was macht einen guten Aufschlag aus? Er landet nah an einer der Linien, sodass dein Gegner sich strecken muss. Ein schlechter Aufschlag geht in die Mitte des Feldes, wo er leicht zu treffen ist. Aber übertreib es nicht, sonst geht der Ball ins Aus.
+es: ¿Qué hace bueno un saque? Cae cerca de una de las líneas, y tu rival tiene que estirarse. Un mal saque va al centro del cuadro, donde es fácil de devolver. Pero no te pases, o la bola se irá fuera.
+fr: Qu'est-ce qu'un bon service ? Il tombe près d'une des lignes, et ton adversaire doit s'étirer. Un mauvais service arrive au milieu du carré, où il est facile à renvoyer. Mais n'exagère pas, sinon la balle sort.
+
+== serve_slice
+en: Now the slice serve. It curves to the side and stays low. That's how you pull your opponent off the court.
+de: Jetzt der Slice-Aufschlag. Er fliegt eine Kurve zur Seite und bleibt flach. So treibst du deinen Gegner aus dem Platz.
+es: Ahora el saque cortado. Hace una curva hacia un lado y bota bajo. Así sacas a tu rival de la pista.
+fr: Maintenant, le service slicé. Il tourne sur le côté et reste bas. C'est comme ça que tu sors ton adversaire du court.
+
+== serve_kick
+en: This is the kick serve. It flies high over the net, dives down into the box, and then jumps up at your opponent's shoulder.
+de: Das ist der Kick-Aufschlag. Er fliegt hoch über das Netz, taucht ins Feld hinunter und springt dann deinem Gegner bis an die Schulter.
+es: Este es el saque liftado. Pasa alto por encima de la red, cae de golpe en el cuadro y luego salta hasta el hombro de tu rival.
+fr: Voici le service kické. Il passe haut au-dessus du filet, plonge dans le carré, puis rebondit jusqu'à l'épaule de ton adversaire.
+
+== serve_power
+en: You always have two serves. So with the first one, you can go for it! It gets faster, but it also misses more often.
+de: Du hast immer zwei Aufschläge. Beim ersten kannst du also voll draufgehen! Er wird schneller, geht aber auch öfter daneben.
+es: Siempre tienes dos saques. Así que con el primero puedes ir a por todas. Va más rápido, pero también falla más a menudo.
+fr: Tu as toujours deux services. Alors au premier, tu peux y aller à fond ! Il est plus rapide, mais il rate aussi plus souvent.
+
+== serve_second
+en: If you miss the second serve, you lose the point. So play it safe, with lots of spin and high over the net. It's slower, but it almost always goes in.
+de: Wenn der zweite Aufschlag danebengeht, verlierst du den Punkt. Spiel ihn also sicher, mit viel Drall und hoch über das Netz. Er ist langsamer, aber er kommt fast immer.
+es: Si fallas el segundo saque, pierdes el punto. Así que juégalo seguro, con mucho efecto y alto sobre la red. Es más lento, pero entra casi siempre.
+fr: Si tu rates le deuxième service, tu perds le point. Alors joue-le en sécurité, avec beaucoup d'effet et haut au-dessus du filet. Il est plus lent, mais il passe presque toujours.
+
+== volley
+en: Come up to the net! Here you hit the ball before it bounces. That's a volley, and it gives your opponent no time at all.
+de: Komm nach vorne ans Netz! Hier schlägst du den Ball, bevor er aufspringt. Das ist ein Volley, und er lässt dem Gegner überhaupt keine Zeit.
+es: ¡Sube a la red! Aquí golpeas la bola antes de que bote. Eso es una volea, y no le deja nada de tiempo a tu rival.
+fr: Monte au filet ! Ici, tu frappes la balle avant le rebond. C'est une volée, et elle ne laisse aucun temps à ton adversaire.
+
+== drop_volley
+en: Now with feeling. Tap the drop shot just before you hit, and the ball dies right behind the net. Get the timing wrong, and it sits up for your opponent.
+de: Und jetzt mit Gefühl. Tippe den Stoppball kurz vor dem Treffen an, dann stirbt der Ball direkt hinter dem Netz. Stimmt das Timing nicht, steigt er hoch und dein Gegner freut sich.
+es: Ahora con tacto. Toca la dejada justo antes de golpear y la bola muere detrás de la red. Si fallas el momento, se levanta para tu rival.
+fr: Et maintenant, en douceur. Touche l'amortie juste avant la frappe, et la balle meurt juste derrière le filet. Si le moment est mauvais, elle monte pour ton adversaire.
+
+== smash
+en: And if a ball comes high over the net, hit it out of the air, as hard as you can. That's a smash!
+de: Und wenn ein Ball hoch übers Netz kommt, dann schlag ihn direkt aus der Luft, so fest du kannst. Das ist ein Schmetterball!
+es: Y si te llega una bola alta en la red, golpéala en el aire, tan fuerte como puedas. ¡Eso es un remate!
+fr: Et si une balle arrive bien haute au filet, frappe-la en l'air, aussi fort que tu peux. Ça, c'est un smash !
+
+== rally
+en: Now let's put it all together and play a real rally. Read the ball, choose your shot, and keep it in the court.
+de: Jetzt kommt alles zusammen, und wir spielen einen richtigen Ballwechsel. Lies den Ball, wähle deinen Schlag und halte ihn im Feld.
+es: Ahora lo juntamos todo y jugamos un peloteo de verdad. Lee la bola, elige tu golpe y mantenla en la pista.
+fr: Maintenant, on met tout ensemble et on joue un vrai échange. Lis la balle, choisis ton coup, et garde-la dans le court.
+
+== farewell
+en: That was great! Now you know everything you need. Enjoy your first match, and come back whenever you want to practise.
+de: Das war super! Jetzt weißt du alles, was du brauchst. Viel Spaß bei deinem ersten Match, und komm wieder, wann immer du üben willst.
+es: ¡Ha sido genial! Ya sabes todo lo que necesitas. Disfruta de tu primer partido, y vuelve cuando quieras practicar.
+fr: C'était super ! Maintenant, tu sais tout ce qu'il te faut. Profite bien de ton premier match, et reviens quand tu veux t'entraîner.
+
+== praise_1
+en: Good shot, well done!
+de: Guter Schlag, sehr schön!
+es: ¡Buen golpe, muy bien!
+fr: Joli coup, bien joué !
+
+== praise_2
+en: Yes, that's exactly it!
+de: Ja, genau so!
+es: ¡Sí, exactamente así!
+fr: Oui, c'est exactement ça !
+
+== praise_3
+en: Beautiful, keep it going!
+de: Wunderbar, weiter so!
+es: ¡Precioso, sigue así!
+fr: Magnifique, continue comme ça !
+
+== praise_4
+en: Great, that was a clean hit!
+de: Klasse, den hast du sauber getroffen!
+es: ¡Genial, la has pegado limpia!
+fr: Super, tu l'as bien touchée !
+
+== again_1
+en: Not quite. Let's try it again.
+de: Noch nicht ganz. Versuchen wir es noch mal.
+es: Casi. Vamos a intentarlo otra vez.
+fr: Pas tout à fait. On réessaie.
+
+== again_2
+en: No problem. Here comes the next one.
+de: Kein Problem. Hier kommt der nächste.
+es: No pasa nada. Ahí va la siguiente.
+fr: Pas de problème. Voilà la suivante.
+
+== too_late
+en: Choose your shot a little earlier, while the ball is still on its way to you.
+de: Wähle deinen Schlag etwas früher, solange der Ball noch zu dir unterwegs ist.
+es: Elige tu golpe un poco antes, mientras la bola todavía viene hacia ti.
+fr: Choisis ton coup un peu plus tôt, pendant que la balle arrive encore vers toi.
+
+== released_early
+en: You let go too early there. Wait until the racket comes forward.
+de: Da hast du zu früh losgelassen. Warte, bis der Schläger nach vorne kommt.
+es: Has soltado demasiado pronto. Espera a que la raqueta vaya hacia delante.
+fr: Tu as relâché trop tôt. Attends que la raquette vienne vers l'avant.
+== released_late
+en: That was too late. Let go a little sooner.
+de: Das war zu spät. Lass ein bisschen früher los.
+es: Ha sido demasiado tarde. Suelta un poco antes.
+fr: C'était trop tard. Relâche un peu plus tôt.
+
+== wrong_shot
+en: That was a different shot. Have another look at the picture at the top right.
+de: Das war ein anderer Schlag. Schau dir noch mal das Bild oben rechts an.
+es: Ese era otro golpe. Mira otra vez la imagen de arriba a la derecha.
+fr: C'était un autre coup. Regarde encore l'image en haut à droite.
+
+== on_the_run
+en: You hit that one on the run. Push to the side as soon as you see where the ball is going.
+de: Den hast du im Laufen geschlagen. Drücke zur Seite, sobald du siehst, wohin der Ball geht.
+es: Esa la has golpeado a la carrera. Empuja hacia el lado en cuanto veas adónde va la bola.
+fr: Celle-là, tu l'as frappée en pleine course. Pousse sur le côté dès que tu vois où va la balle.
+
+== too_much
+en: That was too much for this ball. Play it a bit safer, and wait for an easier one.
+de: Das war zu viel für diesen Ball. Spiel ihn etwas sicherer, und warte auf einen leichteren.
+es: Eso era demasiado para esta bola. Juégala un poco más segura, y espera una más fácil.
+fr: C'était trop pour cette balle. Joue-la un peu plus en sécurité, et attends-en une plus facile.
+
+== changed_direction
+en: You changed the direction of the ball there. That's harder. Cross court is safer.
+de: Da hast du die Richtung des Balls geändert. Das ist schwieriger. Cross ist sicherer.
+es: Ahí has cambiado la dirección de la bola. Eso es más difícil. Cruzado es más seguro.
+fr: Là, tu as changé la direction de la balle. C'est plus difficile. En croisé, c'est plus sûr.
+
+== serve_net
+en: Into the net. The harder you go for it, the more often that happens. Try again.
+de: Ins Netz. Je mehr du riskierst, desto öfter passiert das. Versuch's noch mal.
+es: A la red. Cuanto más arriesgas, más a menudo pasa. Inténtalo otra vez.
+fr: Dans le filet. Plus tu prends de risques, plus ça arrive. Essaie encore.
+
+== serve_out
+en: Just out. Aim a little further away from the line.
+de: Knapp aus. Ziele ein bisschen weiter weg von der Linie.
+es: Fuera por poco. Apunta un poco más lejos de la línea.
+fr: Juste dehors. Vise un peu plus loin de la ligne.
+
+== serve_middle
+en: It's in, but right in the middle. Aim closer to a line.
+de: Der ist drin, aber genau in der Mitte. Ziele näher an eine Linie.
+es: Ha entrado, pero justo en el centro. Apunta más cerca de una línea.
+fr: Elle est bonne, mais en plein milieu. Vise plus près d'une ligne.

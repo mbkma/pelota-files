@@ -24,6 +24,8 @@
 #   hoop         a thin band over the top of the head that holds the hair back: its elevation above the forehead,
 #                width and height above the hair (m), where its ends are (degrees above the ears) and its shade
 #   bun          hair tied at the back: its elevation, size (m) and cards
+#   tail         a ponytail: the elevation it is tied at, its length and thickness (m), gravity, waves and cards;
+#                "tie" in a comb is the direction to where it is tied
 #   locks        layers of locks: how many (count, spacing in m), from where (azimuth, elevation), how long and
 #                wide (m), lift (0 lying to 1 standing), mess (degrees), gravity, curl, hug (0 to 1, pulled to the
 #                head), clearance (m, above the hair underneath), waves and wave_size (m), cards per lock, gather
@@ -49,6 +51,8 @@ SHORT_SIDES = {"count": 230, "spacing": 0.0075, "azimuth": (48, 180), "elevation
 NECK_WAVES = {"count": 110, "spacing": 0.010, "azimuth": (88, 180), "elevation": (-38, 25), "width": 0.020, "comb": {"down": 1.0, "back": 0.35}, "lift": 0.10, "mess": 10, "gravity": 0.6, "clearance": 0.002, "frizz": 0.003}
 
 HAIR_STYLES = {
+    # No hair at all, only its shadow on the scalp
+    "shaved": {"shaved": 0.22},
     # Shaved to a few millimeters
     "buzz": {"top": 0.0022, "sides": 0.0012, "strands": 60, "strand_depth": 0.2, "edge": 4.0, "root": 0.8},
     # Short on top over faded sides, brushed forward
@@ -163,6 +167,15 @@ HAIR_STYLES = {
             {**NECK_WAVES, "count": 60, "length": 0.050, "waves": 1.2, "wave_size": 0.006, "rings": 8},
         ],
     },
+    # Long, pulled back into a ponytail
+    "ponytail": {
+        "top": 0.008, "sides": 0.005, "comb": {"tie": 1.0}, "edge": 16.0, "root": 0.8, "strand_depth": 0.45,
+        "hairline": {0: 35, 20: 36, 38: 35, 52: 28, 62: 15},
+        "tail": {"elevation": 26.0, "length": 0.25, "size": 0.027, "waves": 0.5},
+        "locks": [
+            {"count": 300, "spacing": 0.0075, "elevation": (-44, 90), "length": 0.070, "width": 0.014, "lift": 0.05, "mess": 5, "hug": 0.9, "clearance": 0.0008, "rings": 8},
+        ],
+    },
     # Thick waves grown over the ears and down the nape, brushed up and back off the forehead
     "grown_waves": {
         "top": 0.015, "sides": 0.010, "quiff": 0.003, "part": -0.015, "comb": {"back": 1.0, "part": 0.6, "up": 0.15}, "strand": WAVY, "edge": 26.0, "root": 0.7,
@@ -224,7 +237,9 @@ PLAYER_BUILDS = {
 
 
 def build_of(name):
-    """The shapes of the build of player `name`, as targets of a preset."""
+    """The shapes of the build of player `name`, as targets of a preset; children have none of an athlete's."""
+    if name.startswith("kid_"):
+        return []
     build = next((b for b, names in PLAYER_BUILDS.items() if name in names.split()), "athletic")
     return [{"target": side + shape, "value": value} for shape, value in BUILDS[build].items() for side in ("l-", "r-")] + seat_of(
         PLAYER_SEATS.get(name, SEATS[build])
@@ -239,6 +254,9 @@ def seat_of(size):
     }
     return [{"target": shape, "value": value} for shape, value in shapes.items() if value > 0.0]
 
+
+## Thin and soft, as children have them
+KID_BROWS = {"thick": 0.0062, "angle": 4.0, "length": 0.037, "height": 0.0165, "arch": 0.0025}
 
 DEFAULT_LOOK = {"hair": "crop", "brows": {}, "beard": None, "headwear": None}
 
@@ -301,6 +319,13 @@ LOOKS = {
         {"count": 230, "spacing": 0.0086, "elevation": (24, 90), "length": 0.060, "width": 0.016, "lift": 0.22, "mess": 14, "gravity": 0.16, "hug": 0.3, "waves": 1.0, "wave_size": 0.006, "clearance": 0.001, "rings": 9, "frizz": 0.002},
         {**NECK_WAVES, "length": 0.050, "waves": 1.3, "wave_size": 0.006},
     ]}), "brows": {"thick": 0.0095, "angle": 5.0, "height": 0.0175}, "beard": ("stubble", {"mustache": 0.8, "chin": 0.9, "jaw": 0.8}), "headwear": "cap"},
+    # The ball kids: boys a to c, girls d to f
+    "kid_a": {"hair": ("thick_short", {"strand": STRAIGHT}), "brows": KID_BROWS},
+    "kid_b": {"hair": ("short_curls", {"fade": 4.0}), "brows": KID_BROWS},
+    "kid_c": {"hair": ("tousled", {"top": 0.018}), "brows": KID_BROWS, "headwear": "cap"},
+    "kid_d": {"hair": "ponytail", "brows": KID_BROWS},
+    "kid_e": {"hair": ("ponytail", {"tail": {"elevation": 20.0, "length": 0.24, "size": 0.021}}), "brows": KID_BROWS, "headwear": "cap"},
+    "kid_f": {"hair": ("ponytail", {"strand": WAVY, "tail": {"elevation": 34.0, "length": 0.24, "size": 0.032, "waves": 1.6, "gravity": 0.36, "cards": 230}}), "brows": KID_BROWS},
     # Players whose looks are after their headshots of 2024 to 2026
     "arnaldi": {"hair": ("side_part", {"top": 0.018, "quiff": 0.010, "part": 0.035})},
     "bergs": {"hair": ("swept_back", {"top": 0.015, "part": -0.03, "comb": {"back": 1.0, "part": 0.7, "down": 0.2}, "strand": WAVY})},
@@ -332,7 +357,7 @@ LOOKS = {
     "kopriva": {"hair": ("spiky", {"top": 0.015}), "beard": "light_stubble"},
     "landaluce": {"hair": ("curly_mop", {"top": 0.024, "sides": 0.007}), "beard": "shadow", "headwear": "headband"},
     "machac": {"hair": ("grown_waves", {"sides": 0.007}), "beard": "stubble"},
-    "mannarino": {"hair": ("buzz", {"top": 0.0010, "sides": 0.0010}), "beard": ("full", {"length": 0.004})},
+    "mannarino": {"hair": "shaved", "beard": ("full", {"length": 0.004, "mustache": 0.55, "chin": 0.6, "jaw": 0.6})},
     "marozsan": {"hair": ("side_part", {"sides": 0.004})},
     "molcan": {"hair": ("side_part", {"sides": 0.004}), "beard": "light_stubble"},
     "quinn": {"hair": "crop", "headwear": "cap"},

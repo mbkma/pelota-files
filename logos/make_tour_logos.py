@@ -92,6 +92,14 @@ SPONSOR_BOARDS = [
     "chase", "emirates", "american_express", "wilson", "evian", "chubb", "deloitte", "argenx",
     "fage", "ihg", "ticketmaster", "cadillac", "polo", "espn",
 ]
+# A Grand Slam stadium's own sponsors, also made up: what is written instead of some logos
+VENUE_SPONSORS = {
+    "roland_garros": {
+        "chase": "MERIDIAN", "emirates": "KESTREL", "polo": "OSTARA", "evian": "OSTARA",
+        "wilson": "ZEST", "chubb": "VOLTADE", "deloitte": "KESTREL", "ihg": "AURUM & FINCH",
+        "espn": "ZEST",
+    },
+}
 EMBLEMS = {"us_open", "us_open_finals", "cadillac_crest", "polo_pony"}
 
 
@@ -283,7 +291,7 @@ def main():
         environments / "us_open/tour_logos.png", optimize=True
     )
     for folder, (name, year, place, court, kind) in VENUES.items():
-        texts = venue_texts(name, year, place, court)
+        texts = venue_texts(name, year, place, court) | VENUE_SPONSORS.get(folder, {})
         draw_atlas(rects, font_path, texts, name, kind).save(
             environments / "venues" / folder / "boards.png", optimize=True
         )

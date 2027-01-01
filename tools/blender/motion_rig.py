@@ -15,6 +15,8 @@ ROOT = "DEF-spine"
 RIGHT_ARM = ("DEF-upper_arm.R", "DEF-forearm.R", "DEF-hand.R")
 LEFT_ARM = ("DEF-upper_arm.L", "DEF-forearm.L", "DEF-hand.L")
 RIGHT_LEG = ("DEF-thigh.R", "DEF-shin.R", "DEF-foot.R")
+# From the neck up
+HEAD = ("DEF-spine.005", "DEF-spine.006")
 LEFT_LEG = ("DEF-thigh.L", "DEF-shin.L", "DEF-foot.L")
 FOREARM_TWIST = {"DEF-hand.R": "DEF-forearm.R.001", "DEF-hand.L": "DEF-forearm.L.001"}
 # The racket held in the grip of the idle animation, in the space of the racket hand: from the handle to
@@ -456,6 +458,50 @@ class Clip:
             self.turn(leg[0], axis_rotation(axis, turn))
             if forward is None:
                 self.set_rotation(leg[2], foot)
+
+    # Turns the thighs and shins about themselves until the knees bend over their hinge, as in the rest pose. The legs
+    # stay where they are: only the skin and the shorts show it. A capture may hold a thigh wrung by 60 degrees.
+    def hinge_knees(self):
+        for leg in (LEFT_LEG, RIGHT_LEG):
+            hip, knee, ankle = (self.rig.rest[self.rig.index[name]][:3, 3] for name in leg)
+            rest = [self.rig.rest[self.rig.index[name]][:3, :3] for name in leg[:2]]
+            hinge = rest[0].T @ (ankle - knee)
+            thigh, foot = self.rotation(leg[0]), self.rotation(leg[2])
+            shin = normalized(self.position(leg[2]) - self.position(leg[1]))
+            bend = np.einsum("fji,fj->fi", thigh, shin)
+            angle = np.arctan2(bend[:, 0], bend[:, 2]) - np.arctan2(hinge[0], hinge[2])
+            angle = np.unwrap((angle + np.pi) % (2.0 * np.pi) - np.pi)
+            thigh = axis_rotation(thigh[:, :, 1], angle) @ thigh
+            straight = thigh @ rest[0].T @ rest[1]
+            self.set_rotation(leg[0], thigh)
+            self.set_rotation(leg[1], rotation_between(thigh @ hinge, shin) @ straight)
+            self.set_rotation(leg[2], foot)
+
+    # Takes flicks out of the head: a turn away and back within `window` frames is the capture losing the face, not the player
+    # looking somewhere else. Every frame gets the middle one of the directions around it, smoothed over `sigma` frames.
+    def steady_head(self, window, sigma):
+        for bone in HEAD:
+            rotation = self.rotation(bone)
+            flat = rotation.reshape(len(self), 9)
+            apart = np.arccos(np.clip((flat @ flat.T - 1.0) / 2.0, -1.0, 1.0))
+            middle = np.empty(len(self), dtype=int)
+            for frame_index in range(len(self)):
+                reach = min(window // 2, frame_index, len(self) - 1 - frame_index)
+                around = slice(frame_index - reach, frame_index + reach + 1)
+                middle[frame_index] = frame_index - reach + np.argmin(apart[around, around].sum(axis=1))
+            self.set_rotation(bone, orthonormalized(smoothed(rotation[middle], sigma)))
+
+    # Turns the head back to the net where it looks farther than `free` (degrees) past it, by `share` of what is too much.
+    def face_net(self, share, free):
+        ahead = to_blender([0.0, 0.0, -1.0])
+        for bone in HEAD:
+            rotation = self.rotation(bone)
+            looks = rotation[:, :, 2]
+            angle = np.arctan2(looks[:, 1], looks[:, 0]) - np.arctan2(ahead[1], ahead[0])
+            angle = (angle + np.pi) % (2.0 * np.pi) - np.pi
+            away = np.sign(angle) * np.maximum(np.abs(angle) - np.radians(free), 0.0)
+            back = axis_rotation(np.broadcast_to([0.0, 0.0, 1.0], looks.shape), -smoothed(away * share, 3.0))
+            self.set_rotation(bone, back @ rotation)
 
     # Direction of the racket and normal of its strings (game space).
     def racket(self):

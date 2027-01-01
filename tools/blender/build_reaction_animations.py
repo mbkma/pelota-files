@@ -23,15 +23,12 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_footwork_animations as footwork  # noqa: E402
-import build_player_animations as strokes  # noqa: E402
 import motion_rig as mr  # noqa: E402
 
 RATE = footwork.RATE
 # Seconds over which the direction of the hips is averaged
 HEADING_TIME = 0.5
 LEG_ROOTS = ("DEF-thigh", "DEF-pelvis")
-# How far (m) a foot is lifted in a step out of the ready stance
-STEP_LIFT = 0.05
 # How far (degrees) the joints of a clenched hand bend more than those of the hand holding the racket
 FIST_CURL = 22.0
 # Height (m) of the shoulders
@@ -51,9 +48,6 @@ SHOULDER_HEIGHT = 1.45
 #   chest      turns the trunk (degrees: lean back, turn to the left)
 #   own_legs   the player stands on the legs of the capture, the feet where the idle has them
 #   sinks_in   seconds the player takes to get into it from standing at ease
-#   steps      the player stands in the ready stance at first and steps out of it: which foot goes to where it is standing
-#              at ease from when to when (s)
-#   rises      from when to when (s) it straightens its legs meanwhile
 REACTIONS = {
     # De Minaur walking off with the fist up
     "fist_pump": {
@@ -74,22 +68,6 @@ REACTIONS = {
         "head_up": 20.0,
         "chest": (11.0, 0.0),
         "racket": ((0.12, -0.80, -0.60), 0.7),
-    },
-    # Alcaraz aced by Perricard: up out of the return stance as the ball is past, the racket down, and off to the other side
-    "beaten_standing": {
-        "file": "aced_60_1.npz",
-        "span": (0.55, 2.85),
-        "chest": (10.0, 0.0),
-        "racket": ((0.15, -0.80, -0.55), 0.6),
-        "steps": (("R", 0.05, 0.40), ("L", 0.45, 0.80)),
-        "rises": (0.0, 0.65),
-    },
-    # Rublev too late for a winner: the arms swing out as he slows down, then he lets them and the head drop
-    "beaten_running": {
-        "file": "beaten_run_60_1.npz",
-        "span": (0.60, 2.70),
-        "chest": (10.0, 0.0),
-        "racket": ((0.15, -0.80, -0.55), 0.6),
     },
     # Coric waving into the stands, the arm swaying a few times
     "wave": {
@@ -344,7 +322,7 @@ def make(rig, name):
 
 def build(
     rig, file, span=None, path=None, mirror=False, smooth=0.0, head_up=0.0, racket=None, fist=(), hands=None, palms=None, chest=(0.0, 0.0),
-    sway=None, apart=None, higher=0.0, own_legs=False, sinks_in=0.0, steps=(), rises=(0.0, 0.8),
+    sway=None, apart=None, higher=0.0, own_legs=False, sinks_in=0.0,
 ):  # fmt: skip
     captured = footwork.capture(rig, file)
     if mirror:
@@ -355,8 +333,6 @@ def build(
         clip = _on_own_legs(rig, captured, span)
     else:
         clip = _on_standing_legs(rig, captured, path or ((0.0, span[0]), (span[1] - span[0], span[1])))
-    if steps:
-        _step_out_of_stance(rig, clip, steps, rises)
     clip.hang_shoulders()
     footwork._relax_left_hand(rig, clip)
     footwork._tilt_back(clip, "DEF-spine.001", chest[0])
@@ -469,34 +445,6 @@ def _on_own_legs(rig, captured, span):
     clip.move_root(np.mean(spots, axis=0) - np.mean(feet, axis=0))
     _keep_feet(clip, standing)
     return clip
-
-
-# Lets the legs under a clip go from the ready stance over into standing at ease (see `steps` and `rises` in REACTIONS).
-def _step_out_of_stance(rig, clip, steps, rises):
-    count = len(clip)
-    times = np.arange(count) / RATE
-    ready = strokes._still(strokes._stance(rig, 1, *strokes.READY[1:4]), count)
-    standing = strokes._still(rig.clip_from_action(footwork.IDLE_ACTION, [1.0]), count)
-    legs = ready.blended(standing, mr.smoothstep((times - rises[0]) / (rises[1] - rises[0])))
-    trunk = clip.rotation("DEF-spine.001")
-    for i, name in enumerate(rig.names):
-        if name == mr.ROOT or _is_leg(rig, i):
-            clip.basis[:, i] = legs.basis[:, i]
-    clip.root = legs.root.copy()
-    clip.set_rotation("DEF-spine.001", trunk)
-    soles = {}
-    for side, start, end in steps:
-        foot = footwork.FEET[side][2]
-        way = np.clip((times - start) / (end - start), 0.0, 1.0)
-        share = mr.smoothstep(way)
-        spot = ready.position(foot) * (1.0 - share)[:, None] + standing.position(foot) * share[:, None]
-        spot[:, 2] += STEP_LIFT * np.sin(np.pi * way) ** 2
-        clip.reach(footwork.FEET[side], spot)
-        soles[side] = share
-    clip.align_knees()
-    for side, share in soles.items():
-        for bone in ("DEF-foot." + side, "DEF-toe." + side):
-            clip.set_rotation(bone, mr.slerp(ready.rotation(bone), standing.rotation(bone), share))
 
 
 # Puts the feet of a clip where those of `standing` (a pose) are.

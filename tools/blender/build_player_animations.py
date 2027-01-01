@@ -12,7 +12,7 @@
 # With player/stroke_versions.blend it builds the further versions of the strokes (VERSION_CAPTURES) instead, with
 # player/stroke_versions_2.blend those of SECOND_VERSION_CAPTURES and with player/complete_strokes.blend those of
 # COMPLETE_CAPTURES, with player/complete_strokes_2.blend those of SECOND_COMPLETE_CAPTURES and
-# with player/defence_strokes.blend those of DEFENCE_CAPTURES and the footwork of STEPS.
+# with player/defence_strokes.blend those of DEFENCE_CAPTURES and the loops of WAITS and HOPS.
 #
 # Then export them (export_player_assets.py). Their marker times are printed, for the game's
 # scenes/player/animations/base_animations_import.tres.
@@ -40,6 +40,12 @@ RATE = mocap.BAKE_RATE
 IDLE = "g_idle-loop"
 # Smoothing of the captured motion (frames at RATE): takes out the tracking jitter, not the swing
 CAPTURE_SMOOTHING = 1.0
+# A head turning away and back within so many frames is a mistake of the capture, and the smoothing after that (frames; see
+# Clip.steady_head)
+HEAD_STEADY = (27, 3.0)
+# From when to when (s after contact) the head comes back to the net, how far (degrees) past it a player still looks, and the
+# share of what is more that is taken out
+HEAD_BACK = (0.15, 0.50, 12.0, 0.8)
 # Distance (m) from the wrist to the racket's sweet spot
 RACKET_REACH = 0.52
 # Distance (m) from the wrist to the racket's tip, and how high above the ground the tip stays
@@ -150,7 +156,6 @@ SECOND_VERSION_FILE = "stroke_versions_2.blend"
 SECOND_VERSION_CAPTURES = {
     # Hit at a run, by whoever plays (Murray's)
     "running_forehand": ("running_forehand_1.npz", "forehand", 0, None, 0.433, 0.567),
-    "running_backhand": ("running_backhand_1.npz", "backhand", 17, None, 0.383, 0.523),
     "mensik_forehand": ("mensik_forehand_1.npz", "forehand", 0, None, 1.475, 1.608),
     "mensik_backhand": ("mensik_backhand_1.npz", "backhand", 0, None, 1.018, 1.158),
     "mensik_serve": ("mensik_serve_1.npz", "serve", 0, None, 1.200, 1.292),
@@ -219,7 +224,7 @@ DERIVED = {
 # the stroke
 PLAYERS = (
     "djokovic", "sinner", "zverev", "medvedev", "alcaraz", "shelton", "fils", "cobolli", "tiafoe", "fritz", "jodar",
-    "dimitrov", "auger", "deminaur", "federer", "running",
+    "dimitrov", "auger", "deminaur", "federer", "running", "feed",
     "mensik",
     "lehecka",
     "paul",
@@ -304,7 +309,6 @@ TURNS = {
     "federer_backhand_slice": 100.0,
     "medvedev_forehand_4": 87.0,
     "running_forehand": 82.0,
-    "running_backhand": -8.0,
     "running_forehand_2": 14.0,
     "running_forehand_3": 40.0,
     "running_forehand_4": 24.0,
@@ -338,6 +342,8 @@ TURNS = {
     "nakashima_backhand": -6.0,
     "fils_backhand_2": -8.0,
     "jodar_forehand_2": 20.0,
+    "djokovic_forehand_4": 22.0,
+    "djokovic_forehand_5": 87.0,
     "vacherot_serve_2": -36.0,
     "nakashima_backhand_2": -4.0,
     "paul_forehand": 44.0,
@@ -488,7 +494,6 @@ FROM_READY = {
     "federer_backhand_one_handed": (0.25, 0.00),
     "federer_backhand_slice": (0.25, 0.00),
     "running_forehand": (0.35, 0.25),
-    "running_backhand": (0.35, 0.30),
     "mensik_forehand": (0.35, 0.00),
     "mensik_backhand": (0.35, 0.00),
     "mensik_backhand_slice": (0.35, 0.00),
@@ -513,6 +518,8 @@ FROM_READY = {
     "nakashima_backhand": (0.35, 0.00),
     "fils_backhand_2": (0.35, 0.00),
     "jodar_forehand_2": (0.25, 0.00),
+    "djokovic_forehand_4": (0.25, 0.00),
+    "djokovic_forehand_5": (0.45, 0.15),
     "nakashima_backhand_2": (0.35, 0.00),
     "paul_forehand": (0.35, 0.00),
     "paul_forehand_2": (0.35, 0.00),
@@ -586,7 +593,6 @@ RUNNING = (
     "running_forehand_2",
     "running_forehand_3",
     "running_forehand_4",
-    "running_backhand",
     "running_backhand_2",
 )
 RUNNING_SWAY = 0.25
@@ -749,6 +755,9 @@ COMPLETE_CAPTURES = {
     "fritz_serve_2": ("fritz_serve_4.npz", "serve", 0, None, 1.298, 1.393),
     "deminaur_forehand_3": ("deminaur_forehand_6.npz", "forehand", 24, None, 0.917, 1.050),
     "jodar_forehand_2": ("jodar_forehand_5.npz", "forehand", 8, None, 0.804, 0.937),
+    "djokovic_forehand_4": ("djokovic_forehand_11.npz", "forehand", 22, 183, 0.909, 1.042),
+    # Hit on a ball as high as the shoulders, for all his high ones
+    "djokovic_forehand_5": ("djokovic_forehand_10.npz", "forehand", 44, 210, 0.993, 1.126),
 }
 COMPLETE_SERVES = {
     "sinner_serve": (0.425, (1.017, 1.350)),
@@ -868,6 +877,8 @@ DEFENCE_CAPTURES = {
     "running_forehand_3": ("recover_forehand_2.npz", "forehand", 22, None, 0.700, 0.833),
     "running_forehand_4": ("run_forehand_1.npz", "forehand", 24, None, 0.834, 0.967),
     "running_backhand_2": ("recover_backhand_1.npz", "backhand", 22, None, 0.867, 1.000),
+    # The coach of the tutorial: Rune brings a ball into play that he drops out of the left hand
+    "feed_forehand": ("rune_feed_1.npz", "forehand", 0, None, 1.477, 1.610),
 }
 ALL_COMPLETE_CAPTURES = COMPLETE_CAPTURES | SECOND_COMPLETE_CAPTURES | DEFENCE_CAPTURES
 SERVE_JUMP_POINT = 30.0
@@ -1244,6 +1255,11 @@ CONTACTS = {
     "shelton_forehand_3": {"": (0.85, 1.2), "_down": (0.72, 0.72), "_up": (1.55, 1.55)},
     # Captured on a ball as high as the chest
     "running_backhand_2": {"": (0.85, 1.4), "_down": (1.05, 1.05), "_up": (1.6, 1.6)},
+    # His high balls have a stroke of their own
+    "djokovic_forehand_4": {"": (0.85, 1.2), "_down": (0.6, 0.6)},
+    "djokovic_forehand_5": {"": (1.4, 1.6)},
+    # Always the same ball, as low as it is dropped
+    "feed_forehand": {"": (0.75, 0.95)},
     # Lands low right after the ball: farther down the hips would come to the heels
     "running_forehand_4": {"": (0.85, 1.2), "_down": (0.78, 0.78), "_up": (1.55, 1.55)},
 }
@@ -1334,23 +1350,6 @@ HOPS = {
         "length": 0.9, "shifts": (0.25,), "stretch": 0.92, "width": 0.62, "lean": 10.0, "hops": 2, "hop": 0.045,
     },
 }  # fmt: skip
-# Loops of small steps on the spot, as captured of players waiting for the ball to come back in a rally: motion file and
-# from where to where (s) it goes. Both ends should have the feet on the ground, about as far apart. The arms hold the
-# racket ready.
-#   rally_steps     Sinner settling, stepping from one foot to the other
-#   rally_shuffle   Rune's quick little steps
-STEPS = {
-    "rally_steps": ("wait_steps_1.npz", 0.2, 3.9),
-    "rally_shuffle": ("wait_steps_2.npz", 0.1, 2.6),
-}  # fmt: skip
-# A foot stands while its ball is slower than this (m/s) and this near (m) the lowest it gets, for at least so long (s);
-# in between it is lifted at least so far (m)
-STEP_STILL = 0.45
-STEP_LOW = 0.035
-STEP_SHORTEST = 0.10
-STEP_LIFT = 0.03
-# Share of the turns of the chest that is kept: the captured players look after balls
-STEP_CHEST_TURN = 0.4
 # Share of a hop the feet are in the air, and how far (m) the hips sink on landing
 HOP_AIR = 0.45
 HOP_SINK = 0.05
@@ -1414,17 +1413,14 @@ def main():
     if not versions:
         clips["idle"] = (_idle(rig), {})
         clips["ready"] = (_ready(rig), {})
+        clips["split_step"] = (_split_step(rig), {"land": SPLIT_STEP_LAND})
+    if file == DEFENCE_FILE:
         for name, wait in WAITS.items():
             if needs(name):
                 clips[name] = (_wait(rig, **wait), {})
         for name, hops in HOPS.items():
             if needs(name):
                 clips[name] = (_hop(rig, **hops), {})
-        clips["split_step"] = (_split_step(rig), {"land": SPLIT_STEP_LAND})
-    if file == DEFENCE_FILE:
-        for name, steps in STEPS.items():
-            if needs(name):
-                clips[name] = (_wait_steps(rig, name, *steps), {})
     for name, (clip, markers) in clips.items():
         if wanted and name not in wanted:
             continue
@@ -1441,6 +1437,8 @@ def _capture(rig, stroke):
     poses, markers = mocap.capture_poses(rig.object, path, stroke_type, start, end, swing, hit, come_back=False)
     clip = rig.clip_from_poses(poses)
     clip.smooth(CAPTURE_SMOOTHING)
+    if stroke not in ALL_SERVES:
+        clip.steady_head(*HEAD_STEADY)
     lead_in = LEAD_INS.get(stroke, 0.0)
     if lead_in > 0.0:
         clip = clip.sampled(np.arange(int(round(lead_in * RATE)), len(clip)))
@@ -1452,6 +1450,9 @@ def _capture(rig, stroke):
         if stroke in DEFENCE_CAPTURES:
             _center(clip)
     _print_facing(stroke, clip, markers)
+    if stroke not in ALL_SERVES:
+        first, last, free, share = HEAD_BACK
+        clip.face_net(share * mr.smoothstep((_times(clip) - markers["hit"] - first) / (last - first)), free)
     if stroke in FROM_READY:
         clip, markers = _from_ready(rig, clip, markers, *FROM_READY[stroke])
         if stroke in SECOND_COMPLETE_CAPTURES:
@@ -2127,6 +2128,7 @@ def _hop(rig, hops, hop, **wait):
     for side in ("L", "R"):
         _raise_heel(clip, side, 9.0 + 16.0 * lift / hop)
     clip.align_knees(4.0, 2.0)
+    clip.hinge_knees()
     return clip
 
 
@@ -2203,99 +2205,12 @@ def _wait(rig, length, shifts, stretch, width, lean, arms=0.0, twirl=0):
         clip.set_rotation(toe, np.broadcast_to(turn @ rig.rest[rig.index[toe]][:3, :3], (len(clip), 3, 3)))
         _raise_heel(clip, side, WAIT_HEEL * mr.smoothstep((away - 0.1) / 0.9))
     clip.align_knees(4.0, 2.0)
+    clip.hinge_knees()
     if twirl:
         shaft, _ = clip.racket()
         spun = mr.smoothstep((share - TWIRL_TIME[0]) / (TWIRL_TIME[1] - TWIRL_TIME[0]))
         clip.turn(mr.RACKET_ATTACHMENT, mr.axis_rotation(mr.to_blender(shaft), 2.0 * np.pi * twirl * spun))
     return clip
-
-
-# A loop of STEPS: the legs and the trunk of the capture, the feet standing still between the steps.
-def _wait_steps(rig, name, file, first, last):
-    poses, _ = mocap.capture_poses(rig.object, os.path.join(FILES_ROOT, "player", "mocap", file), "footwork")
-    motion = rig.clip_from_poses(poses)
-    motion.smooth(CAPTURE_SMOOTHING)
-    clip = motion.sampled(np.arange(first * RATE, last * RATE + 0.5))
-    left = (clip.position("DEF-thigh.L") - clip.position("DEF-thigh.R")).mean(axis=0)
-    clip.turn_around(-np.arctan2(left[1], left[0]))
-    clip.close()
-    ready = _captured_stance(rig)
-    for i in range(len(rig.names)):
-        parent = i
-        while parent != -1 and not rig.names[parent].startswith("DEF-shoulder"):
-            parent = rig.parents[parent]
-        if parent != -1:
-            clip.basis[:, i] = ready.basis[0, i]
-    # The chest faces the net more than in the capture, and the eyes stay on the opponent.
-    across = clip.position("DEF-upper_arm.L") - clip.position("DEF-upper_arm.R")
-    yaw = np.arctan2(across[:, 1], across[:, 0])
-    up = np.broadcast_to([0.0, 0.0, 1.0], (len(clip), 3))
-    print("%s: chest turned by %.0f..%.0f degrees" % (name, np.degrees(yaw.min()), np.degrees(yaw.max())))
-    for bone in ("DEF-spine.001", "DEF-spine.003"):
-        clip.turn(bone, mr.axis_rotation(up, -yaw * (1.0 - STEP_CHEST_TURN) / 2.0))
-    clip.set_rotation("DEF-spine.006", np.broadcast_to(ready.rotation("DEF-spine.006"), (len(clip), 3, 3)))
-    ground = rig.rest[rig.index["DEF-toe.L"]][2, 3]
-    balls = {side: clip.position("DEF-toe." + side) for side in "LR"}
-    middle = (balls["L"] + balls["R"]).mean(axis=0) / 2.0
-    # The middle between the feet stays under the player, and the one standing lower is on the ground.
-    low = mr.smoothed(np.minimum(balls["L"][:, 2], balls["R"][:, 2]), 3.0)
-    up = np.array([0.0, 0.0, 1.0])
-    toes = (ready.position("DEF-toe.L") + ready.position("DEF-toe.R"))[0] / 2.0
-    clip.move_root((toes - middle) * [1.0, 1.0, 0.0] + (ground - low)[:, None] * up)
-    for leg, side in ((mr.LEFT_LEG, "L"), (mr.RIGHT_LEG, "R")):
-        ball = clip.position("DEF-toe." + side)
-        stands = _standing(ball)
-        spots = _between_steps(ball, stands, ground)
-        clip.reach(leg, clip.position(leg[2]) + spots - ball)
-        moved = np.linalg.norm(spots - ball, axis=1)
-        print("%s: foot %s steps %d times, moved by %.3f m at most" % (
-            name, side, np.sum(np.roll(stands, 1) & ~stands), moved.max()))
-    clip.align_knees(4.0, 9.0)
-    return clip
-
-
-# Whether a foot stands on the ground, per frame of a loop, from the way of its ball.
-def _standing(ball):
-    speed = np.linalg.norm(np.gradient(ball, axis=0), axis=1) * RATE
-    stands = (speed < STEP_STILL) & (ball[:, 2] < ball[:, 2].min() + STEP_LOW)
-    stands[-1] = stands[0]
-    shortest = int(round(STEP_SHORTEST * RATE))
-    for start, end in _runs(stands):
-        if end - start < shortest and start > 0 and end < len(stands):
-            stands[start:end] = False
-    return stands
-
-
-# The parts (from, to) of `flags` that are set.
-def _runs(flags):
-    edges = np.flatnonzero(np.diff(np.concatenate([[0], np.asarray(flags, dtype=int), [0]])))
-    return list(zip(edges[::2], edges[1::2]))
-
-
-# The way of the ball of a foot in a loop that stays in its place while it `stands` and keeps the captured way in between.
-def _between_steps(ball, stands, ground):
-    count = len(ball)
-    runs = _runs(stands)
-    if not runs:
-        return ball
-    offsets, known = [], []
-    whole = stands[0] and stands[-1] and len(runs) > 1
-    for number, (start, end) in enumerate(runs):
-        frames = np.arange(start, end)
-        if whole and number in (0, len(runs) - 1):
-            frames = np.concatenate([np.arange(*runs[0]), np.arange(*runs[-1])])
-        spot = np.append(np.median(ball[frames, :2], axis=0), ground)
-        offsets.append(spot - ball[start:end])
-        known.append(np.arange(start, end))
-    offsets, known = np.concatenate(offsets), np.concatenate(known)
-    # Around the end of the loop, too
-    times = np.concatenate([known - (count - 1), known, known + count - 1])
-    values = np.tile(offsets, (3, 1))
-    way = ball + np.stack([np.interp(np.arange(count), times, values[:, i]) for i in range(3)], axis=1)
-    for start, end in _runs(~stands):
-        share = (np.arange(start, end) - start + 1.0) / (end - start + 1.0)
-        way[start:end, 2] = np.maximum(way[start:end, 2], ground + STEP_LIFT * np.sin(np.pi * share) ** 2)
-    return way
 
 
 # Raises the heel of a foot by `angles` (degrees, per frame) over the ball of the foot, which stays where it is.

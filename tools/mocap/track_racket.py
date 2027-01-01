@@ -45,8 +45,9 @@ TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES", "SECOND_VERS
 WEIGHTS = "inputs/checkpoints/yolo/yolov8m-seg.pt"
 RACKET_CLASS = 38
 CROP = 640
-# Seconds before and after contact the racket is tracked, and the frames looked at per second
-WINDOW = {"serve": (1.3, 1.0), "": (0.9, 1.3)}
+# Seconds after contact the racket is tracked until (it is tracked from the first picture of the clip on), and the frames looked at
+# per second
+WINDOW = {"serve": 1.0, "": 1.3}
 RATE = 60.0
 # Direction (rad, like _yaw() of import_mocap_animation.py) the hips point to their left in at the start of a clip:
 # that of the stroke's reference there
@@ -64,6 +65,10 @@ TWIST_REACH = 75.0
 # Weight of the usual swing, and how far the racket's axes may turn away from an even turn (per frame, squared)
 PRIOR = 2.5
 UNEVENNESS = 0.15
+# What a turn of the wrist costs, the angle (degrees, in 1/60 s) that costs 1: on the way through the pictures, in choosing the face, and
+# in the final, smooth way. Where the video hides the racket, or leaves open how it is held, the wrist stays as it is instead of
+# waving the racket about.
+WRIST_TURN, FACE_TURN, WRIST_CALM = 14.0, 22.0, 9.0
 # A two-handed backhand ends with the racket behind the head or the back. From one camera that looks the same as in front of the
 # face, so it has to be said: the seconds after contact between which the racket is there (it comes and goes over the times
 # outside), how far (cosine) its shaft points away from the net at least and at most, how far to the player's left at least (a
@@ -237,9 +242,9 @@ class Tracker:
         if count != len(keypoints):
             sys.exit("%s: the motion file does not have the video's frames" % name)
 
-        before, after = WINDOW.get(self.stroke_type, WINDOW[""])
+        after = WINDOW.get(self.stroke_type, WINDOW[""])
         contact, step = hit * fps + start, max(1, round(fps / RATE))
-        first = max(start, int(contact) - step * int(before * fps / step))
+        first = int(contact) - step * ((int(contact) - start) // step)
         self.frames = np.arange(first, min(count - 1, int(contact + after * fps)) + 1, step)
         self.times = (self.frames - contact) / fps
         self.outlines = detect(model, self.video, self.frames.tolist(), keypoints)
@@ -250,6 +255,7 @@ class Tracker:
         self.wrist = joints[:, RIGHT_WRIST]
         self.forearm = normalized(self.wrist - joints[:, RIGHT_ELBOW])
         self.camera = results["K_fullimg"].numpy()[self.frames].astype(float)
+        self.arm = turned[:, RIGHT_ELBOW]
         self.elbow_axis = np.cross(joints[:, RIGHT_ELBOW] - joints[:, RIGHT_SHOULDER], self.forearm)
         self.scale = self.camera[:, 0, 0] / self.wrist[:, 2]  # pixels per metre
         self.wrist_pixel = self._project(self.wrist[:, None])[:, 0]
@@ -370,8 +376,14 @@ class Tracker:
             before, now = best[i - 1], QUATERNIONS[best[i]]
             cosine = np.maximum(np.abs(QUATERNIONS[before] @ now.T), np.abs(FLIPPED[before] @ now.T))
             turns = 2.0 * np.arccos(np.clip(cosine, 0.0, 1.0))
-            fast = np.radians(1100.0) * (self.times[i] - self.times[i - 1])
-            sums = total[:, None] + 1.5 * (np.maximum(turns - 0.12, 0.0) / fast) ** 2
+            gap = self.times[i] - self.times[i - 1]
+            sums = total[:, None] + 1.5 * (np.maximum(turns - 0.12, 0.0) / (np.radians(1100.0) * gap)) ** 2
+            # The same seen from the forearm: how far the wrist turns
+            carried = Rotation.from_matrix(self.arm[i] @ self.arm[i - 1].T)
+            was, flipped = ((carried * Rotation.from_quat(q[before])).as_quat() for q in (QUATERNIONS, FLIPPED))
+            cosine = np.maximum(np.abs(was @ now.T), np.abs(flipped @ now.T))
+            turns = 2.0 * np.arccos(np.clip(cosine, 0.0, 1.0))
+            sums += (np.maximum(turns - 0.10, 0.0) / (np.radians(WRIST_TURN) * gap * RATE)) ** 2
             back.append(sums.argmin(axis=0))
             total = sums.min(axis=0) + costs[i][best[i]]
         index = int(total.argmin())
@@ -401,9 +413,9 @@ class Tracker:
                 costs[side][self.contact] = 1.0e6
         total, back = costs[:, 0], []
         for i in range(1, len(rackets)):
-            traces = np.einsum("aij,bij->ab", both[:, i - 1], both[:, i])
+            traces = np.einsum("aij,bij->ab", self.arm[i - 1].T @ both[:, i - 1], self.arm[i].T @ both[:, i])
             turns = np.degrees(np.arccos(np.clip((traces - 1.0) / 2.0, -1.0, 1.0)))
-            sums = total[:, None] + (turns / 45.0) ** 2
+            sums = total[:, None] + (turns / FACE_TURN) ** 2
             back.append(sums.argmin(axis=0))
             total = sums.min(axis=0) + costs[:, i]
         side = int(total.argmin())
@@ -437,6 +449,8 @@ class Tracker:
         forearm = torch.tensor(self.forearm)
         to_right, away = torch.tensor(back[:, :, 0].copy()), torch.tensor(back[:, :, 2].copy())
         finish_share = torch.tensor(self.finish_share)
+        arm = torch.tensor(self.arm.transpose(0, 2, 1).copy())
+        between = torch.tensor(np.diff(self.times) * RATE)
         told, told_share = torch.tensor(np.einsum("nij,nj->ni", back, self.told)), torch.tensor(self.told_share)
         gaps = np.diff(self.times) * RATE
         gaps = torch.tensor((gaps[1:] + gaps[:-1]) / 2.0)[:, None, None]
@@ -462,6 +476,9 @@ class Tracker:
             uneven = (rackets[2:] - 2.0 * rackets[1:-1] + rackets[:-2]) / gaps**2
             total = total + (uneven**2).sum() / UNEVENNESS**2
             total = total + 0.5 * (shifts**2).sum() / 0.05**2 + 0.5 * ((shifts[1:] - shifts[:-1]) ** 2).sum() / 0.02**2
+            held = arm @ rackets
+            wrist_turns = ((held[1:] - held[:-1]) ** 2).sum(dim=(1, 2)) / 2.0
+            total = total + (wrist_turns / between).sum() / np.radians(WRIST_CALM) ** 2
             shaft, normal = rackets[:, :, 1], rackets[:, :, 2]
             total = total + 0.5 * PRIOR * (usual_share * (1.0 - (shaft * usual).sum(dim=1))).sum()
             total = total + 200.0 * (torch.relu(-0.4 - (shaft * forearm).sum(dim=1)) ** 2).sum()
@@ -518,10 +535,10 @@ class Tracker:
         times = np.arange(self.times[0], self.times[-1], 0.5 / RATE)
         rackets = gaussian_filter1d(Slerp(self.times, rackets)(times).as_matrix(), 1.0, axis=0, mode="nearest")
         rackets = frame(normalized(rackets[:, :, 1]), rackets[:, :, 2])
+        # Between two pictures that show the racket the wrist goes the calmest way, and it stays as it was after the last one.
         seen = self.times[self.errors < SEEN]
-        gaps = np.array([np.abs(seen - time).min() for time in times])
-        weights = gaussian_filter1d(np.clip((0.11 - gaps) / 0.05, 0.0, 1.0), 3.0, mode="nearest")
-        weights *= smoothstep((times - times[0]) / 0.15)
+        weights = np.clip((seen.max() + 0.11 - times) / 0.05, 0.0, 1.0)
+        weights = gaussian_filter1d(weights, 3.0, mode="nearest") * smoothstep((times - times[0]) / 0.15)
         folder = os.path.join(FILES_ROOT, "player", "mocap", "rackets")
         os.makedirs(folder, exist_ok=True)
         np.savez_compressed(
