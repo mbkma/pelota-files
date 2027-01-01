@@ -41,7 +41,7 @@ sys.path.insert(0, ".")
 from gvhmr_to_npz import NUM_JOINTS, SMPL_PARENTS, Y_UP_TO_Z_UP, axis_angle_to_matrix, rest_joints  # noqa: E402
 
 FILES_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES", "SECOND_VERSION_CAPTURES", "COMPLETE_CAPTURES", "SECOND_COMPLETE_CAPTURES")
+TABLES = ("RACKET_SWINGS", "TURNS", "CAPTURES", "VERSION_CAPTURES", "SECOND_VERSION_CAPTURES", "COMPLETE_CAPTURES", "SECOND_COMPLETE_CAPTURES", "DEFENCE_CAPTURES")
 WEIGHTS = "inputs/checkpoints/yolo/yolov8m-seg.pt"
 RACKET_CLASS = 38
 CROP = 640
@@ -85,6 +85,18 @@ FINISHES = {
     "norrie_backhand": None,
     "mannarino_backhand": None,
 }
+# Where the video shows a blurred racket that no outline fits, told by eye: (seconds after contact, direction from the hand to the
+# racket's head: right, up, away from the net), the time (s) it counts for to both sides, and its weight against PRIOR.
+SHAFTS = {
+    "running_forehand_2": (
+        (0.233, (0.15, 0.98, 0.00)),
+        (0.267, (0.60, 0.75, 0.12)),
+        (0.3, (1.00, 0.05, 0.20)),
+        (0.333, (0.95, -0.30, 0.20)),
+        (0.4, (0.85, -0.50, 0.12)),
+    ),
+}
+SHAFT_TIME, SHAFT_WEIGHT = 0.05, 40.0
 # Most a wrong outline can cost: a clear one has to win against the evenness in the fast part of the swing.
 OUTLIER = 120.0
 # An outline farther off than this (m) does not count.
@@ -214,7 +226,7 @@ def detect(model, video, frames, keypoints):
 class Tracker:
     def __init__(self, name, clip, tables, model):
         self.name = name
-        captures = {**tables["CAPTURES"], **tables["VERSION_CAPTURES"], **tables["SECOND_VERSION_CAPTURES"], **tables["COMPLETE_CAPTURES"], **tables["SECOND_COMPLETE_CAPTURES"]}
+        captures = {**tables["CAPTURES"], **tables["VERSION_CAPTURES"], **tables["SECOND_VERSION_CAPTURES"], **tables["COMPLETE_CAPTURES"], **tables["SECOND_COMPLETE_CAPTURES"], **tables["DEFENCE_CAPTURES"]}
         file, self.stroke_type, start, _, _, hit = captures[name]
         self.file, folder = file, os.path.join("outputs", "demo", clip or file[:-4])
         self.video = os.path.join(folder, "0_input_video.mp4")
@@ -265,7 +277,17 @@ class Tracker:
         self.usual_share = np.clip(1.0 - outside / 0.1, 0.0, 1.0)
         finish = FINISHES.get(self.name, FINISH) if self.stroke_type == "backhand" and "one_handed" not in self.name else None
         self.finish_share = smoothstep(np.interp(self.times, finish, (0.0, 1.0, 1.0, 0.0))) if finish else 0.0 * self.times
+        self._told_shafts()
         self._meet_ball(0.0)
+
+    def _told_shafts(self):
+        self.told, self.told_share = np.zeros((len(self.times), 3)), 0.0 * self.times
+        if self.name not in SHAFTS:
+            return
+        key_times = np.array([time for time, _ in SHAFTS[self.name]])
+        self.told = normalized(curve(key_times, normalized(np.array([shaft for _, shaft in SHAFTS[self.name]])), self.times))
+        outside = np.maximum(key_times[0] - self.times, self.times - key_times[-1])
+        self.told_share = SHAFT_WEIGHT * np.clip(1.0 - outside / SHAFT_TIME, 0.0, 1.0)
 
     def _meet_ball(self, time):
         self.contact = int(np.argmin(np.abs(self.times - time)))
@@ -310,6 +332,7 @@ class Tracker:
         right, behind = shafts @ self.to_game[i].T[:, 0], shafts @ self.to_game[i].T[:, 2]
         off = np.abs(behind - np.clip(behind, *FINISH_BACK)) + np.maximum(right + FINISH_LEFT, 0.0)
         costs += FINISH_WEIGHT * self.finish_share[i] * off
+        costs += self.told_share[i] * (1.0 - shafts @ self.to_game[i].T @ self.told[i])
         # The wrist does not let the head come back beside the elbow.
         costs += 300.0 * np.maximum(0.0, -0.45 - shafts @ self.forearm[i]) ** 2
         if i not in self.seen:
@@ -414,6 +437,7 @@ class Tracker:
         forearm = torch.tensor(self.forearm)
         to_right, away = torch.tensor(back[:, :, 0].copy()), torch.tensor(back[:, :, 2].copy())
         finish_share = torch.tensor(self.finish_share)
+        told, told_share = torch.tensor(np.einsum("nij,nj->ni", back, self.told)), torch.tensor(self.told_share)
         gaps = np.diff(self.times) * RATE
         gaps = torch.tensor((gaps[1:] + gaps[:-1]) / 2.0)[:, None, None]
 
@@ -445,6 +469,7 @@ class Tracker:
             off = torch.relu(FINISH_BACK[0] - behind) + torch.relu(behind - FINISH_BACK[1])
             off = off + torch.relu((shaft * to_right).sum(dim=1) + FINISH_LEFT)
             total = total + (FINISH_WEIGHT * finish_share * off).sum()
+            total = total + (told_share * (1.0 - (shaft * told).sum(dim=1))).sum()
             open_face = torch.relu(0.97 - torch.abs((normal * square).sum(dim=1)))
             total = total + 300.0 * (contact_share * open_face).sum()
             if self.stroke_type == "serve":

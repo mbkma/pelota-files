@@ -395,7 +395,9 @@
 				"kneel_built",
 				"stand_by_built",
 				"pick_up_built",
-				"take_ball_built"
+				"take_ball_built",
+				"beaten_standing_built",
+				"beaten_running_built"
 			]
 		},
 		"stroke_versions_2": {
@@ -890,6 +892,28 @@
 				"mensik_forehand_3_built",
 				"mensik_forehand_3_down_built",
 				"mensik_forehand_3_up_built"
+			]
+		},
+		"defence": {
+			"blend": "player/defence_strokes.blend",
+			"rig": "game-rig",
+			"prefix": "g_",
+			"output": "assets/models/animations/strokes/defence_strokes.glb",
+			"animations": [
+				"rally_steps_built",
+				"rally_shuffle_built",
+				"running_forehand_2_built",
+				"running_forehand_2_down_built",
+				"running_forehand_2_up_built",
+				"running_forehand_3_built",
+				"running_forehand_3_down_built",
+				"running_forehand_3_up_built",
+				"running_forehand_4_built",
+				"running_forehand_4_down_built",
+				"running_forehand_4_up_built",
+				"running_backhand_2_built",
+				"running_backhand_2_down_built",
+				"running_backhand_2_up_built"
 			]
 		}
 	}

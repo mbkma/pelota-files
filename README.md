@@ -245,6 +245,21 @@ a new one for the next strokes. To build a few strokes again, name them with the
 spot, as the game moves them. In the game they are clips with the stance `RUNNING` in `model.tscn`, swung by everyone; players
 with `one_handed_backhand` in their stroke style leave out the two-handed one.
 
+`DEFENCE_CAPTURES` are further running strokes for everyone, with the stop, the push-off and the way back of a player who stretched
+for the ball (`recovery_time` of their clips in the game). They are built into `player/defence_strokes.blend`, which also holds the
+footwork of players waiting for the ball in a rally (`STEPS`: `rally_steps`, `rally_shuffle`), and exported as the set `defence`:
+
+    blender -b --factory-startup player/defence_strokes.blend --python tools/blender/build_player_animations.py -- --save [name ...]
+    blender -b --python tools/blender/export_player_assets.py -- defence
+
+- Only use video with at least 60 different pictures per second.
+- A camera that stands still but turns and zooms: `tools/mocap/pan_rotation.py` works out its rotation for GVHMR.
+- Convert with `--level 0.2` (`recover_backhand_1`: `0.1`, a slide) and compare the height of the feet with the video: a longer time
+  leaves the player floating after a jump.
+- Where the racket is only a blur, `SHAFTS` in `track_racket.py` takes its direction as seen in the video. If the forearm turns
+  by more than about 200 degrees, the racket was taken past the wrong side of the arm: change the direction's depth.
+- `KNEES_SHARES` has the strokes that are hit so low in the knees that the arms have to do more of a lower ball.
+
 End a clip (`CAPTURES`) before the video cuts to the next shot, or the player jumps at the end of the stroke.
 
 **Follow-through.** Record a stroke until the player is back in the ready position, about 1.1 s after contact. Most videos of
@@ -312,6 +327,7 @@ arms from the capture; the legs stand or walk on by themselves. The handshake co
 [CMU motion capture database](http://mocap.cs.cmu.edu) (subject 18, trial 1), converted with `tools/mocap/bvh_to_npz.py`.
 `hang_head` is from the
 [100STYLE](https://doi.org/10.5281/zenodo.8127870) dataset (`Depressed_ID`; it must be credited, CC BY 4.0).
+`beaten_standing` and `beaten_running`, a player after an ace or a winner of the opponent, come out of the stance (`steps`, `rises`).
 The poses of the ball kids and `take_ball`, the server taking a ball out of the pocket, are not captured but keyed (`POSED`).
 
 GVHMR needs 6 GB: run nothing else that is large beside it.
