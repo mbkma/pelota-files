@@ -1,5 +1,4 @@
-# Makes the props of what happens beside the match: the trophy the winner of a tournament lifts (a silver cup with two
-# handles on a dark base) and the towel in the hand of a player on the bench.
+# Makes the trophy the winner of a tournament lifts: a silver cup with two handles on a dark base.
 #
 # Usage: blender -b --factory-startup --python tools/blender/make_ritual_props.py -- <game>/assets/models
 
@@ -37,9 +36,6 @@ def main():
     for side in (-1.0, 1.0):
         _tube("Handle", [(side * x, 0.0, z) for x, z in _smooth(HANDLE, 28)], HANDLE_RADIUS, gold)
     _export(os.path.join(models, "trophy", "trophy.glb"), "Trophy")
-    _clear()
-    _towel(_material("towel", (0.93, 0.94, 0.95), 0.0, 0.95), _material("towel_stripe", (0.05, 0.12, 0.42), 0.0, 0.95))
-    _export(os.path.join(models, "trophy", "..", "props", "hand_towel.glb"), "HandTowel")
 
 
 def _clear():
@@ -73,15 +69,12 @@ def _smooth(points, count):
     return result
 
 
-def _add(name, vertices, faces, materials, face_materials=None, smooth=True):
+def _add(name, vertices, faces, material):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple(map(float, vertex)) for vertex in vertices], [], faces)
-    for material in materials:
-        mesh.materials.append(material)
-    for i, polygon in enumerate(mesh.polygons):
-        polygon.use_smooth = smooth
-        if face_materials:
-            polygon.material_index = face_materials[i]
+    mesh.materials.append(material)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
     mesh.validate()
     item = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(item)
@@ -98,7 +91,7 @@ def _lathe(name, outline, material):
         for k in range(SIDES):
             a, b = ring * SIDES + k, ring * SIDES + (k + 1) % SIDES
             faces.append((a, b, b + SIDES, a + SIDES))
-    item = _add(name, vertices, faces, [material])
+    item = _add(name, vertices, faces, material)
     item.data.set_sharp_from_angle(angle=np.radians(40.0))
 
 
@@ -117,32 +110,7 @@ def _tube(name, line, radius, material, sides=12):
         for k in range(sides):
             a, b = ring * sides + k, ring * sides + (k + 1) % sides
             faces.append((a, b, b + sides, a + sides))
-    _add(name, vertices, faces, [material])
-
-
-# A towel held at its middle: it hangs down on both sides in folds, a blue stripe near either end. The hand is at the
-# origin.
-def _towel(white, stripe):
-    across, along = 28, 56
-    vertices, faces, materials = [], [], []
-    for i in range(along + 1):
-        v = i / along * 2.0 - 1.0
-        fall = abs(v) * 0.42
-        spread = 0.045 + 0.13 * abs(v) ** 0.7
-        for k in range(across + 1):
-            u = k / across * 2.0 - 1.0
-            fold = np.sin(u * 9.0 + 1.3 * v) * 0.020 * (0.4 + abs(v)) + np.sin(u * 4.0 - 2.0 * v) * 0.016
-            side = np.sign(v) * (0.018 + 0.030 * np.sqrt(abs(v)))
-            vertices.append((u * spread, side + fold, 0.03 - fall - 0.012 * np.cos(u * 5.0) * abs(v)))
-    for i in range(along):
-        for k in range(across):
-            a = i * (across + 1) + k
-            faces.append((a, a + 1, a + across + 2, a + across + 1))
-            place = abs((i + 0.5) / along * 2.0 - 1.0)
-            materials.append(1 if 0.80 < place < 0.88 else 0)
-    item = _add("HandTowel", vertices, faces, [white, stripe], materials)
-    thickness = item.modifiers.new("thickness", "SOLIDIFY")
-    thickness.thickness = 0.006
+    _add(name, vertices, faces, material)
 
 
 def _export(path, name):

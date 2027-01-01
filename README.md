@@ -25,7 +25,7 @@ pelota-files/    this repository
 | `player/mocap/*.npz` | `tools/blender/build_player_animations.py` | the player's strokes and gestures (`g_*_built`) in `player/player_djokovic.blend` |
 | `player/mocap/*.npz` | `tools/blender/build_footwork_animations.py` | the shuffles and crossovers (`g_*_built`) in `player/player_djokovic.blend`; walk, jog, run and the backpedals in `player/between_points.blend` |
 | `player/mocap/*.npz` | `tools/blender/build_reaction_animations.py`, and `build_footwork_animations.py -- walk jog run walk_backward run_backward` | the straight gaits and what the players do between the points (reactions, handshake, bench, the ball from the pocket, ball kids) in `player/between_points.blend`, exported to `assets/models/animations/between/` |
-| - | `blender -b --python tools/blender/make_ritual_props.py` | `assets/models/trophy/`, `assets/models/props/hand_towel.glb` |
+| - | `blender -b --python tools/blender/make_ritual_props.py` | `assets/models/trophy/` |
 | MakeHuman's `teeth_base.obj` | `blender -b --python tools/blender/make_teeth.py` | `assets/models/props/teeth.glb` |
 | - | `python racket/make_rackets.py [design ...]` (after photos of the real ones) | `assets/models/racket/*.obj`, `assets/models/racket/textures/` |
 | - | `python bag/make_bags.py [design ...]` | `assets/models/bag/` |
